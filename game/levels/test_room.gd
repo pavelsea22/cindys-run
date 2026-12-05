@@ -50,7 +50,7 @@ func _ready() -> void:
 	_p2_source = DeviceInputSource.for_player(1)
 	_camera.snap()
 
-	var hud_layer := CanvasLayer.new()
+	var hud_layer := UnscaledLayer.new()
 	add_child(hud_layer)
 	_hud = Label.new()
 	_hud.position = Vector2(8, 8)

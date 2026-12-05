@@ -1,5 +1,5 @@
 class_name TuningPanel
-extends CanvasLayer
+extends UnscaledLayer
 ## In-game sliders for every MovementTuning value. Changes apply instantly.
 ## "Save" writes the values back to the character's .tres file (works when run from the editor).
 
@@ -12,17 +12,17 @@ var _status: Label
 var _sliders: Dictionary = {}  # property name -> HSlider
 
 
+const PANEL_WIDTH := 330.0
+const PANEL_MAX_HEIGHT := 760.0
+const PAD := 8.0
+
+
 func _ready() -> void:
+	super()
 	layer = 10
 	_panel = PanelContainer.new()
-	_panel.anchor_left = 1.0
-	_panel.anchor_right = 1.0
-	_panel.anchor_bottom = 1.0
-	_panel.offset_left = -330
-	_panel.offset_top = 8
-	_panel.offset_right = -8
-	_panel.offset_bottom = -8
 	add_child(_panel)
+	relayout.connect(_layout)
 
 	var outer := VBoxContainer.new()
 	_panel.add_child(outer)
@@ -56,6 +56,14 @@ func _ready() -> void:
 	_status = Label.new()
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD
 	outer.add_child(_status)
+
+
+## Pinned to the top-right corner at a fixed on-screen size.
+func _layout() -> void:
+	var area := layer_size()
+	var height := minf(PANEL_MAX_HEIGHT, area.y - 2.0 * PAD)
+	_panel.position = Vector2(area.x - PANEL_WIDTH - PAD, PAD)
+	_panel.size = Vector2(PANEL_WIDTH, height)
 
 
 func set_characters(defs: Array[CharacterDef]) -> void:

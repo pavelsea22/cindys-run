@@ -14,4 +14,6 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **What broke:** the first test-room layout had platforms 3 blocks apart with a 2.5-block jump, and a 5-block gap no one could clear. Caught by checking jump math before writing the map, not by a test. The tuning panel showed a stray "Resource" header and the HUD ran under the panel; caught from a headless screenshot.
 
+**Later in session 1:** on a Mac, Godot 4.7 runs the game embedded in the editor at a fixed size, and stretch scaling made the tuning panel huge once the game was enlarged. Added `UnscaledLayer` so debug UI stays at normal size while the world scales; the game now opens maximized; adopted the editor's formatting of `project.godot`.
+
 **Next:** tune the feel by hand; then record replay tests that lock it.
