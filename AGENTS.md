@@ -5,7 +5,7 @@ Cindy's Run is a 2-player co-op platformer in Godot 4.7 (GDScript). Read `docs/d
 ## Commands
 
 - Run all tests: `scripts/test.sh` (set `GODOT` to the Godot binary if it is not on your PATH).
-- Run the game: open the project in Godot and press F5, or `$GODOT --path .`
+- Run the game: open the project in Godot and press F5 (⌘B on macOS), or `$GODOT --path .`
 
 ## Conventions
 
