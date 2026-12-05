@@ -13,7 +13,7 @@ var _sliders: Dictionary = {}  # property name -> HSlider
 
 
 const PANEL_WIDTH := 330.0
-const PANEL_MAX_HEIGHT := 760.0
+const PANEL_MAX_HEIGHT := 640.0
 const PAD := 8.0
 
 

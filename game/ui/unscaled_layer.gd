@@ -1,10 +1,13 @@
 class_name UnscaledLayer
 extends CanvasLayer
 ## A CanvasLayer that cancels the window's stretch scaling, so debug UI stays at a normal
-## on-screen size (in OS points) while the game world scales with the window.
+## on-screen size (UI_SIZE x the OS's normal text size) while the game world scales with the window.
 ## Lay out children with layer_size(), and re-layout on `relayout`.
 
 signal relayout
+
+## Size of debug UI relative to Godot's default (16 px text). 0.8 gives roughly 12-13 pt text.
+const UI_SIZE := 0.8
 
 
 func _ready() -> void:
@@ -22,5 +25,5 @@ func _update_scale() -> void:
 	if stretch <= 0.0:
 		stretch = 1.0
 	var screen_scale := DisplayServer.screen_get_scale()
-	scale = Vector2.ONE * (screen_scale / stretch)
+	scale = Vector2.ONE * (UI_SIZE * screen_scale / stretch)
 	relayout.emit()
