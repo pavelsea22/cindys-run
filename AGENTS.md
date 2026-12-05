@@ -20,4 +20,5 @@ Cindy's Run is a 2-player co-op platformer in Godot 4.7 (GDScript). Read `docs/d
 - Run `scripts/test.sh` before saying a change is done, and report the result.
 - Add or update a unit test when you change `Movement`, `SharedCamera` or `AsciiLevel`.
 - Do not change values in `game/tuning/*.tres` unless asked: those are the human's feel decisions.
+- Do not edit `docs/LEARNINGS.md` unless asked: it is the human's own notes.
 - Add a short entry to `docs/DEVLOG.md` at the end of a session: what you were asked, what you did, what broke.
