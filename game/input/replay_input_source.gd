@@ -13,6 +13,12 @@ static func from_dicts(dicts: Array) -> ReplayInputSource:
 	return src
 
 
+static func from_frames(p_frames: Array[InputFrame]) -> ReplayInputSource:
+	var src := ReplayInputSource.new()
+	src.frames = p_frames
+	return src
+
+
 func next_frame() -> InputFrame:
 	if _index >= frames.size():
 		return InputFrame.new()

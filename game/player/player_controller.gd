@@ -3,6 +3,8 @@ extends CharacterBody2D
 ## Glue between input, the pure Movement rules and Godot's collision.
 
 signal respawned
+## Emitted at the end of every physics tick, after collision, with the frame that was used.
+signal stepped(frame: InputFrame, position: Vector2)
 
 const HITBOX := Vector2(24, 28)
 const TRAIL_LENGTH := 120
@@ -80,6 +82,8 @@ func _physics_process(dt: float) -> void:
 
 	if global_position.y > kill_y:
 		respawn()
+
+	stepped.emit(frame, global_position)
 
 
 func respawn() -> void:

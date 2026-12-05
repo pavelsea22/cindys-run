@@ -4,6 +4,8 @@ extends RefCounted
 
 enum Ears { LONG, ROUND }
 
+## Stable id used in saved files ("cindy", "baby_bear").
+var id: String
 var display_name: String
 var body_color: Color
 var ear_color: Color
@@ -13,6 +15,7 @@ var tuning: MovementTuning
 
 static func cindy() -> CharacterDef:
 	var d := CharacterDef.new()
+	d.id = "cindy"
 	d.display_name = "Cindy"
 	d.body_color = Color(0.96, 0.93, 0.95)
 	d.ear_color = Color(1.0, 0.72, 0.82)
@@ -23,9 +26,20 @@ static func cindy() -> CharacterDef:
 
 static func baby_bear() -> CharacterDef:
 	var d := CharacterDef.new()
+	d.id = "baby_bear"
 	d.display_name = "Baby Bear"
 	d.body_color = Color(0.62, 0.42, 0.26)
 	d.ear_color = Color(0.45, 0.29, 0.17)
 	d.ears = Ears.ROUND
 	d.tuning = load("res://game/tuning/baby_bear.tres") as MovementTuning
 	return d
+
+
+static func by_id(character_id: String) -> CharacterDef:
+	match character_id:
+		"cindy":
+			return cindy()
+		"baby_bear":
+			return baby_bear()
+	push_error("Unknown character id: %s" % character_id)
+	return cindy()

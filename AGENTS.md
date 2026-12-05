@@ -5,6 +5,7 @@ Cindy's Run is a 2-player co-op platformer in Godot 4.7 (GDScript). Read `docs/d
 ## Commands
 
 - Run all tests: `scripts/test.sh` (set `GODOT` to the Godot binary if it is not on your PATH).
+- Approve an intended feel change: `scripts/rerecord_replays.sh` (rewrites the expected paths in `tests/replays/`).
 - Run the game: open the project in Godot and press F5 (⌘B on macOS), or `$GODOT --path .`
 
 ## Conventions
@@ -20,5 +21,6 @@ Cindy's Run is a 2-player co-op platformer in Godot 4.7 (GDScript). Read `docs/d
 - Run `scripts/test.sh` before saying a change is done, and report the result.
 - Add or update a unit test when you change `Movement`, `SharedCamera` or `AsciiLevel`.
 - Do not change values in `game/tuning/*.tres` unless asked: those are the human's feel decisions.
+- Do not run `scripts/rerecord_replays.sh` or edit `tests/replays/*.json` unless asked: a failing replay test means the feel changed, and that is the human's call.
 - Do not edit `docs/LEARNINGS.md` unless asked: it is the human's own notes.
 - Add a short entry to `docs/DEVLOG.md` at the end of a session: what you were asked, what you did, what broke.

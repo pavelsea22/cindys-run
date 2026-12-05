@@ -29,6 +29,9 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players; the framing math is a static function with unit tests |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds placeholder block rooms from text, for feel testing only. Real levels will be TileMapLayer scenes |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
+| `Replay` | `game/replay/replay.gd` | Replay file format (inputs + expected path per player), path comparison, tuning snapshots |
+| `ReplayRecorder` | `game/replay/replay_recorder.gd` | Wraps each player's input in a `RecordingInputSource`; C in the test room starts/stops |
+| `ReplayRunner` | `game/replay/replay_runner.gd` | Replays a file in its real level with real collision and collects each player's path |
 
 ## Decisions
 
@@ -41,5 +44,8 @@ This one rule gives us three things: player 2 is a second instance with a differ
 ## Testing
 
 - **Unit tests** (`tests/unit/`): movement rules, camera framing, the ASCII level builder, input frame serialization.
-- **Replay tests** (next step): a recorded input file plus the expected path, compared within tolerance, run with the real collision.
+- **Replay tests** (`tests/replays/`): every `.json` there becomes a test. The runner replays the recorded inputs in the real level and compares each player's position on every tick against the recording, within 2 px. A failure names the first tick that drifted and any tuning values that changed since recording.
+  - Determinism: recording resets players to spawn and holds them still for 10 ticks before capturing, so every replay starts from an identical resting state. A round-trip test (`tests/integration/test_replay_roundtrip.gd`) records a scripted run and replays it; the paths must match within 0.05 px.
+  - Approving a feel change: `scripts/rerecord_replays.sh` re-simulates the inputs and overwrites the expected paths; commit the `.json` diff with the change.
+  - Tests run with `--fixed-fps 60`, so physics runs as fast as possible rather than in real time.
 - **CI:** GitHub Actions downloads a pinned Godot, imports the project and runs every test headless on each push.

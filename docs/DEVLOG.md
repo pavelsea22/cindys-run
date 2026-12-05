@@ -2,6 +2,20 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Session 2: replay recorder and replay tests
+
+**Me:** chose replay tests as the next step, ahead of levels and the twist.
+
+**Delegated to Claude:** the whole replay system. Press C in the test room to record every player's inputs and path to `tests/replays/*.json`; each file becomes a parameterized GUT test that replays the inputs with real collision and compares positions per tick within 2 px; `scripts/rerecord_replays.sh` approves an intended change. Also a round-trip test (record a scripted run, replay it, paths must match within 0.05 px), an example replay, and `--fixed-fps 60` so tests don't run in real time.
+
+**Design choices:** recording resets players and holds them still for 10 ticks first, so the recording and the replay start from an identical state (otherwise `is_on_floor()` differs on tick 0 and jumps shift by a tick). Failure messages name the first drifting tick and any tuning values that changed since recording.
+
+**What broke:** the re-record tool hung silently. It freed the runner while still inside the runner's own `finished` signal; GDScript resumes an `await` synchronously inside the emit. Found by switching to unbuffered `printerr`; fixed by waiting one physics frame before freeing.
+
+**Verified:** 38 tests pass, twice in a row. Setting Cindy's jump height from 80 to 90 makes the example replay fail at tick 102 with "tuning changed since recording: jump_height 80.0 -> 90.0".
+
+**Next:** I tune the feel by hand, then record 3–4 real replays to replace the example.
+
 ## 2026-12-05 — Session 1: design, architecture, first movement
 
 **Me:** wrote the goals and constraints; made every design call (co-op, Kirby feel, zooming shared camera, per-player easy mode, 3 levels, Baby Bear as player 2); shelved the level editor and beatability bot; chose Godot collision over custom collision, GUT for tests, separate tuning per character, loose agent rules for now.
