@@ -1,6 +1,6 @@
 extends Node2D
 ## Feel-test room: placeholder blocks, Cindy on player 1, Baby Bear joins when player 2 presses jump.
-## Keys: F1 tuning panel · T trails · 1 / 2 easy mode for player 1 / 2 · R reset positions.
+## Keys: F1 tuning panel · T trails · 1 / 2 easy mode for player 1 / 2 · R reset positions · - / = debug text size.
 
 const MAP: Array[String] = [
 	"#                                                                              #",
@@ -81,7 +81,7 @@ func _physics_process(_dt: float) -> void:
 
 func _process(_dt: float) -> void:
 	var lines := PackedStringArray()
-	lines.append("F1 tuning   T trails   1/2 easy mode   R reset")
+	lines.append("F1 tuning   T trails   1/2 easy mode   R reset   -/= text size")
 	lines.append("P1 Cindy: A/D + W/Space, or gamepad 1")
 	lines.append("P2 Baby Bear: arrows + Up, or gamepad 2 (press jump to join)")
 	for p in players:
@@ -107,6 +107,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_toggle_easy(0)
 		KEY_2:
 			_toggle_easy(1)
+		KEY_MINUS:
+			UnscaledLayer.adjust(get_tree(), 1.0 / 1.15)
+		KEY_EQUAL:
+			UnscaledLayer.adjust(get_tree(), 1.15)
 		KEY_R:
 			for p in players:
 				p.respawn()

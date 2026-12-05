@@ -19,7 +19,7 @@ Week 1: Cindy and Baby Bear run and jump in a placeholder test room, with live f
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
 
-The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions.
+The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions, and − / = shrink or grow the debug text.
 
 ## Tests
 
