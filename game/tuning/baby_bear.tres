@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MovementTuning" format=3]
+
+[ext_resource type="Script" path="res://game/player/movement_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+run_speed = 160.0
+ground_accel = 1600.0
+ground_decel = 2000.0
+air_accel = 1000.0
+air_decel = 500.0
+jump_height = 80.0
+min_jump_height = 24.0
+time_to_apex = 0.4
+fall_gravity_multiplier = 1.0
+apex_threshold = 60.0
+apex_gravity_multiplier = 0.5
+max_fall_speed = 420.0
+coyote_time = 0.1
+jump_buffer_time = 0.12

@@ -1,0 +1,56 @@
+class_name DeviceInputSource
+extends InputSource
+## Reads one keyboard half plus one gamepad, merged.
+## Player 1: A/D to move, W or Space to jump, gamepad 0.
+## Player 2: arrow keys to move, Up to jump, gamepad 1.
+
+const STICK_DEADZONE := 0.3
+
+var left_key: Key
+var right_key: Key
+var jump_keys: Array[Key] = []
+var joy_device: int
+
+var _jump_was_held := false
+
+
+static func for_player(index: int) -> DeviceInputSource:
+	var src := DeviceInputSource.new()
+	if index == 0:
+		src.left_key = KEY_A
+		src.right_key = KEY_D
+		src.jump_keys = [KEY_W, KEY_SPACE]
+	else:
+		src.left_key = KEY_LEFT
+		src.right_key = KEY_RIGHT
+		src.jump_keys = [KEY_UP]
+	src.joy_device = index
+	return src
+
+
+func next_frame() -> InputFrame:
+	var x := 0.0
+	if Input.is_physical_key_pressed(left_key):
+		x -= 1.0
+	if Input.is_physical_key_pressed(right_key):
+		x += 1.0
+
+	var stick := Input.get_joy_axis(joy_device, JOY_AXIS_LEFT_X)
+	if absf(stick) > STICK_DEADZONE:
+		x += stick
+	if Input.is_joy_button_pressed(joy_device, JOY_BUTTON_DPAD_LEFT):
+		x -= 1.0
+	if Input.is_joy_button_pressed(joy_device, JOY_BUTTON_DPAD_RIGHT):
+		x += 1.0
+
+	var held := Input.is_joy_button_pressed(joy_device, JOY_BUTTON_A)
+	for key in jump_keys:
+		held = held or Input.is_physical_key_pressed(key)
+
+	var pressed := held and not _jump_was_held
+	_jump_was_held = held
+	return InputFrame.make(x, pressed, held)
+
+
+func is_active() -> bool:
+	return _jump_was_held

@@ -1,0 +1,30 @@
+# Cindy's Run
+
+A forgiving, Kirby-feel 2D co-op platformer in Godot 4.7: Cindy the bunny and Baby Bear, on one screen, for a parent and a kid to play together.
+
+Built as a hands-on project in agentic development. The [design doc](docs/design.md), [architecture](docs/architecture.md) and [DEVLOG](docs/DEVLOG.md) record what was decided, what was delegated to AI agents, what broke and what changed.
+
+## Status
+
+Week 1: Cindy and Baby Bear run and jump in a placeholder test room, with live feel tuning.
+
+## Run it
+
+1. Install Godot 4.7 (`brew install --cask godot`).
+2. Open this folder in Godot and press F5.
+
+| Action | Player 1 (Cindy) | Player 2 (Baby Bear) |
+| --- | --- | --- |
+| Move | A / D, or gamepad 1 | ← / →, or gamepad 2 |
+| Jump | W or Space, or gamepad A | ↑, or gamepad A |
+| Join | always in | press jump |
+
+F1 shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions.
+
+## Tests
+
+```
+scripts/test.sh
+```
+
+Runs every [GUT](https://github.com/bitwes/Gut) test headless: unit tests for movement, camera framing, input and the level builder, plus integration tests that drive the real test room. CI runs the same script on every push.
