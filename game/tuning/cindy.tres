@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1")
-run_speed = 160.0
-ground_accel = 1600.0
+run_speed = 150.0
+ground_accel = 1850.0
 ground_decel = 2000.0
 air_accel = 1000.0
 air_decel = 500.0

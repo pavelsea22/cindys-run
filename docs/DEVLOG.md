@@ -16,6 +16,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Next:** I tune the feel by hand, then record 3–4 real replays to replace the example.
 
+**Later in session 2:** I tuned Cindy (run speed 160 → 150, ground accel 1600 → 1850) and recorded the first real replay, a 43-second run across the whole room with 27 jumps (`cindy_full_course.json`), replacing the scripted example. Recorded on my Mac (Apple Silicon), replayed in CI on Linux (x86): max drift 0.007 px over 2,574 ticks. Claude caught that Godot's ResourceSaver drops values equal to the script defaults, so `cindy.tres` had shrunk to my two changed values; the tuning panel now writes every value explicitly (`MovementTuning.save_explicit`, with tests).
+
 ## 2026-12-05 — Session 1: design, architecture, first movement
 
 **Me:** wrote the goals and constraints; made every design call (co-op, Kirby feel, zooming shared camera, per-player easy mode, 3 levels, Baby Bear as player 2); shelved the level editor and beatability bot; chose Godot collision over custom collision, GUT for tests, separate tuning per character, loose agent rules for now.

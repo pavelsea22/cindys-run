@@ -144,7 +144,7 @@ func _add_slider(prop_name: String, hint: String) -> void:
 
 func _on_save() -> void:
 	var path := _current.tuning.resource_path
-	var err := ResourceSaver.save(_current.tuning, path)
+	var err := _current.tuning.save_explicit(path)
 	_status.text = ("Saved " + path) if err == OK else ("Save failed (%s). Run from the Godot editor to save." % error_string(err))
 
 
