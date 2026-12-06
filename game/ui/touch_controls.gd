@@ -29,7 +29,7 @@ var shown := false
 var _pad: Control
 var _bar: HBoxContainer
 var _two_p_button: Button
-var _portrait_hint: Label
+var _portrait_hint: MessageCard
 var _was_portrait := false
 var _hint_tween: Tween
 
@@ -48,13 +48,10 @@ func _ready() -> void:
 	_two_p_button = _add_bar_button("2P", _toggle_two_player)
 	_add_bar_button("Full", _toggle_fullscreen)
 
-	_portrait_hint = Label.new()
-	_portrait_hint.text = "Turn your device sideways"
-	_portrait_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_portrait_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_portrait_hint.add_theme_color_override("font_outline_color", Color.BLACK)
-	_portrait_hint.add_theme_constant_override("outline_size", 8)
+	_portrait_hint = MessageCard.new()
 	add_child(_portrait_hint)
+	_portrait_hint.show_message("Turn your device sideways", "The game plays best in landscape")
+	_portrait_hint.visible = false
 
 	get_viewport().size_changed.connect(_relayout)
 	set_shown(forced_visible or DisplayServer.is_touchscreen_available())
@@ -87,8 +84,7 @@ func _apply_layout(size: Vector2) -> void:
 	_bar.reset_size()
 	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
 	_two_p_button.text = "1P" if two_player else "2P"
-	_portrait_hint.size = size
-	_portrait_hint.add_theme_font_size_override("font_size", int(size.x * 0.07))
+	_portrait_hint.layout_in(size)
 	var portrait := size.y > size.x
 	if portrait and not _was_portrait:
 		_flash_portrait_hint()
@@ -151,6 +147,10 @@ func _flash_portrait_hint() -> void:
 	_hint_tween.tween_interval(PORTRAIT_HINT_SECONDS)
 	_hint_tween.tween_property(_portrait_hint, "modulate:a", 0.0, PORTRAIT_HINT_FADE)
 	_hint_tween.tween_callback(func() -> void: _portrait_hint.visible = false)
+
+
+func hide_portrait_hint() -> void:
+	_hide_portrait_hint()
 
 
 func _hide_portrait_hint() -> void:

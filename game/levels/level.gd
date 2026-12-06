@@ -47,7 +47,8 @@ var _device_sources: Array[InputSource] = []
 var _panel: TuningPanel
 var _touch: TouchControls
 var _hud: Label
-var _banner: Label
+var _banner: MessageCard
+var _hud_layer: UnscaledLayer
 var _defs: Array[CharacterDef] = []
 var _status := ""
 var _status_until := 0.0
@@ -90,19 +91,14 @@ func _ready() -> void:
 		_camera.snap()
 
 	var hud_layer := UnscaledLayer.new()
+	_hud_layer = hud_layer
 	add_child(hud_layer)
 	_hud = Label.new()
 	_hud.position = Vector2(8, 8)
 	hud_layer.add_child(_hud)
-	_banner = Label.new()
-	_banner.add_theme_font_size_override("font_size", 40)
-	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner.visible = false
+	_banner = MessageCard.new()
 	hud_layer.add_child(_banner)
-	hud_layer.relayout.connect(func() -> void:
-		var area := hud_layer.layer_size()
-		_banner.position = Vector2(0, area.y * 0.35)
-		_banner.size = Vector2(area.x, 120))
+	hud_layer.relayout.connect(func() -> void: _banner.layout_in(hud_layer.layer_size()))
 
 	_panel = TuningPanel.new()
 	add_child(_panel)
@@ -228,8 +224,12 @@ func _complete() -> void:
 	for p in players:
 		p.input_source = InputSource.new()  # stand still
 	var total := int(_complete_at)
-	_banner.text = "Level complete!\n%d:%02d    press jump to play again" % [total / 60, total % 60]
-	_banner.visible = true
+	var touching := _touch != null and _touch.shown
+	if _touch:
+		_touch.hide_portrait_hint()  # don't stack two cards
+	_banner.show_message("Level complete!", "Time %d:%02d\n%s jump to play again" % [
+		total / 60, total % 60, "Tap" if touching else "Press"])
+	_banner.layout_in(_hud_layer.layer_size())
 	completed.emit()
 
 

@@ -79,3 +79,19 @@ func test_player_left_far_behind_bubbles_to_partner() -> void:
 			break
 	assert_true(popped, "the bubble should reach Baby Bear and pop")
 	assert_almost_eq(cindy.global_position.distance_to(bear.global_position), 0.0, 40.0)
+
+
+func test_completion_card_stays_inside_narrow_and_wide_screens() -> void:
+	var exit: LevelExit = level.get_node("Exit")
+	_put(cindy, exit)
+	_put(bear, exit)
+	await wait_physics_frames(10)
+	var card: MessageCard = level._banner
+	assert_true(card.visible)
+	for area in [Vector2(390, 844), Vector2(844, 390), Vector2(1920, 1080)]:
+		card.layout_in(area)
+		await wait_frames(2)
+		var rect := Rect2(card.position, card.size)
+		assert_true(Rect2(Vector2.ZERO, area).grow(-4).encloses(rect),
+			"card %s should fit inside %s with a margin" % [rect, area])
+		assert_lt(rect.size.y, area.y * 0.5, "card should be compact, not stretched")
