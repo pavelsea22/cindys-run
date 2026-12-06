@@ -17,13 +17,24 @@ var easy_mode := false:
 ## Seconds of carrot power left (0 = none). Glows orange; blinks in the last second.
 var power_left := 0.0:
 	set(value):
-		if not is_equal_approx(value, power_left):
-			power_left = value
+		# Redraw whenever the outline would look different (on/off/blink), not on "big enough"
+		# value changes: an approximate comparison once skipped the final change to 0 and left
+		# the outline stuck on.
+		var was := glow_visible()
+		power_left = value
+		if glow_visible() != was:
 			queue_redraw()
+## What the last _draw actually showed (for tests).
+var drawn_glow := false
 var bubbled := false:
 	set(value):
 		bubbled = value
 		queue_redraw()
+
+
+## Carrot-power outline: on while powered, blinking during the last second.
+func glow_visible() -> bool:
+	return power_left > 0.0 and (power_left > 1.0 or int(power_left * 8.0) % 2 == 0)
 
 
 func _draw() -> void:
@@ -32,7 +43,8 @@ func _draw() -> void:
 	var half := size / 2.0
 	var body := Rect2(-half, size)
 
-	if power_left > 0.0 and (power_left > 1.0 or int(power_left * 8.0) % 2 == 0):
+	drawn_glow = glow_visible()
+	if drawn_glow:
 		draw_rect(body.grow(4), Color(1.0, 0.6, 0.1, 0.55))
 		draw_rect(body.grow(4), Color(1.0, 0.75, 0.3), false, 2.0)
 

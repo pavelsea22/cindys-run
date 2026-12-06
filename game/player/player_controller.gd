@@ -86,7 +86,7 @@ func _physics_process(dt: float) -> void:
 
 	if power_time_left > 0.0:
 		power_time_left -= dt
-		if power_time_left <= 0.0:
+		if power_time_left <= 1e-4:  # float countdowns can leave a tiny remainder
 			power_time_left = 0.0
 			powers.reset()
 	_look.power_left = power_time_left

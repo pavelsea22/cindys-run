@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Bug: carrot outline stuck after the power ended
+
+**Me:** reported that Cindy kept her orange outline after carrot power ran out.
+
+**Cause (found by Claude):** the power timer counts down by 1/60 s, and its last tick can leave a tiny positive remainder (~1e-9), which still draws the outline. On the next tick it becomes exactly 0, but the look's setter only redrew when `is_equal_approx(new, old)` was false, and 1e-9 vs 0 counts as equal. No redraw, so the outline stuck. The movement boost itself had ended correctly; only the drawing was stale.
+
+**Fix:** redraw whenever the outline's visible state changes (on, off or blink), and snap remainders under 1e-4 to 0. Regression test written first; confirmed it fails on the old code and passes on the fix.
+
 ## 2026-12-05 — Session 7: drifting clouds
 
 **Me:** asked for clouds that slowly move across the sky.
