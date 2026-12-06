@@ -2,6 +2,12 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Easy mode on the tablet
+
+**Me:** asked for a way to change the mode on Misha's tablet without a keyboard.
+
+**Delegated to Claude:** an Easy button at the start of the touch bar (one per player in 2P: "Cindy: Walk", "Bear: Normal") that steps Normal → Easy → Walk, dimmed on Normal. The setting is now remembered for the session, so it survives Restart, Next level and Baby Bear joining later (keys 1 / 2 too). 124 tests pass.
+
 ## 2026-12-06 — Title art from ChatGPT, in layers
 
 **Me:** made a splash image in ChatGPT that's more fun than the drawn one. After the first try, I didn't like the blue bars beside it in a wide browser window, so I had ChatGPT redo it as three layers: scenery, the two characters, and the title banner.

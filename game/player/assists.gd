@@ -16,6 +16,26 @@ var invulnerable: bool = true
 var respawn_near_partner: bool = true
 
 
+## The three settings a player steps through (1 / 2 keys, or the touch Easy buttons).
+enum Mode { NORMAL, EASY, WALK }
+const MODE_NAMES := ["Normal", "Easy", "Walk"]
+
+
+func mode() -> Mode:
+	if not enabled:
+		return Mode.NORMAL
+	return Mode.WALK if auto_walk else Mode.EASY
+
+
+func set_mode(m: Mode) -> void:
+	enabled = m != Mode.NORMAL
+	auto_walk = m == Mode.WALK
+
+
+static func next_mode(m: Mode) -> Mode:
+	return (m + 1) % Mode.size() as Mode
+
+
 func coyote_bonus() -> float:
 	return extra_coyote_time if enabled else 0.0
 

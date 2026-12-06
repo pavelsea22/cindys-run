@@ -1,7 +1,8 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for phones and tablets: movement and jump buttons (see TouchState),
-## a small top bar (Restart, Next level, 1P/2P, Full screen, Music on/off), and a "turn sideways" hint in
+## a small top bar (each player's Easy setting, Restart, Next level, 1P/2P, Full screen,
+## Music on/off), and a "turn sideways" hint in
 ## portrait. Shown on devices whose main pointer is a finger, or after the first real touch;
 ## press M on a computer to show them and test with the mouse.
 ##
@@ -12,6 +13,8 @@ signal restart_requested
 signal next_level_requested
 signal two_player_changed(enabled: bool)
 signal music_toggled
+## The Easy button for a player was tapped (Level steps their mode and calls show_easy_modes).
+signal easy_requested(player: int)
 
 const IDLE := Color(1, 1, 1, 0.22)
 const HELD := Color(1, 1, 1, 0.5)
@@ -31,6 +34,8 @@ var _pad: Control
 var _bar: HBoxContainer
 var _two_p_button: Button
 var _music_button: Button
+var _easy_buttons: Array[Button] = []
+var _easy_modes: Array[int] = [0, 0]
 var _portrait_hint: MessageCard
 var _was_portrait := false
 var _hint_tween: Tween
@@ -45,6 +50,8 @@ func _ready() -> void:
 
 	_bar = HBoxContainer.new()
 	add_child(_bar)
+	for i in 2:
+		_easy_buttons.append(_add_bar_button("", func() -> void: easy_requested.emit(i)))
 	_add_bar_button("Restart", func() -> void: restart_requested.emit())
 	_add_bar_button("Next", func() -> void: next_level_requested.emit())
 	_two_p_button = _add_bar_button("2P", _toggle_two_player)
@@ -107,6 +114,7 @@ func _apply_layout(size: Vector2) -> void:
 	_bar.reset_size()
 	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
 	_two_p_button.text = "1P" if two_player else "2P"
+	_update_easy_buttons()
 	update_music_button()
 	_portrait_hint.layout_in(size)
 	var portrait := size.y > size.x
@@ -186,6 +194,30 @@ func _hide_portrait_hint() -> void:
 		_hint_tween.kill()
 		_hint_tween = null
 	_portrait_hint.visible = false
+
+
+## Shows each player's easy setting on their button (Assists.Mode values).
+func show_easy_modes(modes: Array[int]) -> void:
+	_easy_modes = modes.duplicate()
+	if is_inside_tree():
+		_relayout()  # labels change width; keep the bar in the corner
+
+
+func _update_easy_buttons() -> void:
+	for i in _easy_buttons.size():
+		var b := _easy_buttons[i]
+		b.visible = i == 0 or two_player
+		b.text = easy_button_text(i, _easy_modes[i], two_player)
+		b.modulate.a = 0.6 if _easy_modes[i] == Assists.Mode.NORMAL else 1.0
+	_bar.reset_size()
+
+
+## "Easy", "Walk" or "Normal"; with two players, prefixed by whose it is. Pure, unit-tested.
+static func easy_button_text(player: int, mode: int, p_two_player: bool) -> String:
+	var name: String = Assists.MODE_NAMES[mode]
+	if not p_two_player:
+		return name
+	return ("Cindy: " if player == 0 else "Bear: ") + name
 
 
 ## Dims the Music button while music is off.

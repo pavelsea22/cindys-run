@@ -6,6 +6,7 @@ var touch: TouchControls
 
 
 func before_each() -> void:
+	Level.easy_modes = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 	TouchControls.two_player = false
 	TouchControls.forced_visible = true
 	level = load("res://game/levels/level_01.tscn").instantiate()
@@ -15,6 +16,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Level.easy_modes = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 	TouchControls.two_player = false
 	TouchControls.forced_visible = false
 
@@ -99,3 +101,35 @@ func test_hidden_controls_appear_on_a_real_touch_but_not_a_mouse_click() -> void
 	touch._input(finger)
 	assert_true(touch.shown, "a real finger shows the controls")
 	assert_eq(level._camera.zoom_scale, Level.TOUCH_ZOOM)
+
+
+func test_easy_button_steps_player_one_through_the_modes() -> void:
+	var p: PlayerController = level.players[0]
+	var button: Button = touch._easy_buttons[0]
+	assert_true(button.visible)
+	assert_eq(button.text, "Normal")
+	button.pressed.emit()
+	assert_eq(p.assists.mode(), Assists.Mode.EASY)
+	assert_eq(button.text, "Easy")
+	button.pressed.emit()
+	assert_true(p.assists.walks())
+	assert_eq(button.text, "Walk")
+	button.pressed.emit()
+	assert_eq(p.assists.mode(), Assists.Mode.NORMAL)
+
+
+func test_second_easy_button_only_with_two_players() -> void:
+	assert_false(touch._easy_buttons[1].visible)
+	touch._toggle_two_player()
+	assert_true(touch._easy_buttons[1].visible)
+	assert_eq(touch._easy_buttons[1].text, "Bear: Normal")
+
+
+func test_easy_setting_carries_into_the_next_level() -> void:
+	touch._easy_buttons[0].pressed.emit()
+	touch._easy_buttons[0].pressed.emit()
+	var next: Level = load("res://game/levels/level_02.tscn").instantiate()
+	add_child_autofree(next)
+	await wait_physics_frames(3)
+	assert_true(next.players[0].assists.walks(), "walk mode stays on in the next level")
+	assert_eq(next._touch._easy_buttons[0].text, "Walk")

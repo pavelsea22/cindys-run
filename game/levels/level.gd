@@ -49,6 +49,9 @@ var _complete_at := 0.0
 
 var _camera: SharedCamera
 var _p2_source: InputSource
+## Each player's easy-mode setting (Assists.Mode), kept across scene changes for players
+## the level spawns itself (tests and replays set theirs explicitly).
+static var easy_modes: Array[int] = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 var _device_sources: Array[InputSource] = []
 var _panel: TuningPanel
 var _touch: TouchControls
@@ -91,8 +94,10 @@ func _ready() -> void:
 		_touch.visibility_changed.connect(_apply_touch_zoom)
 		_touch.music_toggled.connect(_toggle_music)
 		_apply_touch_zoom()
+		_touch.easy_requested.connect(_toggle_easy)
+		_touch.show_easy_modes(easy_modes)
 		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
-		spawn_player(0, p1_source)
+		spawn_player(0, p1_source).assists.set_mode(easy_modes[0])
 		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
 		_device_sources = [p1_source, _p2_source]
 		_camera.snap()
@@ -194,7 +199,7 @@ func _physics_process(dt: float) -> void:
 	if _p2_source and players.size() < 2 and not recorder.is_active():
 		_p2_source.next_frame()
 		if _p2_source.is_active():
-			spawn_player(1, _p2_source)
+			spawn_player(1, _p2_source).assists.set_mode(easy_modes[1])
 	if recorder.is_active() and recorder.is_full():
 		_stop_recording()
 
@@ -462,17 +467,13 @@ func _set_status(text: String) -> void:
 	_status_until = Time.get_ticks_msec() / 1000.0 + 4.0
 
 
+## Steps a player through normal -> easy -> easy + walk. Remembered for the session, so it
+## survives restarts and the next level, and applies to Baby Bear when he joins later.
 func _toggle_easy(index: int) -> void:
 	if recorder.is_active():
 		return  # easy mode isn't recorded mid-run
+	easy_modes[index] = Assists.next_mode(easy_modes[index])
 	if index < players.size():
-		# Cycles off -> easy -> easy + walk -> off.
-		var a: Assists = players[index].assists
-		if not a.enabled:
-			a.enabled = true
-			a.auto_walk = false
-		elif not a.auto_walk:
-			a.auto_walk = true
-		else:
-			a.enabled = false
-			a.auto_walk = false
+		players[index].assists.set_mode(easy_modes[index])
+	if _touch:
+		_touch.show_easy_modes(easy_modes)
