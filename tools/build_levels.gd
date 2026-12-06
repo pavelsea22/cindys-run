@@ -1,34 +1,22 @@
 extends SceneTree
-## One-time generator for Level 1 and the Kenney tileset. Run once:
-##   godot --headless --path . -s tools/build_level_01.gd
-## After that, level_01.tscn is the source of truth: edit it in Godot's tilemap editor.
-## Re-running this script overwrites any hand edits to the level.
+## Builds level scenes from text layouts in tools/levels/level_0N.txt.
+##   godot --headless --path . -s tools/build_levels.gd -- 2 3      # rebuild Levels 2 and 3
+##   godot --headless --path . -s tools/build_levels.gd -- tileset  # rebuild the shared tileset
+## Each level_0N.tscn is a normal scene you can then edit in Godot's tilemap editor.
+## Rebuilding a level overwrites hand edits to it, so name only the levels you mean.
+##
+## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
+## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door,
+## 'c' carrot, 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
-const LEVEL_PATH := "res://game/levels/level_01.tscn"
 
-## Legend: '#' ground (picks grass, edge and fill tiles from its neighbours), '=' wooden
-## one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door, 'b' 'f' 't' decorations.
-const LAYOUT: Array[String] = [
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                                                                      #",
-	"#                                                           t   f                                      #",
-	"#                                                         #########                                    #",
-	"#                                                         #########                                    #",
-	"#                                                     ===                                   b     E    #",
-	"#                   b                                                                    ###############",
-	"#                 #####                           ===                         ==       #################",
-	"#  1 2   b  t  ############        f C         b                    C                ###################",
-	"###############################  #########   ##########################  ####    #######################",
-	"###############################  #########   ##########################  ####    #######################",
-	"###############################  #########   ##########################  ####    #######################",
-	"###############################  #########   ##########################  ####    #######################",
-]
+## Per level: name, top tile family (0 = grass, 40 = sand, 80 = snow), sky, decorations.
+const LEVELS := {
+	1: {"name": "Level 1", "top": 0, "sky": Color(0.62, 0.86, 0.96), "decor": {"b": 124, "f": 125, "t": 126}},
+	2: {"name": "Level 2", "top": 40, "sky": Color(0.98, 0.86, 0.68), "decor": {"b": 127, "f": 124, "t": 127}},
+	3: {"name": "Level 3", "top": 80, "sky": Color(0.78, 0.87, 0.96), "decor": {"b": 145, "f": 125, "t": 126}},
+}
 
 ## Ground tiles: the full ground family (grass/dirt/snow sets), crates and blocks are solid.
 const SOLID_IDS := [
@@ -38,16 +26,34 @@ const SOLID_IDS := [
 ]
 ## Thin platforms you can jump up through.
 const ONE_WAY_IDS := [48, 49, 50, 146, 147]
-const DECOR := {"b": 124, "f": 125, "t": 126}
+
+
+var LAYOUT: Array[String] = []
+var _top_base := 0
 
 
 func _initialize() -> void:
-	var tileset := _build_tileset()
-	ResourceSaver.save(tileset, TILESET_PATH)
-	tileset = load(TILESET_PATH)
-	var scene := _build_level(tileset)
-	var err := ResourceSaver.save(scene, LEVEL_PATH)
-	print("tileset -> %s, level -> %s (%s)" % [TILESET_PATH, LEVEL_PATH, error_string(err)])
+	var args := OS.get_cmdline_user_args()
+	if args.is_empty():
+		print("Name what to build: level numbers (e.g. -- 2 3) and/or 'tileset'.")
+		quit()
+		return
+	if "tileset" in args:
+		print("tileset -> %s" % error_string(ResourceSaver.save(_build_tileset(), TILESET_PATH)))
+	var tileset: TileSet = load(TILESET_PATH)
+	for a in args:
+		if not a.is_valid_int():
+			continue
+		var n := int(a)
+		var cfg: Dictionary = LEVELS[n]
+		LAYOUT.clear()
+		for line in FileAccess.get_file_as_string("res://tools/levels/level_%02d.txt" % n).split("\n"):
+			if line != "":
+				LAYOUT.append(line)
+		_top_base = cfg.top
+		var path := "res://game/levels/level_%02d.tscn" % n
+		var err := ResourceSaver.save(_build_level(tileset, cfg), path)
+		print("%s -> %s (%d x %d blocks)" % [cfg.name, error_string(err), LAYOUT[0].length(), LAYOUT.size()])
 	quit()
 
 
@@ -88,8 +94,9 @@ func _is_ground(row: int, col: int) -> bool:
 	return line[col] == "#"
 
 
-## Picks the Kenney ground tile from the 3x3 neighbourhood: grass on top, dirt below,
-## edge tiles on the left/right, a dark bottom edge where nothing is underneath.
+## Picks the Kenney ground tile from the 3x3 neighbourhood: the level's top style (grass,
+## sand or snow) where open to the sky, dirt below, edge tiles on the left/right, a dark
+## bottom edge where nothing is underneath.
 func _ground_tile(row: int, col: int) -> int:
 	var top_open := not _is_ground(row - 1, col)
 	var bottom_open := not _is_ground(row + 1, col)
@@ -97,7 +104,7 @@ func _ground_tile(row: int, col: int) -> int:
 	var right_open := not _is_ground(row, col + 1)
 	var base: int
 	if top_open:
-		base = 0 if bottom_open else 20
+		base = _top_base if bottom_open else _top_base + 20
 	else:
 		base = 140 if bottom_open else 120
 	var offset := 2
@@ -110,11 +117,12 @@ func _ground_tile(row: int, col: int) -> int:
 	return base + offset
 
 
-func _build_level(tileset: TileSet) -> PackedScene:
+func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	var root := Node2D.new()
-	root.name = "Level01"
+	root.name = (cfg.name as String).replace(" ", "")
 	root.set_script(load("res://game/levels/level.gd"))
-	root.set("level_name", "Level 1")
+	root.set("level_name", cfg.name)
+	root.set("sky_color", cfg.sky)
 
 	var decor := TileMapLayer.new()
 	decor.name = "Decor"
@@ -132,7 +140,9 @@ func _build_level(tileset: TileSet) -> PackedScene:
 
 	var checkpoint_scene: PackedScene = load("res://game/objects/checkpoint.tscn")
 	var exit_scene: PackedScene = load("res://game/objects/level_exit.tscn")
+	var carrot_scene: PackedScene = load("res://game/objects/carrot.tscn")
 	var checkpoints := 0
+	var carrots := 0
 	const T := 32.0
 
 	for row in LAYOUT.size():
@@ -173,9 +183,16 @@ func _build_level(tileset: TileSet) -> PackedScene:
 					ex.position = floor_point
 					root.add_child(ex)
 					ex.owner = root
+				"c":
+					carrots += 1
+					var carrot := carrot_scene.instantiate()
+					carrot.name = "Carrot%d" % carrots
+					carrot.position = floor_point
+					root.add_child(carrot)
+					carrot.owner = root
 				_:
-					if DECOR.has(ch):
-						decor.set_cell(cell, 0, KenneyTiles.coords(DECOR[ch]))
+					if cfg.decor.has(ch):
+						decor.set_cell(cell, 0, KenneyTiles.coords(cfg.decor[ch]))
 
 	var packed := PackedScene.new()
 	packed.pack(root)

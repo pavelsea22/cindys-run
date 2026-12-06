@@ -21,9 +21,12 @@ const SKY_COLOR := Color(0.62, 0.86, 0.96)
 ## Camera zoom while touch controls are showing: phones are small, so show less, bigger.
 const TOUCH_ZOOM := 1.6
 ## Scenes the L key cycles through.
-const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/test_room.tscn", "res://game/levels/carrot_lab.tscn"]
+const LEVELS := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.tscn", "res://game/levels/level_03.tscn"]
+const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.tscn", "res://game/levels/level_03.tscn",
+	"res://game/levels/test_room.tscn", "res://game/levels/carrot_lab.tscn"]
 
 @export var level_name := "Level"
+@export var sky_color := SKY_COLOR
 
 ## Set false before adding to the tree to spawn players yourself (replays, tests).
 var auto_spawn := true
@@ -61,7 +64,7 @@ var _exits: Array[LevelExit] = []
 
 
 func _ready() -> void:
-	RenderingServer.set_default_clear_color(SKY_COLOR)  # beyond the level's edges (e.g. a phone held upright)
+	RenderingServer.set_default_clear_color(sky_color)  # beyond the level's edges (e.g. a phone held upright)
 	_build()
 	_defs = [CharacterDef.cindy(), CharacterDef.baby_bear()]
 
@@ -131,7 +134,7 @@ func _build() -> void:
 		if marker:
 			spawns[str(i + 1)] = marker.position
 	var sky := ColorRect.new()
-	sky.color = SKY_COLOR
+	sky.color = sky_color
 	sky.position = bounds.position - Vector2(TILE, TILE) * 4
 	sky.size = bounds.size + Vector2(TILE, TILE) * 8
 	sky.z_index = -100
@@ -175,11 +178,11 @@ func remove_player(p: PlayerController) -> void:
 
 func _physics_process(dt: float) -> void:
 	if is_complete:
-		# A fresh jump press (after a short pause) plays the level again.
+		# A fresh jump press (after a short pause) goes on to the next level.
 		for src in _device_sources:
 			var f := src.next_frame()
 			if f.jump_pressed and elapsed - _complete_at > 0.8:
-				get_tree().reload_current_scene()
+				get_tree().change_scene_to_file(Level.after_completing(scene_file_path))
 				return
 		elapsed += dt
 		return
@@ -242,8 +245,15 @@ func _complete() -> void:
 	var touching := _touch != null and _touch.shown
 	if _touch:
 		_touch.hide_portrait_hint()  # don't stack two cards
-	_banner.show_message("Level complete!", "Time %d:%02d\n%s jump to play again" % [
-		total / 60, total % 60, "Tap" if touching else "Press"])
+	var verb := "Tap" if touching else "Press"
+	var time := "Time %d:%02d" % [total / 60, total % 60]
+	var i := LEVELS.find(scene_file_path)
+	if i == LEVELS.size() - 1:
+		_banner.show_message("You did it!", "%s\nYou finished all %d levels!\n%s jump to play again from Level 1" % [time, LEVELS.size(), verb])
+	elif i >= 0:
+		_banner.show_message("Level complete!", "%s\n%s jump for Level %d" % [time, verb, i + 2])
+	else:
+		_banner.show_message("Level complete!", "%s\n%s jump to play again" % [time, verb])
 	_banner.layout_in(_hud_layer.layer_size())
 	completed.emit()
 
@@ -276,6 +286,15 @@ func _update_bubbles(dt: float) -> void:
 		trailing.reset_physics_interpolation()
 		trailing.enter_bubble(leader)
 		_behind_time.erase(trailing)
+
+
+## Where jump goes after finishing a level: the next level, back to Level 1 after the last,
+## or the same scene for rooms that aren't in the level list.
+static func after_completing(scene_path: String) -> String:
+	var i := LEVELS.find(scene_path)
+	if i < 0:
+		return scene_path
+	return LEVELS[(i + 1) % LEVELS.size()]
 
 
 ## Levels run left to right: the player with the smaller x is behind.

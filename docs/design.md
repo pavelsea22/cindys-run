@@ -84,7 +84,7 @@ The budget is 6 to 8 weeks of a few mornings a week, roughly 60 to 90 hours. v1 
 - [ ] 2-player same-screen co-op with a zooming camera
 - [ ] Easy mode, switchable per player
 - [ ] The twist, used in levels 2 and 3
-- [ ] 3 levels, a level-select menu, checkpoints and an exit
+- [ ] 3 levels, a level-select menu, checkpoints and an exit (3 levels, checkpoints and exits done Dec 5; level select still to do)
 - [ ] Builds for macOS, web (itch.io) and the RG 406V
 - [ ] Public repo with unit and replay tests running headless in CI on every push
 - [ ] This design doc, a short write-up, and a DEVLOG with one entry per session: what was delegated to agents, what broke, what changed

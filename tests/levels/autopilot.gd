@@ -21,7 +21,9 @@ static func create(p_ground: TileMapLayer) -> Autopilot:
 func next_frame() -> InputFrame:
 	if player and player.is_on_floor():
 		var feet := player.global_position + Vector2(0, PlayerController.HITBOX.y / 2.0)
-		var gap_ahead := not _solid(feet + Vector2(26, 8))
+		# Jump at the last moment, like a good player: when the ground just past the front of
+		# the body ends.
+		var gap_ahead := not _solid(feet + Vector2(PlayerController.HITBOX.x / 2.0 + 2, 8))
 		var wall_ahead := _solid(player.global_position + Vector2(30, 0))
 		if gap_ahead or wall_ahead:
 			_hold = JUMP_TICKS

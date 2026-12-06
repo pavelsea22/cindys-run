@@ -6,7 +6,7 @@ Built as a hands-on project in agentic development. The [design doc](docs/design
 
 ## Status
 
-Week 1: Level 1 is playable start to finish in co-op, with checkpoints, a door both players must reach, and a bubble that brings back a player who falls far behind. A test room remains for feel tuning and recording replays.
+Three levels, playable start to finish in co-op: grass, sand and snow, each 208 blocks long with three or four checkpoints, getting harder as they go. Finishing one leads to the next. Both players must reach the door; a player left far behind floats back in a bubble. A test room and a carrot lab remain for feel tuning, recording replays and the carrot-power prototype.
 
 ## Play it
 
@@ -33,9 +33,7 @@ Eat a carrot for 6 seconds of power: a jump about 1.8× as high, and holding jum
 
 ## Editing a level
 
-Open `game/levels/level_01.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
-
-`tools/build_level_01.gd` generated the first version of the level from text; re-running it overwrites hand edits.
+Levels start as text layouts in `tools/levels/level_0N.txt` (`#` ground, `=` plank, `1` `2` spawns, `C` checkpoint, `c` carrot, `E` door, `b` `f` `t` decorations). `python3 tools/check_layouts.py` checks them against the jump rules, and `godot --headless --path . -s tools/build_levels.gd -- 2` builds `level_02.tscn` (overwriting hand edits to that level). After that you can also edit a level scene directly: open `game/levels/level_0N.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
 
 Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0.
 

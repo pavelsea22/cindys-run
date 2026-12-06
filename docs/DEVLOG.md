@@ -2,6 +2,19 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Three full-length levels
+
+**Me:** asked to double Level 1 and add two more levels of the same size.
+
+**Delegated to Claude:** text layouts for three 208 × 18 levels (grass, sand with cacti, snow with snowmen, each with its own sky), a generalized generator (`tools/build_levels.gd`), a layout checker (`tools/check_layouts.py`), and level progression: finishing Level 1 or 2 continues to the next, Level 3 says "You did it!". Main routes are carrot-free; carrots are optional until the twist is chosen.
+
+**How the levels were made fair:** the autopilot test (every level, both characters, real physics) failed on the first drafts, and each failure was traced to a design pattern, turned into a checker rule, and fixed everywhere:
+- chained 3-block gaps between 3-block islands (the autopilot jumped half a body early; made it jump from the edge like a good player, and reduced 3-gaps);
+- a 3-block gap with a step up, or a 2-block gap two blocks up (at the limit of the jump);
+- short landings after a step down: the player jumps off the high step and overshoots into the next pit; now at least 5 blocks, and a 2-block drop became two 1-block steps.
+
+**Result:** the autopilot finishes all three levels as both characters with zero falls (about 40–45 s each); 96 tests pass.
+
 ## 2026-12-05 — Jitter when Cindy stops (Safari on Mac)
 
 **Me:** reported Cindy's outline jittering briefly after she stops moving.

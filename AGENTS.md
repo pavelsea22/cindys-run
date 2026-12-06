@@ -16,7 +16,7 @@ Cindy's Run is a 2-player co-op platformer in Godot 4.7 (GDScript). Read `docs/d
 - Gameplay logic that can be a pure function should be one, with a unit test in `tests/unit/`.
 - Keep the Compatibility renderer; the web build depends on it.
 - Gameplay shared by levels lives in `Level` (`game/levels/level.gd`); level scenes are data (tilemaps, markers, object instances).
-- `game/levels/level_01.tscn` is hand-edited by the human in Godot. Do not re-run `tools/build_level_01.gd` (it overwrites the level) unless asked.
+- Level scenes (`game/levels/level_0N.tscn`) are built from `tools/levels/level_0N.txt` by `tools/build_levels.gd`, then may be hand-edited by the human in Godot. Rebuild a level only when asked, and only the ones named: rebuilding overwrites hand edits. Run `python3 tools/check_layouts.py` after editing a layout.
 
 ## Rules (loose for now; will tighten once the feel is locked)
 

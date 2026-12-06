@@ -29,7 +29,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `CharacterDef` | `game/player/character_def.gd` | Name, placeholder look and tuning for Cindy or Baby Bear |
 | `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players: zoom eases with their spread; position uses a dead zone (moves only when the players' center leaves it, then exactly with them), clamped to the level. Framing and dead-zone math are static functions with unit tests |
 | `Level` | `game/levels/level.gd` | Base for every level: players and joining, shared camera, shared checkpoints, the exit (all players must be inside), the pull-along bubble, HUD, tuning panel, replay recording, keys |
-| Level scenes | `game/levels/level_01.tscn` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |
+| Level scenes | `game/levels/level_01..03.tscn`, built from `tools/levels/*.txt` by `tools/build_levels.gd` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |
 | `Checkpoint`, `LevelExit`, `Carrot` | `game/objects/` | Flag, door and carrot areas; `@tool` so they draw in the editor. A carrot regrows on a physics-tick timer, so replays stay deterministic |
 | `PowerUps` | `game/powers/power_ups.gd` | Temporary boosts passed into `Movement.step` (jump height scale, float fall speed); neutral values change nothing |
 | `CarrotPowerTuning` | `game/powers/carrot_power_tuning.gd` | Carrot power numbers, in `game/tuning/carrot_power.tres` |
@@ -49,6 +49,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 5. **Agent rules are loose for now** (see `AGENTS.md`) and will tighten once the feel is locked.
 6. **Players don't collide with each other** (physics layer 2, world on layer 1). Revisit if the twist needs it (bunny stack).
 8. **Physics interpolation is on**, so motion is smooth when the display rate differs from the 60 Hz physics rate (browsers, 120 Hz screens). It only affects drawing. Anything that teleports a node must call `reset_physics_interpolation()`.
+9. **Level order** lives in `Level.LEVELS`; finishing a level goes to the next one (after the last, back to Level 1). Each level sets its own `sky_color`.
 7. **Co-op rules (Pavel's calls):** the level completes when every player is at the door; checkpoints are shared; a player out of camera reach at full zoom-out for 0.5 s becomes a bubble that floats to the leader. The leash uses the project's base viewport (960 x 540), not the window, so the rule is the same on every screen and in replays.
 
 ## Testing

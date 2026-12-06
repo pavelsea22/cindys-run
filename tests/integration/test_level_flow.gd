@@ -95,3 +95,28 @@ func test_completion_card_stays_inside_narrow_and_wide_screens() -> void:
 		assert_true(Rect2(Vector2.ZERO, area).grow(-4).encloses(rect),
 			"card %s should fit inside %s with a margin" % [rect, area])
 		assert_lt(rect.size.y, area.y * 0.5, "card should be compact, not stretched")
+
+
+func test_finishing_a_level_leads_to_the_next() -> void:
+	assert_eq(Level.after_completing("res://game/levels/level_01.tscn"), "res://game/levels/level_02.tscn")
+	assert_eq(Level.after_completing("res://game/levels/level_02.tscn"), "res://game/levels/level_03.tscn")
+	assert_eq(Level.after_completing("res://game/levels/level_03.tscn"), "res://game/levels/level_01.tscn")
+	assert_eq(Level.after_completing("res://game/levels/carrot_lab.tscn"), "res://game/levels/carrot_lab.tscn")
+
+
+func test_level_one_card_points_to_level_two() -> void:
+	_put(cindy, level.get_node("Exit"))
+	_put(bear, level.get_node("Exit"))
+	await wait_physics_frames(10)
+	assert_string_contains(level._banner._detail.text, "Level 2")
+
+
+func test_last_level_card_celebrates() -> void:
+	var last: Level = load("res://game/levels/level_03.tscn").instantiate()
+	last.auto_spawn = false
+	add_child_autofree(last)
+	var p := last.spawn_player(0, InputSource.new())
+	await wait_physics_frames(3)
+	p.global_position = last.get_node("Exit").global_position + Vector2(0, -14)
+	await wait_physics_frames(10)
+	assert_eq(last._banner._title.text, "You did it!")
