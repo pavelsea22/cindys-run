@@ -11,6 +11,8 @@ var min_zoom := 0.6
 var max_zoom := 1.0
 ## Higher = snappier camera.
 var follow_speed := 6.0
+## Multiplies both zoom limits: 1 on a computer, larger on phones so everything is bigger.
+var zoom_scale := 1.0
 
 
 func _ready() -> void:
@@ -72,4 +74,4 @@ func _target_frame() -> Dictionary:
 		if target.has_method("is_bubbled") and target.is_bubbled():
 			continue  # a bubble is on its way back; frame the players still playing
 		points.append(target.global_position)
-	return frame(points, get_viewport_rect().size, margin, min_zoom, max_zoom)
+	return frame(points, get_viewport_rect().size, margin, min_zoom * zoom_scale, max_zoom * zoom_scale)

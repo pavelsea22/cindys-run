@@ -12,7 +12,7 @@ Week 1: Level 1 is playable start to finish in co-op, with checkpoints, a door b
 
 In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on every push to `main`). Click the game once so it gets the keyboard. Gamepads work in Chrome and Firefox after you press a button.
 
-**On a phone or tablet** (landscape): on-screen ◀ ▶ bottom-left and jump bottom-right; touching anywhere on the right side also jumps. The top bar has Restart, Next, 2P and Full (full screen; not supported on iPhone Safari). **2P** splits the controls: Cindy on the left edge, Baby Bear on the right, for two people on one tablet. On a computer, press **M** to show the touch controls and try them with the mouse.
+**On a phone or tablet** (landscape; the view zooms in so everything is bigger): on-screen ◀ ▶ bottom-left and jump bottom-right; touching anywhere on the right side also jumps. The top bar has Restart, Next, 2P and Full (full screen; not supported on iPhone Safari). **2P** splits the controls: Cindy on the left edge, Baby Bear on the right, for two people on one tablet. On a computer, press **M** to show the touch controls and try them with the mouse.
 
 ## Run it from source
 

@@ -18,6 +18,8 @@ const BUBBLE_DELAY := 0.5
 ## A new bubble appears this far from the leader (on screen), then floats in.
 const BUBBLE_START_DISTANCE := 420.0
 const SKY_COLOR := Color(0.62, 0.86, 0.96)
+## Camera zoom while touch controls are showing: phones are small, so show less, bigger.
+const TOUCH_ZOOM := 1.6
 ## Scenes the L key cycles through.
 const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/test_room.tscn", "res://game/levels/carrot_lab.tscn"]
 
@@ -79,6 +81,8 @@ func _ready() -> void:
 		_touch.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
 		_touch.next_level_requested.connect(_next_scene)
 		_touch.two_player_changed.connect(_on_touch_two_player_changed)
+		_touch.visibility_changed.connect(_apply_touch_zoom)
+		_apply_touch_zoom()
 		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
 		spawn_player(0, p1_source)
 		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
@@ -241,7 +245,7 @@ func _update_bubbles(dt: float) -> void:
 	if active.size() < 2:
 		_behind_time.clear()
 		return
-	var limit := SharedCamera.max_spread(SharedCamera.base_viewport(), _camera.margin, _camera.min_zoom)
+	var limit := SharedCamera.max_spread(SharedCamera.base_viewport(), _camera.margin, _camera.min_zoom * _camera.zoom_scale)
 	var a := active[0]
 	var b := active[1]
 	var gap := (a.global_position - b.global_position).abs()
@@ -355,6 +359,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			for p in players:
 				p.respawn()
 			_camera.snap()
+
+
+func _apply_touch_zoom() -> void:
+	_camera.zoom_scale = TOUCH_ZOOM if _touch.shown else 1.0
+	_camera.snap()
 
 
 func _next_scene() -> void:

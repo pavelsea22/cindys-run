@@ -64,3 +64,10 @@ func test_two_player_mode_lets_baby_bear_join_and_play() -> void:
 	touch._toggle_two_player()
 	await wait_physics_frames(2)
 	assert_eq(level.players.size(), 1, "back to 1P sends Baby Bear home")
+
+
+func test_camera_zooms_in_while_touch_controls_show() -> void:
+	assert_eq(level._camera.zoom_scale, Level.TOUCH_ZOOM)
+	assert_almost_eq(level._camera.zoom.x, Level.TOUCH_ZOOM, 0.01, "one player standing still: full zoom-in")
+	touch.toggle_forced()  # hide them, as on a computer
+	assert_eq(level._camera.zoom_scale, 1.0)
