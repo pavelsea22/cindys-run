@@ -15,6 +15,9 @@ signal two_player_changed(enabled: bool)
 const IDLE := Color(1, 1, 1, 0.22)
 const HELD := Color(1, 1, 1, 0.5)
 const OUTLINE := Color(1, 1, 1, 0.55)
+## The "turn sideways" hint shows this long after turning to portrait, then fades.
+const PORTRAIT_HINT_SECONDS := 3.0
+const PORTRAIT_HINT_FADE := 0.6
 
 ## Kept across scene changes, so 2P mode and visibility survive "next level" and restarts.
 static var two_player := false
@@ -27,6 +30,8 @@ var _pad: Control
 var _bar: HBoxContainer
 var _two_p_button: Button
 var _portrait_hint: Label
+var _was_portrait := false
+var _hint_tween: Tween
 
 
 func _ready() -> void:
@@ -69,7 +74,10 @@ func toggle_forced() -> void:
 
 
 func _relayout() -> void:
-	var size := get_viewport().get_visible_rect().size
+	_apply_layout(get_viewport().get_visible_rect().size)
+
+
+func _apply_layout(size: Vector2) -> void:
 	state.layout(size, two_player)
 	var r := minf(size.y * 0.11, size.x * 0.07)
 	var font := int(r * 0.42)
@@ -81,7 +89,12 @@ func _relayout() -> void:
 	_two_p_button.text = "1P" if two_player else "2P"
 	_portrait_hint.size = size
 	_portrait_hint.add_theme_font_size_override("font_size", int(size.x * 0.07))
-	_portrait_hint.visible = size.y > size.x
+	var portrait := size.y > size.x
+	if portrait and not _was_portrait:
+		_flash_portrait_hint()
+	elif not portrait:
+		_hide_portrait_hint()
+	_was_portrait = portrait
 	_pad.size = size
 	_pad.queue_redraw()
 
@@ -127,6 +140,24 @@ func _draw_pad() -> void:
 				var size := int(b.radius * 0.35)
 				var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 				_pad.draw_string(font, c + Vector2(-w / 2.0, -b.radius - size * 0.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 1, 1, 0.8))
+
+
+## Shows the hint, then fades it out; playing in portrait is allowed, just not ideal.
+func _flash_portrait_hint() -> void:
+	_hide_portrait_hint()
+	_portrait_hint.modulate.a = 1.0
+	_portrait_hint.visible = true
+	_hint_tween = create_tween()
+	_hint_tween.tween_interval(PORTRAIT_HINT_SECONDS)
+	_hint_tween.tween_property(_portrait_hint, "modulate:a", 0.0, PORTRAIT_HINT_FADE)
+	_hint_tween.tween_callback(func() -> void: _portrait_hint.visible = false)
+
+
+func _hide_portrait_hint() -> void:
+	if _hint_tween:
+		_hint_tween.kill()
+		_hint_tween = null
+	_portrait_hint.visible = false
 
 
 func _add_bar_button(text: String, on_press: Callable) -> Button:

@@ -71,3 +71,15 @@ func test_camera_zooms_in_while_touch_controls_show() -> void:
 	assert_almost_eq(level._camera.zoom.x, Level.TOUCH_ZOOM, 0.01, "one player standing still: full zoom-in")
 	touch.toggle_forced()  # hide them, as on a computer
 	assert_eq(level._camera.zoom_scale, 1.0)
+
+
+func test_portrait_hint_shows_then_fades_away() -> void:
+	touch._apply_layout(Vector2(540, 1100))
+	assert_true(touch._portrait_hint.visible, "shown on turning to portrait")
+	await wait_physics_frames(60)
+	assert_true(touch._portrait_hint.visible, "still there after 1 s")
+	await wait_physics_frames(60 * 4)
+	assert_false(touch._portrait_hint.visible, "gone after ~3.6 s")
+	touch._apply_layout(Vector2(1100, 540))
+	touch._apply_layout(Vector2(540, 1100))
+	assert_true(touch._portrait_hint.visible, "shown again after rotating back to portrait")
