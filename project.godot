@@ -13,6 +13,9 @@ config_version=5
 config/name="Cindy's Run"
 run/main_scene="res://game/levels/level_01.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/bg_color=Color(0.6196, 0.8588, 0.9608, 1)
+boot_splash/image="res://assets/splash.png"
+boot_splash/stretch_mode=4
 
 [autoload]
 

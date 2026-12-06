@@ -21,6 +21,10 @@ Format:
 
 For another character, change the "Character:" line, attach an existing sheet and ask for "same style, same size, same baseline, same frame layout".
 
+## Splash screen
+
+`python3 tools/make_splash.py` redraws `assets/splash.png` (the start-up and web loading screen) from the source sheets and Kenney tiles; run it after changing a character's art.
+
 ## Adding or replacing a character's art
 
 1. Save the generated image as `assets/characters/source/<id>_source.png` (transparent background, 8 frames in one row).

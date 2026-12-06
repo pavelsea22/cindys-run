@@ -2,6 +2,12 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Our own splash screen
+
+**Me:** asked whether the Godot splash is required (it isn't; Godot is MIT, it just needs credit), and to replace it with Cindy and Baby Bear.
+
+**Delegated to Claude:** `tools/make_splash.py` draws the title, the two characters and Level 1's grass on one pixel grid; project settings use it in Cover mode on the sky color. Godot's license credit added to the README.
+
 ## 2026-12-05 — RIP Cindy: tombstone and funeral march
 
 **Me:** asked for a tongue-in-cheek temporary tombstone when Cindy dies ("RIP / Cindy / 2026-2026"), and the first couple of bars of the famous funeral march, synthesized to sound like the main theme.

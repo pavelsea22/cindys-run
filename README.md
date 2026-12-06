@@ -35,7 +35,9 @@ Eat a carrot for 6 seconds of power: a jump about 1.8× as high, and holding jum
 
 Levels start as text layouts in `tools/levels/level_0N.txt` (`#` ground, `=` plank, `1` `2` spawns, `C` checkpoint, `c` carrot, `E` door, `b` `f` `t` decorations). `python3 tools/check_layouts.py` checks them against the jump rules, and `godot --headless --path . -s tools/build_levels.gd -- 2` builds `level_02.tscn` (overwriting hand edits to that level). After that you can also edit a level scene directly: open `game/levels/level_0N.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
 
-Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0. Cindy and Baby Bear were drawn with ChatGPT's image generator; `docs/art.md` has the prompt and how to turn a new sheet into game sprites (`tools/make_sprites.py`).
+Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0. Cindy and Baby Bear were drawn with ChatGPT's image generator; `docs/art.md` has the prompt and how to turn a new sheet into game sprites (`tools/make_sprites.py`). The start-up splash is drawn from them by `tools/make_splash.py`.
+
+Made with [Godot Engine](https://godotengine.org), © Juan Linietsky, Ariel Manzur and contributors, [MIT license](https://godotengine.org/license).
 
 ## Music
 
