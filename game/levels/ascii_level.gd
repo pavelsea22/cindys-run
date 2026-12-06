@@ -2,13 +2,14 @@ class_name AsciiLevel
 extends RefCounted
 ## Builds a placeholder room from text, for feel testing.
 ## Legend: '#' solid block, '=' one-way platform (jump up through it),
-## '1'..'4' player spawn, anything else is empty.
+## '1'..'4' player spawn, 'c' carrot, anything else is empty.
 ## Real levels will be TileMapLayer scenes; this exists so feel tests are quick to edit.
 
 const TILE := 32
 const ONE_WAY_THICKNESS := 8
 const SOLID_COLOR := Color(0.35, 0.45, 0.38)
 const ONE_WAY_COLOR := Color(0.75, 0.6, 0.35)
+const CARROT_SCENE := "res://game/objects/carrot.tscn"
 
 
 class Result:
@@ -19,6 +20,7 @@ class Result:
 	var size: Vector2
 	## Number of collision shapes created (horizontal runs are merged into one shape).
 	var shape_count: int = 0
+	var carrots: Array[Node2D] = []
 
 
 static func build(lines: PackedStringArray, tile: int = TILE) -> Result:
@@ -46,6 +48,11 @@ static func build(lines: PackedStringArray, tile: int = TILE) -> Result:
 				_add_run(solids, result.root, start, col - start, row, tile, ch == "=")
 				result.shape_count += 1
 				continue
+			if ch == "c":
+				var carrot: Node2D = load(CARROT_SCENE).instantiate()
+				carrot.position = Vector2((col + 0.5) * tile, (row + 1) * tile)
+				result.root.add_child(carrot)
+				result.carrots.append(carrot)
 			if ch >= "1" and ch <= "4":
 				# Feet on the bottom edge of this cell; player hitbox is 28 px tall.
 				result.spawns[ch] = Vector2((col + 0.5) * tile, (row + 1) * tile - 14)

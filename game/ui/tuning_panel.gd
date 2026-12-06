@@ -1,10 +1,12 @@
 class_name TuningPanel
 extends UnscaledLayer
-## In-game sliders for every MovementTuning value. Changes apply instantly.
-## "Save" writes the values back to the character's .tres file (works when run from the editor).
+## In-game sliders for every value of a tuning resource (each character's MovementTuning,
+## carrot power, ...). Changes apply instantly. "Save" writes all values back to the .tres
+## file (works when run from the editor).
 
-var _characters: Array[CharacterDef] = []
-var _current: CharacterDef
+var _names: PackedStringArray = []
+var _resources: Array[Resource] = []
+var _current: Resource
 var _panel: PanelContainer
 var _rows: VBoxContainer
 var _picker: OptionButton
@@ -66,13 +68,18 @@ func _layout() -> void:
 	_panel.size = Vector2(PANEL_WIDTH, height)
 
 
+## Adds a resource to the picker, e.g. add_entry("Cindy", cindy.tuning).
+func add_entry(label: String, res: Resource) -> void:
+	_names.append(label)
+	_resources.append(res)
+	_picker.add_item(label)
+	if _resources.size() == 1:
+		_show(res)
+
+
 func set_characters(defs: Array[CharacterDef]) -> void:
-	_characters = defs
-	_picker.clear()
 	for d in defs:
-		_picker.add_item(d.display_name)
-	if not defs.is_empty():
-		_show(defs[0])
+		add_entry(d.display_name, d.tuning)
 
 
 func toggle() -> void:
@@ -80,18 +87,18 @@ func toggle() -> void:
 
 
 func _on_character_picked(index: int) -> void:
-	_show(_characters[index])
+	_show(_resources[index])
 
 
-func _show(def: CharacterDef) -> void:
-	_current = def
+func _show(res: Resource) -> void:
+	_current = res
 	_sliders.clear()
 	for child in _rows.get_children():
 		child.queue_free()
 
 	# Group headers are shown only if at least one slider follows (skips Resource's built-in groups).
 	var pending_header := ""
-	for prop in def.tuning.get_property_list():
+	for prop in res.get_property_list():
 		var usage: int = prop.usage
 		if usage & PROPERTY_USAGE_GROUP:
 			pending_header = String(prop.name)
@@ -107,7 +114,7 @@ func _show(def: CharacterDef) -> void:
 			_rows.add_child(header)
 			pending_header = ""
 		_add_slider(String(prop.name), String(prop.hint_string))
-	_status.text = def.tuning.resource_path
+	_status.text = res.resource_path
 
 
 func _add_slider(prop_name: String, hint: String) -> void:
@@ -125,7 +132,7 @@ func _add_slider(prop_name: String, hint: String) -> void:
 	slider.min_value = float(parts[0])
 	slider.max_value = float(parts[1])
 	slider.step = float(parts[2]) if parts.size() > 2 else 0.0
-	slider.value = _current.tuning.get(prop_name)
+	slider.value = _current.get(prop_name)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.focus_mode = Control.FOCUS_NONE
 	row.add_child(slider)
@@ -136,26 +143,26 @@ func _add_slider(prop_name: String, hint: String) -> void:
 	row.add_child(value_label)
 
 	slider.value_changed.connect(func(v: float) -> void:
-		_current.tuning.set(prop_name, v)
+		_current.set(prop_name, v)
 		value_label.text = _fmt(v)
 	)
 	_sliders[prop_name] = slider
 
 
 func _on_save() -> void:
-	var path := _current.tuning.resource_path
-	var err := _current.tuning.save_explicit(path)
+	var path := _current.resource_path
+	var err := TuningIO.save_explicit(_current, path)
 	_status.text = ("Saved " + path) if err == OK else ("Save failed (%s). Run from the Godot editor to save." % error_string(err))
 
 
 func _on_revert() -> void:
-	var path := _current.tuning.resource_path
-	var fresh := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as MovementTuning
+	var path := _current.resource_path
+	var fresh := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	if fresh == null:
 		_status.text = "Could not reload " + path
 		return
 	for prop_name in _sliders:
-		_current.tuning.set(prop_name, fresh.get(prop_name))
+		_current.set(prop_name, fresh.get(prop_name))
 	_show(_current)
 	_status.text = "Reverted to " + path
 

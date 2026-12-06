@@ -29,7 +29,9 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players; the framing math is a static function with unit tests |
 | `Level` | `game/levels/level.gd` | Base for every level: players and joining, shared camera, shared checkpoints, the exit (all players must be inside), the pull-along bubble, HUD, tuning panel, replay recording, keys |
 | Level scenes | `game/levels/level_01.tscn` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |
-| `Checkpoint`, `LevelExit` | `game/objects/` | Flag and door areas; `@tool` so they draw in the editor |
+| `Checkpoint`, `LevelExit`, `Carrot` | `game/objects/` | Flag, door and carrot areas; `@tool` so they draw in the editor. A carrot regrows on a physics-tick timer, so replays stay deterministic |
+| `PowerUps` | `game/powers/power_ups.gd` | Temporary boosts passed into `Movement.step` (jump height scale, float fall speed); neutral values change nothing |
+| `CarrotPowerTuning` | `game/powers/carrot_power_tuning.gd` | Carrot power numbers, in `game/tuning/carrot_power.tres` |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
 | `Replay` | `game/replay/replay.gd` | Replay file format (inputs + expected path per player), path comparison, tuning snapshots |

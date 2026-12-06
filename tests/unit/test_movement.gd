@@ -141,3 +141,43 @@ func test_fall_speed_is_capped_and_easy_mode_falls_slower() -> void:
 	for i in 120:
 		Movement.step(e, InputFrame.new(), tuning, assists, DT)
 	assert_lt(e.velocity.y, s.velocity.y)
+
+
+func test_power_jump_peaks_at_scaled_height() -> void:
+	var powers := PowerUps.new()
+	powers.jump_height_scale = 1.8
+	var s := _grounded()
+	var pos := Vector2.ZERO
+	var apex := 0.0
+	for i in 90:
+		Movement.step(s, InputFrame.make(0, i == 0, true), tuning, assists, DT, powers)
+		pos += s.velocity * DT
+		if pos.y >= 0.0:
+			pos.y = 0.0
+			s.velocity.y = 0.0
+			s.on_floor = true
+		else:
+			s.on_floor = false
+		apex = minf(apex, pos.y)
+	assert_almost_eq(-apex, tuning.jump_height * 1.8, 6.0)
+
+
+func test_neutral_powers_change_nothing() -> void:
+	var a := _grounded()
+	var b := _grounded()
+	for i in 40:
+		var f := InputFrame.make(1, i == 0, i < 20)
+		Movement.step(a, f, tuning, assists, DT)
+		Movement.step(b, f, tuning, assists, DT, PowerUps.new())
+	assert_eq(a.velocity, b.velocity)
+
+
+func test_float_caps_fall_speed_only_while_jump_held() -> void:
+	var powers := PowerUps.new()
+	powers.float_fall_speed = 60.0
+	var s := Movement.MoveState.new()
+	s.velocity.y = 300.0
+	Movement.step(s, InputFrame.make(0, false, true), tuning, assists, DT, powers)
+	assert_eq(s.velocity.y, 60.0, "holding jump floats")
+	Movement.step(s, InputFrame.new(), tuning, assists, DT, powers)
+	assert_gt(s.velocity.y, 60.0, "letting go falls normally again")

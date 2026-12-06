@@ -55,6 +55,8 @@ The twist should make co-op matter: a moment the two players can only pass toget
 
 Any of these can be cut to one or two levels without breaking the core loop.
 
+**Prototype status (Dec 5):** carrot power is playable in the carrot lab and Level 1 (6 s of 1.8× jump height plus a slow float while holding jump; carrots regrow after 8 s). Next: playtest with Misha, then try bunny stack, then choose.
+
 ## Platforms
 
 v1 targets three builds from one Godot project: macOS for development, a browser build on itch.io for sharing, and Android for the Anbernic RG 406V. Windows and Linux builds come nearly free and are optional.

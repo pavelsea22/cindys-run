@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://game/objects/level_exit.gd" id="4_ai8vx"]
 [ext_resource type="PackedScene" path="res://game/objects/checkpoint.tscn" id="5_1qevn"]
 [ext_resource type="Script" path="res://game/objects/checkpoint.gd" id="6_hhha8"]
+[ext_resource type="PackedScene" path="res://game/objects/carrot.tscn" id="7_20bsi"]
+[ext_resource type="Script" path="res://game/objects/carrot.gd" id="8_ai8vx"]
 
 [node name="Level01" type="Node2D" unique_id=96621170]
 script = ExtResource("1_wdem2")
@@ -38,3 +40,11 @@ script = ExtResource("6_hhha8")
 [node name="Checkpoint2" type="Area2D" parent="." unique_id=382779073 instance=ExtResource("5_1qevn")]
 position = Vector2(2192, 448)
 script = ExtResource("6_hhha8")
+
+[node name="Carrot1" type="Area2D" parent="." unique_id=1754376276 instance=ExtResource("7_20bsi")]
+position = Vector2(368, 448)
+script = ExtResource("8_ai8vx")
+
+[node name="Carrot2" type="Area2D" parent="." unique_id=1778340540 instance=ExtResource("7_20bsi")]
+position = Vector2(1552, 448)
+script = ExtResource("8_ai8vx")

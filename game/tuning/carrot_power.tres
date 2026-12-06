@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CarrotPowerTuning" format=3]
+
+[ext_resource type="Script" path="res://game/powers/carrot_power_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+duration = 6.0
+jump_height_multiplier = 1.8
+float_fall_speed = 60.0
+regrow_time = 8.0

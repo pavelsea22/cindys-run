@@ -18,8 +18,9 @@ class MoveState:
 	var jumping: bool = false
 
 
-static func step(state: MoveState, input: InputFrame, tuning: MovementTuning, assists: Assists, dt: float) -> void:
+static func step(state: MoveState, input: InputFrame, tuning: MovementTuning, assists: Assists, dt: float, powers: PowerUps = null) -> void:
 	var v := state.velocity
+	var jump_scale := powers.jump_height_scale if powers else 1.0
 
 	# Timers.
 	if state.on_floor and v.y >= 0.0:
@@ -50,15 +51,17 @@ static func step(state: MoveState, input: InputFrame, tuning: MovementTuning, as
 	var can_jump := state.time_since_floor <= coyote and not state.jumping
 	var jumped_now := false
 	if can_jump and state.time_since_jump_press <= tuning.jump_buffer_time:
-		v.y = -tuning.jump_velocity()
+		# Same gravity, higher apex: velocity grows with the square root of the height.
+		v.y = -tuning.jump_velocity() * sqrt(jump_scale)
 		state.jumping = true
 		state.time_since_floor = NEVER
 		state.time_since_jump_press = NEVER
 		jumped_now = true
 
 	# Variable height: releasing early caps the upward speed.
-	if state.jumping and not input.jump_held and v.y < -tuning.min_jump_velocity():
-		v.y = -tuning.min_jump_velocity()
+	var min_jump_v := tuning.min_jump_velocity() * sqrt(jump_scale)
+	if state.jumping and not input.jump_held and v.y < -min_jump_v:
+		v.y = -min_jump_v
 
 	# Gravity.
 	if not state.on_floor or jumped_now:
@@ -71,6 +74,9 @@ static func step(state: MoveState, input: InputFrame, tuning: MovementTuning, as
 				g *= tuning.apex_gravity_multiplier
 		v.y += g * dt
 		v.y = minf(v.y, tuning.max_fall_speed * assists.fall_scale())
+		# Floating (carrot power): holding jump on the way down slows the fall.
+		if powers and powers.float_fall_speed > 0.0 and input.jump_held and v.y > 0.0:
+			v.y = minf(v.y, powers.float_fall_speed)
 	elif v.y > 0.0:
 		v.y = 0.0
 

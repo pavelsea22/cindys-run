@@ -14,6 +14,12 @@ var easy_mode := false:
 	set(value):
 		easy_mode = value
 		queue_redraw()
+## Seconds of carrot power left (0 = none). Glows orange; blinks in the last second.
+var power_left := 0.0:
+	set(value):
+		if not is_equal_approx(value, power_left):
+			power_left = value
+			queue_redraw()
 var bubbled := false:
 	set(value):
 		bubbled = value
@@ -25,6 +31,10 @@ func _draw() -> void:
 		return
 	var half := size / 2.0
 	var body := Rect2(-half, size)
+
+	if power_left > 0.0 and (power_left > 1.0 or int(power_left * 8.0) % 2 == 0):
+		draw_rect(body.grow(4), Color(1.0, 0.6, 0.1, 0.55))
+		draw_rect(body.grow(4), Color(1.0, 0.75, 0.3), false, 2.0)
 
 	if character.ears == CharacterDef.Ears.LONG:
 		draw_rect(Rect2(-8, -half.y - 14, 5, 16), character.body_color)

@@ -10,6 +10,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Chose GitHub Pages over itch.io** for now: no account or API key needed. itch.io can come later.
 
+**Then carrot power (twist prototype 1):** a `PowerUps` object passed into the pure `Movement.step` (jump height scale, float fall speed while holding jump), a `Carrot` pickup that regrows, a carrot lab room built to prove the power matters (a 4-block wall, a 6-block gap that needs the float, one carrot for two players at the end), two carrots in Level 1 added without regenerating the level (tilemap data verified byte-identical), and carrot numbers in the tuning panel (now generic: any tuning resource). Tests show a normal jump can't clear the lab wall and a carrot jump can; a quick simulation showed the gap needs the float, not just the big jump. 60 tests.
+
 ## 2026-12-05 — Session 3: Level 1, checkpoints, exit, bubble
 
 **Me:** decided the co-op rules: the level completes when both players are at the door, checkpoints are shared, a player left far behind is pulled along (bubble), and the art is Kenney's free Pixel Platformer pack.

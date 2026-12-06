@@ -18,7 +18,7 @@ const BUBBLE_DELAY := 0.5
 const BUBBLE_START_DISTANCE := 420.0
 const SKY_COLOR := Color(0.62, 0.86, 0.96)
 ## Scenes the L key cycles through.
-const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/test_room.tscn"]
+const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/test_room.tscn", "res://game/levels/carrot_lab.tscn"]
 
 @export var level_name := "Level"
 
@@ -94,6 +94,7 @@ func _ready() -> void:
 	_panel = TuningPanel.new()
 	add_child(_panel)
 	_panel.set_characters(_defs)
+	_panel.add_entry("Carrot power", load(Carrot.TUNING_PATH))
 	_panel.visible = false
 
 
@@ -272,6 +273,8 @@ func _process(_dt: float) -> void:
 		if debug_readout:
 			line += "  speed %4.0f, %4.0f  %s" % [p.velocity.x, p.velocity.y, "floor" if p.is_on_floor() else "air"]
 		line += ("  EASY" if p.assists.enabled else "") + ("  (bubble)" if p.is_bubbled() else "")
+		if p.power_time_left > 0.0:
+			line += "  CARROT %.1f s" % p.power_time_left
 		lines.append(line)
 	var waiting := _waiting_at_exit()
 	if waiting != "":

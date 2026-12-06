@@ -46,3 +46,9 @@ func test_test_room_has_both_spawns() -> void:
 	var r := _build(room_script.MAP)
 	assert_has(r.spawns, "1")
 	assert_has(r.spawns, "2")
+
+
+func test_c_places_a_carrot_on_the_cell_floor() -> void:
+	var r := _build(["  c ", "####"])
+	assert_eq(r.carrots.size(), 1)
+	assert_eq(r.carrots[0].position, Vector2(2.5 * 32, 32))

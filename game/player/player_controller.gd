@@ -35,6 +35,9 @@ var last_frame := InputFrame.new()
 var respawn_point: Callable
 ## While set, the player is a bubble floating toward this node: no input, no collision.
 var bubble_target: Node2D = null
+## Temporary boosts (carrot power) and seconds left on them.
+var powers := PowerUps.new()
+var power_time_left := 0.0
 
 var _look: PlaceholderLook
 var _trail: Line2D
@@ -81,9 +84,16 @@ func _physics_process(dt: float) -> void:
 		stepped.emit(frame, global_position)
 		return
 
+	if power_time_left > 0.0:
+		power_time_left -= dt
+		if power_time_left <= 0.0:
+			power_time_left = 0.0
+			powers.reset()
+	_look.power_left = power_time_left
+
 	state.velocity = velocity
 	state.on_floor = is_on_floor()
-	Movement.step(state, frame, character.tuning, assists, dt)
+	Movement.step(state, frame, character.tuning, assists, dt, powers)
 	velocity = state.velocity
 	move_and_slide()
 
@@ -112,8 +122,17 @@ func respawn() -> void:
 	global_position = target
 	velocity = Vector2.ZERO
 	state = Movement.MoveState.new()
+	power_time_left = 0.0
+	powers.reset()
 	_trail.clear_points()
 	respawned.emit()
+
+
+## Eating a carrot: big jump and floating for a while. Eating another resets the timer.
+func give_carrot_power(t: CarrotPowerTuning) -> void:
+	powers.jump_height_scale = t.jump_height_multiplier
+	powers.float_fall_speed = t.float_fall_speed
+	power_time_left = t.duration
 
 
 func is_bubbled() -> bool:

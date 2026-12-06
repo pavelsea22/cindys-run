@@ -25,9 +25,13 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 
 The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
+## Carrot power (twist prototype)
+
+Eat a carrot for 6 seconds of power: a jump about 1.8× as high, and holding jump while falling floats you down. Carrots grow back after 8 seconds, so both players can get one. The **carrot lab** (press L) has a 4-block wall, a 6-block gap that needs the float, and a last wall with one carrot for two players. Level 1 has two carrots for fun. All four numbers are in `game/tuning/carrot_power.tres`, adjustable from the tuning panel.
+
 ## Editing a level
 
-Open `game/levels/level_01.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn` or `level_exit.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
+Open `game/levels/level_01.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
 
 `tools/build_level_01.gd` generated the first version of the level from text; re-running it overwrites hand edits.
 
