@@ -3,6 +3,9 @@ extends CharacterBody2D
 ## Glue between input, the pure Movement rules and Godot's collision.
 
 signal respawned
+## Emitted when the player falls out of the level, just before respawning, with the feet
+## position of the last floor they stood on (where a tombstone goes).
+signal died(last_floor_feet: Vector2)
 ## Emitted at the end of every physics tick, after collision, with the frame that was used.
 signal stepped(frame: InputFrame, position: Vector2)
 
@@ -38,6 +41,8 @@ var bubble_target: Node2D = null
 ## Temporary boosts (carrot power) and seconds left on them.
 var powers := PowerUps.new()
 var power_time_left := 0.0
+## Feet position the last time the player stood on the floor.
+var last_floor_feet := Vector2.ZERO
 
 var _look: CharacterLook
 var _trail: Line2D
@@ -73,6 +78,7 @@ func _ready() -> void:
 	add_child(_trail)
 
 	spawn_position = global_position
+	last_floor_feet = global_position + Vector2(0, HITBOX.y / 2.0)
 
 
 func _physics_process(dt: float) -> void:
@@ -108,7 +114,11 @@ func _physics_process(dt: float) -> void:
 		if _trail.get_point_count() > TRAIL_LENGTH:
 			_trail.remove_point(0)
 
+	if is_on_floor():
+		last_floor_feet = global_position + Vector2(0, HITBOX.y / 2.0)
+
 	if global_position.y > kill_y:
+		died.emit(last_floor_feet)
 		respawn()
 
 	stepped.emit(frame, global_position)

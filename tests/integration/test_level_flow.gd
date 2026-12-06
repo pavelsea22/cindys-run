@@ -37,6 +37,37 @@ func test_falling_respawns_at_the_checkpoint() -> void:
 	assert_almost_eq(bear.global_position.x, cp.respawn_position().x, 40.0)
 
 
+func test_falling_puts_up_a_tombstone_where_they_last_stood() -> void:
+	var stood_at := cindy.global_position + Vector2(0, PlayerController.HITBOX.y / 2.0)
+	assert_true(cindy.is_on_floor(), "standing at the spawn")
+	cindy.global_position = Vector2(cindy.global_position.x + 200, cindy.kill_y + 10)
+	await wait_physics_frames(2)
+	var stone := level.get_node_or_null("Tombstone_cindy") as Tombstone
+	assert_not_null(stone, "a tombstone popped up")
+	assert_eq(stone.display_name, "Cindy")
+	assert_almost_eq(stone.position.x, stood_at.x, 1.0)
+	assert_almost_eq(stone.position.y, stood_at.y, 1.0)
+	assert_null(level.get_node_or_null("Tombstone_baby_bear"), "only for the one who fell")
+
+
+func test_falling_again_moves_the_tombstone() -> void:
+	cindy.global_position.y = cindy.kill_y + 10
+	await wait_physics_frames(10)
+	cindy.global_position.y = cindy.kill_y + 10
+	await wait_physics_frames(2)
+	var stones := level.get_children().filter(func(n: Node) -> bool: return n is Tombstone and not n.is_queued_for_deletion())
+	assert_eq(stones.size(), 1)
+
+
+func test_tombstone_goes_away() -> void:
+	cindy.global_position.y = cindy.kill_y + 10
+	await wait_physics_frames(2)
+	var stone := level.get_node("Tombstone_cindy")
+	stone.age = Tombstone.LIFETIME - 0.01
+	await wait_frames(3)
+	assert_false(is_instance_valid(stone))
+
+
 func test_easy_mode_respawns_next_to_partner() -> void:
 	bear.assists.enabled = true
 	cindy.global_position = level.get_node("Checkpoint2").global_position + Vector2(0, -14)

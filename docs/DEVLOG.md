@@ -2,6 +2,18 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — RIP Cindy: tombstone and funeral march
+
+**Me:** asked for a tongue-in-cheek temporary tombstone when Cindy dies ("RIP / Cindy / 2026-2026"), and the first couple of bars of the famous funeral march, synthesized to sound like the main theme.
+
+**Delegated to Claude:**
+- `Tombstone` (`game/objects/tombstone.gd`), drawn in code: a slightly tilted, cracked stone with a carrot left in front. It pops out of the ground where the player last stood (a small overshoot), stays up for 6 s, then sinks away. Each player gets one at a time, with their own name (Baby Bear gets one too). Visual only: no collision, so replays are unaffected.
+- `PlayerController.died(last_floor_feet)`: emitted only on a fall, not on R reset or replay resets. `Level` puts up the tombstone and plays the march.
+- The march: the first two bars of the melody of Chopin's Funeral March (Piano Sonata No. 2, 1839, public domain), in `tools/make_music.py` with the theme's synth: 50% square lead with slow vibrato, low triangle B-flat, soft chords alternating B-flat minor and G-flat, a muffled drum on each beat. 84 BPM, 6.9 s, `game/audio/funeral_march.ogg`. The theme pauses meanwhile and resumes where it left off; nothing plays with music off; a second fall doesn't restart it.
+- Tests: the rise/stand/sink curve (unit), tombstone placement, one per player and removal (integration), march pause/resume and music-off (music). 108 tests pass.
+
+**What broke:** the first carrot was hidden under the grass (the stone is drawn behind the tiles and leans left); caught from a screenshot and moved to the right side. The theme's .ogg came out with different bytes when the generator re-ran (same samples, re-encoded), so it was left as it was.
+
 ## 2026-12-05 — Cindy and Baby Bear get real art
 
 **Me:** generated sprite sheets for both characters in ChatGPT (Claude wrote the prompt so the format would fit: 8 frames in a row, Kenney style) and asked Claude to put them in.

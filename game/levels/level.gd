@@ -159,6 +159,7 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 	p.kill_y = bounds.end.y + 64
 	p.assists.enabled = easy
 	p.respawn_point = _respawn_point_for.bind(p)
+	p.died.connect(_on_player_died.bind(p))
 	add_child(p)
 	p.reset_physics_interpolation()
 	players.append(p)
@@ -212,6 +213,26 @@ func _on_checkpoint_reached(cp: Checkpoint, _player: PlayerController) -> void:
 	for p in players:
 		p.spawn_position = cp.respawn_position()
 	_set_status("Checkpoint!")
+
+
+## A fall: a tombstone pops up where they last stood, and the funeral march plays.
+## A player gets one tombstone at a time; falling again moves it.
+func _on_player_died(at: Vector2, p: PlayerController) -> void:
+	var old := get_node_or_null(_tombstone_name(p))
+	if old:
+		old.name = "OldTombstone"
+		old.queue_free()
+	var stone := Tombstone.create(p.character.display_name)
+	stone.name = _tombstone_name(p)
+	stone.position = at
+	add_child(stone)
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_funeral_march()
+
+
+func _tombstone_name(p: PlayerController) -> String:
+	return "Tombstone_" + p.character.id
 
 
 func _respawn_point_for(p: PlayerController) -> Vector2:

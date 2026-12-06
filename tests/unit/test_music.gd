@@ -32,3 +32,24 @@ func test_toggle_stops_and_restarts_and_is_remembered() -> void:
 	assert_false(cfg.get_value("audio", "music"))
 	music.toggle()
 	assert_true(music.is_playing())
+
+
+func test_funeral_march_pauses_the_theme_then_resumes_it() -> void:
+	if not music.enabled:
+		music.toggle()
+	var march := music._march.stream as AudioStream
+	assert_not_null(march, "march loads")
+	assert_between(march.get_length(), 4.0, 9.0, "a couple of bars, not a whole song")
+	music.play_funeral_march()
+	assert_true(music.is_march_playing())
+	assert_false(music.is_playing(), "theme paused")
+	music._march.stop()
+	music._on_march_finished()
+	assert_true(music.is_playing(), "theme picks up again")
+
+
+func test_no_funeral_march_with_music_off() -> void:
+	if music.enabled:
+		music.toggle()
+	music.play_funeral_march()
+	assert_false(music.is_march_playing())
