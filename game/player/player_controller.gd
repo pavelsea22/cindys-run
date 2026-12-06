@@ -8,6 +8,12 @@ signal stepped(frame: InputFrame, position: Vector2)
 
 const HITBOX := Vector2(24, 28)
 const TRAIL_LENGTH := 120
+## Physics layer bits: the world is layer 1; players are on layer 2 and only collide with the world.
+const WORLD_LAYER := 1
+const PLAYER_LAYER := 2
+## Speed of a bubble floating back to its partner, in px/s.
+const BUBBLE_SPEED := 420.0
+const BUBBLE_POP_DISTANCE := 20.0
 
 var character: CharacterDef
 var input_source: InputSource
@@ -25,6 +31,10 @@ var show_trail := true:
 
 ## The most recent input frame, for debug readouts.
 var last_frame := InputFrame.new()
+## Optional: returns where to respawn (e.g. next to the partner in easy mode). Falls back to spawn_position.
+var respawn_point: Callable
+## While set, the player is a bubble floating toward this node: no input, no collision.
+var bubble_target: Node2D = null
 
 var _look: PlaceholderLook
 var _trail: Line2D
@@ -39,6 +49,8 @@ static func create(def: CharacterDef, source: InputSource) -> PlayerController:
 
 
 func _ready() -> void:
+	collision_layer = PLAYER_LAYER
+	collision_mask = WORLD_LAYER
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = HITBOX
@@ -64,6 +76,11 @@ func _physics_process(dt: float) -> void:
 	var frame := input_source.next_frame() if input_source else InputFrame.new()
 	last_frame = frame
 
+	if bubble_target != null:
+		_float_bubble(dt)
+		stepped.emit(frame, global_position)
+		return
+
 	state.velocity = velocity
 	state.on_floor = is_on_floor()
 	Movement.step(state, frame, character.tuning, assists, dt)
@@ -87,8 +104,41 @@ func _physics_process(dt: float) -> void:
 
 
 func respawn() -> void:
-	global_position = spawn_position
+	var target: Vector2 = spawn_position
+	if respawn_point.is_valid():
+		target = respawn_point.call()
+	bubble_target = null
+	_look.bubbled = false
+	global_position = target
 	velocity = Vector2.ZERO
 	state = Movement.MoveState.new()
 	_trail.clear_points()
 	respawned.emit()
+
+
+func is_bubbled() -> bool:
+	return bubble_target != null
+
+
+## Turns the player into a bubble that floats to `target` and pops there.
+func enter_bubble(target: Node2D) -> void:
+	bubble_target = target
+	velocity = Vector2.ZERO
+	_look.bubbled = true
+	_trail.clear_points()
+
+
+func _float_bubble(dt: float) -> void:
+	if not is_instance_valid(bubble_target):
+		bubble_target = null
+		_look.bubbled = false
+		return
+	var goal := bubble_target.global_position
+	global_position = global_position.move_toward(goal, BUBBLE_SPEED * dt)
+	if global_position.distance_to(goal) <= BUBBLE_POP_DISTANCE:
+		# Pop on top of the partner: a spot we know is free of walls.
+		global_position = goal
+		bubble_target = null
+		_look.bubbled = false
+		velocity = Vector2.ZERO
+		state = Movement.MoveState.new()

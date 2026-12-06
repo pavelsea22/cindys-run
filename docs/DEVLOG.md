@@ -2,6 +2,24 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Session 3: Level 1, checkpoints, exit, bubble
+
+**Me:** decided the co-op rules: the level completes when both players are at the door, checkpoints are shared, a player left far behind is pulled along (bubble), and the art is Kenney's free Pixel Platformer pack.
+
+**Delegated to Claude:**
+- Moved all shared gameplay out of the test room into a `Level` base; the test room is now just an ASCII-built `Level`.
+- Vendored Kenney's Pixel Platformer (CC0) and generated a TileSet with solid and one-way collision, then Level 1 (104 × 18 blocks: steps, gaps of 2–3 blocks, an optional high route over planks, two checkpoints, a door at the top of the stairs) as a normal `.tscn` I can edit in Godot. Tiles are 18 px drawn at 32 px, so the world grid and my tuning stay in 32 px blocks.
+- Checkpoints, the door (with "Cindy is at the door, waiting for Baby Bear"), a level-complete banner, easy-mode respawn next to the partner, and the bubble.
+- Tests: level checks, an autopilot that must finish every level with both characters' tuning, and integration tests for checkpoints, the exit and the bubble. 52 tests, under a second with `--fixed-fps 60`.
+
+**What broke:**
+- kenney.nl is not reachable from the agent's sandbox; it fetched the same CC0 pack from a public GitHub mirror and checked `License.txt`.
+- A test freed a player the level still tracked and crashed the engine; added `Level.remove_player()`.
+- The level check matched `level_exit.tscn` as a level (pattern `level_*.tscn`); objects moved to `game/objects/`.
+- The first bubble was invisible: the camera frames only active players, so the bubble floated in from off-screen for seconds. It now starts on screen, 420 px from the leader.
+
+**Next:** play Level 1 with Misha; record a full-level replay; the twist prototypes.
+
 ## 2026-12-05 — Session 2: replay recorder and replay tests
 
 **Me:** chose replay tests as the next step, ahead of levels and the twist.

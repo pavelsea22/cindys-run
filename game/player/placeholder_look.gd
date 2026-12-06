@@ -14,6 +14,10 @@ var easy_mode := false:
 	set(value):
 		easy_mode = value
 		queue_redraw()
+var bubbled := false:
+	set(value):
+		bubbled = value
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -35,6 +39,11 @@ func _draw() -> void:
 	draw_rect(body, Color(0, 0, 0, 0.6), false, 1.0)
 	# Eye on the facing side.
 	draw_circle(Vector2(5 * facing, -half.y + 9), 2.5, Color.BLACK)
+
+	if bubbled:
+		draw_circle(Vector2(0, -6), 26.0, Color(0.6, 0.85, 1.0, 0.25))
+		draw_arc(Vector2(0, -6), 26.0, 0.0, TAU, 32, Color(0.8, 0.95, 1.0, 0.9), 2.0)
+		draw_circle(Vector2(-10, -18), 4.0, Color(1, 1, 1, 0.7))
 
 	if easy_mode:
 		# A small green star above the head marks easy mode.

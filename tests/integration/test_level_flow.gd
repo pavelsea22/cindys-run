@@ -1,0 +1,81 @@
+extends GutTest
+## Checkpoints, the exit and the pull-along bubble, in the real Level 1.
+
+var level: Level
+var cindy: PlayerController
+var bear: PlayerController
+
+
+func before_each() -> void:
+	level = load("res://game/levels/level_01.tscn").instantiate()
+	level.auto_spawn = false
+	add_child_autofree(level)
+	cindy = level.spawn_player(0, InputSource.new())
+	bear = level.spawn_player(1, InputSource.new())
+	await wait_physics_frames(5)
+
+
+func _put(p: PlayerController, node: Node2D) -> void:
+	p.global_position = node.global_position + Vector2(0, -PlayerController.HITBOX.y / 2.0)
+
+
+func test_checkpoint_is_shared_by_both_players() -> void:
+	var cp: Checkpoint = level.get_node("Checkpoint1")
+	_put(cindy, cp)
+	await wait_physics_frames(5)
+	assert_eq(level.checkpoint, cp)
+	assert_true(cp.active)
+	assert_eq(bear.spawn_position, cp.respawn_position(), "Baby Bear respawns at Cindy's checkpoint")
+
+
+func test_falling_respawns_at_the_checkpoint() -> void:
+	var cp: Checkpoint = level.get_node("Checkpoint1")
+	_put(cindy, cp)
+	await wait_physics_frames(5)
+	bear.global_position = Vector2(bear.global_position.x, bear.kill_y + 10)
+	await wait_physics_frames(2)
+	assert_almost_eq(bear.global_position.x, cp.respawn_position().x, 40.0)
+
+
+func test_easy_mode_respawns_next_to_partner() -> void:
+	bear.assists.enabled = true
+	cindy.global_position = level.get_node("Checkpoint2").global_position + Vector2(0, -14)
+	await wait_physics_frames(10)
+	bear.global_position = Vector2(bear.global_position.x, bear.kill_y + 10)
+	await wait_physics_frames(2)
+	assert_almost_eq(bear.global_position.x, cindy.global_position.x, 4.0)
+
+
+func test_exit_needs_both_players() -> void:
+	var exit: LevelExit = level.get_node("Exit")
+	_put(cindy, exit)
+	await wait_physics_frames(10)
+	assert_false(level.is_complete, "one player at the door is not enough")
+	assert_string_contains(level._waiting_at_exit(), "waiting for Baby Bear")
+	_put(bear, exit)
+	await wait_physics_frames(10)
+	assert_true(level.is_complete)
+
+
+func test_single_player_completes_alone() -> void:
+	level.remove_player(bear)
+	await wait_physics_frames(1)
+	_put(cindy, level.get_node("Exit"))
+	await wait_physics_frames(10)
+	assert_true(level.is_complete)
+
+
+func test_player_left_far_behind_bubbles_to_partner() -> void:
+	# Bear far ahead on the final plateau; Cindy at the start.
+	_put(bear, level.get_node("Exit"))
+	bear.global_position.x -= 200
+	await wait_physics_frames(45)  # past the 0.5 s delay
+	assert_true(cindy.is_bubbled(), "Cindy should become a bubble")
+	var popped := false
+	for i in 600:
+		await wait_physics_frames(1)
+		if not cindy.is_bubbled():
+			popped = true
+			break
+	assert_true(popped, "the bubble should reach Baby Bear and pop")
+	assert_almost_eq(cindy.global_position.distance_to(bear.global_position), 0.0, 40.0)

@@ -27,7 +27,10 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `PlayerController` | `game/player/player_controller.gd` | `CharacterBody2D` glue: pulls a frame, calls `Movement.step`, then `move_and_slide()` |
 | `CharacterDef` | `game/player/character_def.gd` | Name, placeholder look and tuning for Cindy or Baby Bear |
 | `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players; the framing math is a static function with unit tests |
-| `AsciiLevel` | `game/levels/ascii_level.gd` | Builds placeholder block rooms from text, for feel testing only. Real levels will be TileMapLayer scenes |
+| `Level` | `game/levels/level.gd` | Base for every level: players and joining, shared camera, shared checkpoints, the exit (all players must be inside), the pull-along bubble, HUD, tuning panel, replay recording, keys |
+| Level scenes | `game/levels/level_01.tscn` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |
+| `Checkpoint`, `LevelExit` | `game/objects/` | Flag and door areas; `@tool` so they draw in the editor |
+| `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
 | `Replay` | `game/replay/replay.gd` | Replay file format (inputs + expected path per player), path comparison, tuning snapshots |
 | `ReplayRecorder` | `game/replay/replay_recorder.gd` | Wraps each player's input in a `RecordingInputSource`; C in the test room starts/stops |
@@ -40,6 +43,8 @@ This one rule gives us three things: player 2 is a second instance with a differ
 3. **Each character has its own tuning file from day one,** so Cindy and Baby Bear can diverge later without code changes.
 4. **No global singletons yet.** A player roster autoload will arrive with the level-select menu.
 5. **Agent rules are loose for now** (see `AGENTS.md`) and will tighten once the feel is locked.
+6. **Players don't collide with each other** (physics layer 2, world on layer 1). Revisit if the twist needs it (bunny stack).
+7. **Co-op rules (Pavel's calls):** the level completes when every player is at the door; checkpoints are shared; a player out of camera reach at full zoom-out for 0.5 s becomes a bubble that floats to the leader. The leash uses the project's base viewport (960 x 540), not the window, so the rule is the same on every screen and in replays.
 
 ## Testing
 
@@ -48,4 +53,5 @@ This one rule gives us three things: player 2 is a second instance with a differ
   - Determinism: recording resets players to spawn and holds them still for 10 ticks before capturing, so every replay starts from an identical resting state. A round-trip test (`tests/integration/test_replay_roundtrip.gd`) records a scripted run and replays it; the paths must match within 0.05 px.
   - Approving a feel change: `scripts/rerecord_replays.sh` re-simulates the inputs and overwrites the expected paths; commit the `.json` diff with the change.
   - Tests run with `--fixed-fps 60`, so physics runs as fast as possible rather than in real time.
+- **Level checks** (`tests/levels/`): every `level_*.tscn` must have both spawns on solid ground, a checkpoint and exactly one exit, and a simple autopilot (run right, full jump at walls and gaps) must finish it with both Cindy's and Baby Bear's tuning. A tuning change that makes a level impossible fails CI.
 - **CI:** GitHub Actions downloads a pinned Godot, imports the project and runs every test headless on each push.

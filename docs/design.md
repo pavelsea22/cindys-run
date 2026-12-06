@@ -13,7 +13,7 @@ The project has three goals, in priority order: a game that is fun to play toget
 The game supports 1 or 2 players, co-op only, on one shared screen. Player 1 is Cindy the bunny; player 2 is Baby Bear. The code treats every player the same from day one, so player 2 is a second instance, not a special case.
 
 - **Co-op:** players help each other reach the exit; no competitive scoring.
-- **Shared camera:** frames both players and zooms out as they spread apart, up to a maximum zoom. What happens past that limit is an open question.
+- **Shared camera:** frames both players and zooms out as they spread apart, up to a maximum zoom. Past that limit, the player behind becomes a bubble and floats to the other player.
 - **Easy mode, per player:** either player can switch it on independently, so a parent on normal and a child on easy share one level. Candidate easy-mode aids: no damage from falls or enemies, a longer coyote time, a slower fall, and a respawn next to the other player instead of at a checkpoint.
 - **Input:** each player is bound to one device (gamepad or a keyboard half). Two gamepads is the main setup.
 - **Characters move differently (eventually):** each character has its own tuning file from the start, even while the values are identical.
@@ -25,7 +25,7 @@ Run, jump and help each other across a short level, reach the exit together, and
 1. Pick a level from a simple menu (levels unlock in order).
 2. Both players spawn together and move right through hand-built obstacles: gaps, moving platforms, a few simple enemies.
 3. A fall or a hit sends that player back to the last checkpoint; the level does not restart.
-4. The level ends when both players reach the exit (proposed; see open questions).
+4. The level ends when both players reach the exit. Checkpoints are shared: either player touching a flag moves both respawn points.
 5. Optional pickups (carrots) give a reason to replay, but nothing gates progress on them.
 
 v1 ships with 3 levels that teach, then combine, the mechanics: level 1 is movement only, level 2 adds the twist, level 3 mixes everything.
@@ -103,8 +103,8 @@ Art is placeholder shapes until the feel is locked, then a free asset pack (open
 ## Open questions
 
 - [ ] Which twist? Decide by end of week 2.
-- [ ] When the camera hits maximum zoom, what happens to a player left behind: pulled along, teleported to the other player, or held at the edge?
-- [ ] Does the level end when both players reach the exit, or when either one does?
+- [x] Camera at maximum zoom: the player left behind becomes a bubble and floats to the leader (decided Dec 5).
+- [x] The level ends when both players reach the exit; checkpoints are shared (decided Dec 5).
 - [ ] How exactly should Cindy and Baby Bear move differently?
-- [ ] Which free art pack, if any, after the feel is locked?
+- [x] Art: Kenney's Pixel Platformer (CC0) for the world; Cindy and Baby Bear stay placeholder shapes for now (decided Dec 5).
 - [ ] Do the RG 406V's built-in controls show up in Godot as a standard gamepad? Test once the device arrives.

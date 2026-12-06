@@ -30,6 +30,18 @@ static func frame(points: PackedVector2Array, viewport_size: Vector2, p_margin: 
 	return {"center": box.get_center(), "zoom": clampf(zoom, p_min_zoom, p_max_zoom)}
 
 
+## Largest distance between two players that still fits on screen at full zoom-out, for the
+## project's base viewport size (not the window), so the rule is the same on every screen.
+static func max_spread(base_viewport: Vector2, p_margin: Vector2, p_min_zoom: float) -> Vector2:
+	return Vector2(base_viewport.x / p_min_zoom - 2.0 * p_margin.x, base_viewport.y / p_min_zoom - 2.0 * p_margin.y)
+
+
+static func base_viewport() -> Vector2:
+	return Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width", 960),
+		ProjectSettings.get_setting("display/window/size/viewport_height", 540))
+
+
 func set_level_bounds(bounds: Rect2) -> void:
 	limit_left = int(bounds.position.x)
 	limit_top = int(bounds.position.y)
@@ -55,6 +67,9 @@ func _physics_process(dt: float) -> void:
 func _target_frame() -> Dictionary:
 	var points := PackedVector2Array()
 	for target in targets:
-		if is_instance_valid(target):
-			points.append(target.global_position)
+		if not is_instance_valid(target):
+			continue
+		if target.has_method("is_bubbled") and target.is_bubbled():
+			continue  # a bubble is on its way back; frame the players still playing
+		points.append(target.global_position)
 	return frame(points, get_viewport_rect().size, margin, min_zoom, max_zoom)

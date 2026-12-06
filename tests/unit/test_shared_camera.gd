@@ -29,3 +29,20 @@ func test_zoom_out_is_capped() -> void:
 func test_no_targets_is_safe() -> void:
 	var f := SharedCamera.frame(PackedVector2Array(), VIEW, MARGIN, 0.6, 1.0)
 	assert_eq(f.zoom, 1.0)
+
+
+func test_max_spread_is_what_fits_at_full_zoom_out() -> void:
+	# 960 / 0.6 = 1600 wide minus 2 x 160 margin; 540 / 0.6 = 900 tall minus 2 x 120.
+	assert_eq(SharedCamera.max_spread(VIEW, MARGIN, 0.6), Vector2(1280, 660))
+
+
+func test_trailing_player_is_the_one_further_left() -> void:
+	var a := Node2D.new()
+	var b := Node2D.new()
+	a.position = Vector2(100, 0)
+	b.position = Vector2(900, 0)
+	add_child_autofree(a)
+	add_child_autofree(b)
+	assert_eq(Level.trailing_player(a, b), a)
+	b.position = Vector2(100, 300)  # same x: the lower one is behind
+	assert_eq(Level.trailing_player(a, b), b)

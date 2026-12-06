@@ -1,0 +1,356 @@
+class_name Level
+extends Node2D
+## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
+## the exit, the pull-along bubble, HUD, tuning panel and replay recording.
+##
+## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
+## Checkpoint and Exit nodes anywhere below. Code-built rooms override _build().
+##
+## Keys: F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
+## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room).
+
+signal completed
+
+const TILE := 32
+## Seconds a player must stay out of camera reach before becoming a bubble.
+const BUBBLE_DELAY := 0.5
+## A new bubble appears this far from the leader (on screen), then floats in.
+const BUBBLE_START_DISTANCE := 420.0
+const SKY_COLOR := Color(0.62, 0.86, 0.96)
+## Scenes the L key cycles through.
+const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/test_room.tscn"]
+
+@export var level_name := "Level"
+
+## Set false before adding to the tree to spawn players yourself (replays, tests).
+var auto_spawn := true
+var players: Array[PlayerController] = []
+var recorder := ReplayRecorder.new()
+## World-space area the camera may show; set by _build().
+var bounds := Rect2(0, 0, 960, 540)
+## Spawn markers: "1" -> position of player 1's hitbox center, and so on.
+var spawns: Dictionary = {}
+## Shared respawn point once any player touches a checkpoint.
+var checkpoint: Checkpoint = null
+var is_complete := false
+var elapsed := 0.0
+## Show per-player speed on the HUD (the test room turns this on).
+var debug_readout := false
+var _complete_at := 0.0
+
+var _camera: SharedCamera
+var _p2_source: DeviceInputSource
+var _device_sources: Array[InputSource] = []
+var _panel: TuningPanel
+var _hud: Label
+var _banner: Label
+var _defs: Array[CharacterDef] = []
+var _status := ""
+var _status_until := 0.0
+var _behind_time: Dictionary = {}  # PlayerController -> seconds out of reach
+var _checkpoints: Array[Checkpoint] = []
+var _exits: Array[LevelExit] = []
+
+
+func _ready() -> void:
+	_build()
+	_defs = [CharacterDef.cindy(), CharacterDef.baby_bear()]
+
+	for node in get_tree().get_nodes_in_group(Checkpoint.GROUP):
+		if is_ancestor_of(node):
+			_checkpoints.append(node)
+			node.reached.connect(_on_checkpoint_reached)
+	for node in get_tree().get_nodes_in_group(LevelExit.GROUP):
+		if is_ancestor_of(node):
+			_exits.append(node)
+
+	_camera = SharedCamera.new()
+	add_child(_camera)
+	_camera.set_level_bounds(bounds)
+	_camera.make_current()
+
+	if auto_spawn:
+		var p1_source := DeviceInputSource.for_player(0)
+		spawn_player(0, p1_source)
+		_p2_source = DeviceInputSource.for_player(1)
+		_device_sources = [p1_source, _p2_source]
+		_camera.snap()
+
+	var hud_layer := UnscaledLayer.new()
+	add_child(hud_layer)
+	_hud = Label.new()
+	_hud.position = Vector2(8, 8)
+	hud_layer.add_child(_hud)
+	_banner = Label.new()
+	_banner.add_theme_font_size_override("font_size", 40)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.visible = false
+	hud_layer.add_child(_banner)
+	hud_layer.relayout.connect(func() -> void:
+		var area := hud_layer.layer_size()
+		_banner.position = Vector2(0, area.y * 0.35)
+		_banner.size = Vector2(area.x, 120))
+
+	_panel = TuningPanel.new()
+	add_child(_panel)
+	_panel.set_characters(_defs)
+	_panel.visible = false
+
+
+## Builds the level's geometry and sets `bounds` and `spawns`. Default: read the "Ground"
+## TileMapLayer and the Spawn markers, and paint a sky behind them.
+func _build() -> void:
+	var ground := get_node_or_null("Ground") as TileMapLayer
+	if ground and ground.tile_set:
+		var used := ground.get_used_rect()
+		var cell := Vector2(ground.tile_set.tile_size) * ground.scale
+		bounds = Rect2(ground.position + Vector2(used.position) * cell, Vector2(used.size) * cell)
+	for i in 4:
+		var marker := get_node_or_null("Spawn%d" % (i + 1)) as Node2D
+		if marker:
+			spawns[str(i + 1)] = marker.position
+	var sky := ColorRect.new()
+	sky.color = SKY_COLOR
+	sky.position = bounds.position - Vector2(TILE, TILE) * 4
+	sky.size = bounds.size + Vector2(TILE, TILE) * 8
+	sky.z_index = -100
+	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sky)
+	move_child(sky, 0)
+
+
+## Adds a player. Defaults: Cindy for index 0, Baby Bear for 1, at that index's spawn point
+## (or the active checkpoint, for a player who joins later).
+func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at: Variant = null, easy: bool = false) -> PlayerController:
+	var p := PlayerController.create(def if def else _defs[index], source)
+	if at != null:
+		p.position = at
+	elif checkpoint:
+		p.position = checkpoint.respawn_position()
+	else:
+		p.position = spawns.get(str(index + 1), Vector2(64, 64))
+	p.kill_y = bounds.end.y + 64
+	p.assists.enabled = easy
+	p.respawn_point = _respawn_point_for.bind(p)
+	add_child(p)
+	players.append(p)
+	_camera.targets.append(p)
+	if players.size() == 1:
+		_camera.snap()
+	return p
+
+
+## Takes a player out of the level (camera, exit and bubble rules stop counting them).
+func remove_player(p: PlayerController) -> void:
+	players.erase(p)
+	_camera.targets.erase(p)
+	_behind_time.erase(p)
+	p.queue_free()
+
+
+func _physics_process(dt: float) -> void:
+	if is_complete:
+		# A fresh jump press (after a short pause) plays the level again.
+		for src in _device_sources:
+			var f := src.next_frame()
+			if f.jump_pressed and elapsed - _complete_at > 0.8:
+				get_tree().reload_current_scene()
+				return
+		elapsed += dt
+		return
+
+	elapsed += dt
+	# Player 2 drops in when they press jump (not mid-recording: joins aren't recorded).
+	if _p2_source and players.size() < 2 and not recorder.is_active():
+		_p2_source.next_frame()
+		if _p2_source.is_active():
+			spawn_player(1, _p2_source)
+	if recorder.is_active() and recorder.is_full():
+		_stop_recording()
+
+	_update_bubbles(dt)
+	_check_exit()
+
+
+# --- Checkpoints, respawning, exit ---------------------------------------------------------
+
+func _on_checkpoint_reached(cp: Checkpoint, _player: PlayerController) -> void:
+	if cp == checkpoint:
+		return
+	if checkpoint:
+		checkpoint.set_active(false)
+	checkpoint = cp
+	cp.set_active(true)
+	for p in players:
+		p.spawn_position = cp.respawn_position()
+	_set_status("Checkpoint!")
+
+
+func _respawn_point_for(p: PlayerController) -> Vector2:
+	if p.assists.enabled and p.assists.respawn_near_partner:
+		for other in players:
+			if other != p and not other.is_bubbled() and other.is_on_floor():
+				return other.global_position
+	return p.spawn_position
+
+
+func _check_exit() -> void:
+	if _exits.is_empty() or players.is_empty():
+		return
+	for exit in _exits:
+		var all_in := true
+		for p in players:
+			if p.is_bubbled() or not exit.contains(p):
+				all_in = false
+				break
+		if all_in:
+			_complete()
+			return
+
+
+func _complete() -> void:
+	is_complete = true
+	_complete_at = elapsed
+	for p in players:
+		p.input_source = InputSource.new()  # stand still
+	var total := int(_complete_at)
+	_banner.text = "Level complete!\n%d:%02d    press jump to play again" % [total / 60, total % 60]
+	_banner.visible = true
+	completed.emit()
+
+
+# --- Pull-along bubble --------------------------------------------------------------------
+
+## When two players are too far apart to fit on screen at full zoom-out, the one further
+## behind becomes a bubble and floats to the leader.
+func _update_bubbles(dt: float) -> void:
+	var active: Array[PlayerController] = []
+	for p in players:
+		if not p.is_bubbled():
+			active.append(p)
+	if active.size() < 2:
+		_behind_time.clear()
+		return
+	var limit := SharedCamera.max_spread(SharedCamera.base_viewport(), _camera.margin, _camera.min_zoom)
+	var a := active[0]
+	var b := active[1]
+	var gap := (a.global_position - b.global_position).abs()
+	if gap.x <= limit.x and gap.y <= limit.y:
+		_behind_time.clear()
+		return
+	var trailing := Level.trailing_player(a, b)
+	var leader := b if trailing == a else a
+	_behind_time[trailing] = _behind_time.get(trailing, 0.0) + dt
+	if _behind_time[trailing] >= BUBBLE_DELAY:
+		var away := (trailing.global_position - leader.global_position).limit_length(BUBBLE_START_DISTANCE)
+		trailing.global_position = leader.global_position + away
+		trailing.enter_bubble(leader)
+		_behind_time.erase(trailing)
+
+
+## Levels run left to right: the player with the smaller x is behind.
+## On a tie, the lower one (larger y) is behind.
+static func trailing_player(a: Node2D, b: Node2D) -> Node2D:
+	if not is_equal_approx(a.global_position.x, b.global_position.x):
+		return a if a.global_position.x < b.global_position.x else b
+	return a if a.global_position.y > b.global_position.y else b
+
+
+# --- HUD and keys -----------------------------------------------------------------------------
+
+func _process(_dt: float) -> void:
+	var lines := PackedStringArray()
+	lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next" % level_name)
+	if players.size() < 2 and _p2_source:
+		lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
+	for p in players:
+		var line := p.character.display_name
+		if debug_readout:
+			line += "  speed %4.0f, %4.0f  %s" % [p.velocity.x, p.velocity.y, "floor" if p.is_on_floor() else "air"]
+		line += ("  EASY" if p.assists.enabled else "") + ("  (bubble)" if p.is_bubbled() else "")
+		lines.append(line)
+	var waiting := _waiting_at_exit()
+	if waiting != "":
+		lines.append(waiting)
+	if recorder.is_active():
+		lines.append("[REC] %.1f s   press C to stop and save" % recorder.elapsed())
+	elif Time.get_ticks_msec() / 1000.0 < _status_until:
+		lines.append(_status)
+	_hud.text = "\n".join(lines)
+
+
+func _waiting_at_exit() -> String:
+	if is_complete or players.size() < 2:
+		return ""
+	for exit in _exits:
+		var inside: Array[String] = []
+		var outside: Array[String] = []
+		for p in players:
+			if exit.contains(p):
+				inside.append(p.character.display_name)
+			else:
+				outside.append(p.character.display_name)
+		if not inside.is_empty() and not outside.is_empty():
+			return "%s is at the door, waiting for %s" % [", ".join(inside), ", ".join(outside)]
+	return ""
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	match key.physical_keycode:
+		KEY_F1:
+			_panel.toggle()
+		KEY_T:
+			for p in players:
+				p.show_trail = not p.show_trail
+		KEY_1:
+			_toggle_easy(0)
+		KEY_2:
+			_toggle_easy(1)
+		KEY_C:
+			if recorder.is_active():
+				_stop_recording()
+			elif not is_complete:
+				recorder.start(players, scene_file_path)
+		KEY_L:
+			if not recorder.is_active():
+				var i := SCENES.find(scene_file_path)
+				get_tree().change_scene_to_file(SCENES[(i + 1) % SCENES.size()])
+		KEY_MINUS:
+			UnscaledLayer.adjust(get_tree(), 1.0 / 1.15)
+		KEY_EQUAL:
+			UnscaledLayer.adjust(get_tree(), 1.15)
+		KEY_R:
+			if is_complete:
+				get_tree().reload_current_scene()
+				return
+			if recorder.is_active():
+				return  # a reset mid-recording isn't captured
+			for p in players:
+				p.respawn()
+			_camera.snap()
+
+
+func _stop_recording() -> void:
+	var data := recorder.stop()
+	var stamp := Time.get_datetime_string_from_system().replace(":", "").replace("-", "").replace("T", "_")
+	var path := Replay.DIR.path_join("rec_%s.json" % stamp)
+	var err := Replay.save_file(data, path)
+	if err != OK:
+		path = "user://rec_%s.json" % stamp
+		err = Replay.save_file(data, path)
+	_set_status(("Saved %s - rename it to describe the move" % path) if err == OK else ("Could not save replay (%s)" % error_string(err)))
+
+
+func _set_status(text: String) -> void:
+	_status = text
+	_status_until = Time.get_ticks_msec() / 1000.0 + 4.0
+
+
+func _toggle_easy(index: int) -> void:
+	if recorder.is_active():
+		return  # easy mode isn't recorded mid-run
+	if index < players.size():
+		players[index].assists.enabled = not players[index].assists.enabled

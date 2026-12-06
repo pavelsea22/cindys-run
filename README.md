@@ -6,7 +6,7 @@ Built as a hands-on project in agentic development. The [design doc](docs/design
 
 ## Status
 
-Week 1: Cindy and Baby Bear run and jump in a placeholder test room, with live feel tuning.
+Week 1: Level 1 is playable start to finish in co-op, with checkpoints, a door both players must reach, and a bubble that brings back a player who falls far behind. A test room remains for feel tuning and recording replays.
 
 ## Run it
 
@@ -20,6 +20,14 @@ Week 1: Cindy and Baby Bear run and jump in a placeholder test room, with live f
 | Join | always in | press jump |
 
 The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
+
+## Editing a level
+
+Open `game/levels/level_01.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn` or `level_exit.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
+
+`tools/build_level_01.gd` generated the first version of the level from text; re-running it overwrites hand edits.
+
+Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0.
 
 ## Tests
 
