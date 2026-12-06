@@ -8,6 +8,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Delegated to Claude:** an original chiptune theme composed and synthesized in code (`tools/make_music.py`: notes, chords and drums as text; square-wave lead, triangle bass, synthesized kick, snare and hi-hat; tails wrap around so the loop is seamless; ffmpeg encodes Ogg Vorbis, 29 s, 252 KB). A `Music` autoload loops it across scenes, with an on/off switch (N, or a Music button on touch screens) saved in `user://`. Claude couldn't listen to it, so it checked loudness per bar and the loop seam numerically and sent me a preview to approve. I approved it.
 
+**What broke:** no music on my iPhone. My phone was on silent, and iOS Safari mutes Web Audio in silent mode; iOS also only allows audio to start on certain events (touchend, not touchstart). Fix in the web page's head: set `navigator.audioSession.type = 'playback'`, and track the page's AudioContexts to resume them on touchend/click/keydown. Verified in headless Chrome with the default autoplay policy: the audio context is suspended before the first tap, running after it.
+
 ## 2026-12-05 — Session 5: touch controls for phones and tablets
 
 **Me:** asked for a mobile-friendly, touch-controlled version.
