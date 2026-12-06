@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Session 5: touch controls for phones and tablets
+
+**Me:** asked for a mobile-friendly, touch-controlled version.
+
+**Delegated to Claude:** touch controls that fit the existing input design: a pure `TouchState` (button layout, finger tracking, sliding between ◀ and ▶, a big right-side jump zone in 1P), a `TouchInputSource` per player, and a `MergedInputSource` so each player's keyboard, gamepad and touch buttons all work at once. `TouchControls` draws the buttons in the game's canvas (so they scale with the screen), adds Restart / Next / 2P / Full, and asks you to turn the device sideways in portrait. 2P splits the controls by edge for two people on a tablet; Baby Bear joins with his jump button, and switching back to 1P removes him. Shows itself on touch screens; M shows it on a computer.
+
+**Verified:** 15 new tests (11 unit, 4 integration driving Level 1 through touch events), 75 total. Exported the web build and drove it in headless Chrome emulating an iPhone in landscape with real touch events (hold ▶, then a second finger on jump): Cindy ran and jumped. Screenshots checked for landscape, portrait and 2P; fixed overlapping player labels and a gray area outside the level in portrait.
+
 ## 2026-12-05 — Session 4: web build on GitHub Pages
 
 **Me:** asked for a playable web build first (before the twist), then carrot power.

@@ -7,7 +7,8 @@ extends Node2D
 ## Checkpoint and Exit nodes anywhere below. Code-built rooms override _build().
 ##
 ## Keys: F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
-## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room).
+## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room)
+## · M show/hide touch controls (they show by themselves on touch screens).
 
 signal completed
 
@@ -39,9 +40,10 @@ var debug_readout := false
 var _complete_at := 0.0
 
 var _camera: SharedCamera
-var _p2_source: DeviceInputSource
+var _p2_source: InputSource
 var _device_sources: Array[InputSource] = []
 var _panel: TuningPanel
+var _touch: TouchControls
 var _hud: Label
 var _banner: Label
 var _defs: Array[CharacterDef] = []
@@ -53,6 +55,7 @@ var _exits: Array[LevelExit] = []
 
 
 func _ready() -> void:
+	RenderingServer.set_default_clear_color(SKY_COLOR)  # beyond the level's edges (e.g. a phone held upright)
 	_build()
 	_defs = [CharacterDef.cindy(), CharacterDef.baby_bear()]
 
@@ -70,9 +73,15 @@ func _ready() -> void:
 	_camera.make_current()
 
 	if auto_spawn:
-		var p1_source := DeviceInputSource.for_player(0)
+		# Each player listens to their keyboard half, their gamepad and their touch buttons.
+		_touch = TouchControls.new()
+		add_child(_touch)
+		_touch.restart_requested.connect(func() -> void: get_tree().reload_current_scene())
+		_touch.next_level_requested.connect(_next_scene)
+		_touch.two_player_changed.connect(_on_touch_two_player_changed)
+		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
 		spawn_player(0, p1_source)
-		_p2_source = DeviceInputSource.for_player(1)
+		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
 		_device_sources = [p1_source, _p2_source]
 		_camera.snap()
 
@@ -261,13 +270,20 @@ static func trailing_player(a: Node2D, b: Node2D) -> Node2D:
 
 func _process(_dt: float) -> void:
 	var lines := PackedStringArray()
-	if OS.has_feature("web"):
+	var touch_mode := _touch != null and _touch.shown
+	if touch_mode:
+		lines.append(level_name)
+	elif OS.has_feature("web"):
 		# Browser build: tuning and recording can't save there, so only show the play keys.
 		lines.append("%s   1/2 easy mode   R reset   L next level" % level_name)
 	else:
 		lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next" % level_name)
 	if players.size() < 2 and _p2_source:
-		lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
+		if touch_mode:
+			if TouchControls.two_player:
+				lines.append("Baby Bear: press your jump button to join")
+		else:
+			lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
 	for p in players:
 		var line := p.character.display_name
 		if debug_readout:
@@ -322,9 +338,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif not is_complete:
 				recorder.start(players, scene_file_path)
 		KEY_L:
-			if not recorder.is_active():
-				var i := SCENES.find(scene_file_path)
-				get_tree().change_scene_to_file(SCENES[(i + 1) % SCENES.size()])
+			_next_scene()
+		KEY_M:
+			if _touch:
+				_touch.toggle_forced()
 		KEY_MINUS:
 			UnscaledLayer.adjust(get_tree(), 1.0 / 1.15)
 		KEY_EQUAL:
@@ -338,6 +355,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			for p in players:
 				p.respawn()
 			_camera.snap()
+
+
+func _next_scene() -> void:
+	if recorder.is_active():
+		return
+	var i := SCENES.find(scene_file_path)
+	get_tree().change_scene_to_file(SCENES[(i + 1) % SCENES.size()])
+
+
+## Touch 1P/2P button: switching back to one player sends Baby Bear home.
+func _on_touch_two_player_changed(enabled: bool) -> void:
+	if not enabled and players.size() > 1 and not recorder.is_active():
+		remove_player(players[1])
 
 
 func _stop_recording() -> void:

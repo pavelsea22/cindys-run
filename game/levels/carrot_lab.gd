@@ -29,7 +29,7 @@ func _ready() -> void:
 	level_name = "Carrot lab"
 	debug_readout = true
 	super()
-	_panel.visible = true
+	_panel.visible = not (_touch and _touch.shown)  # on a phone the panel would cover the game
 	_panel._picker.select(_panel._resources.size() - 1)
 	_panel._on_character_picked(_panel._resources.size() - 1)
 

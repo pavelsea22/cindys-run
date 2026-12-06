@@ -1,0 +1,149 @@
+class_name TouchControls
+extends CanvasLayer
+## On-screen controls for phones and tablets: movement and jump buttons (see TouchState),
+## a small top bar (Restart, Next level, 1P/2P, Full screen), and a "turn sideways" hint in
+## portrait. Shown automatically on touch screens; press M on a computer to show them and
+## test with the mouse.
+##
+## Lives in the game's canvas (it scales with the window like the world does), so buttons
+## stay a comfortable size relative to the screen on any device.
+
+signal restart_requested
+signal next_level_requested
+signal two_player_changed(enabled: bool)
+
+const IDLE := Color(1, 1, 1, 0.22)
+const HELD := Color(1, 1, 1, 0.5)
+const OUTLINE := Color(1, 1, 1, 0.55)
+
+## Kept across scene changes, so 2P mode and visibility survive "next level" and restarts.
+static var two_player := false
+static var forced_visible := false
+
+var state := TouchState.new()
+var shown := false
+
+var _pad: Control
+var _bar: HBoxContainer
+var _two_p_button: Button
+var _portrait_hint: Label
+
+
+func _ready() -> void:
+	layer = 20
+	_pad = Control.new()
+	_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pad.draw.connect(_draw_pad)
+	add_child(_pad)
+
+	_bar = HBoxContainer.new()
+	add_child(_bar)
+	_add_bar_button("Restart", func() -> void: restart_requested.emit())
+	_add_bar_button("Next", func() -> void: next_level_requested.emit())
+	_two_p_button = _add_bar_button("2P", _toggle_two_player)
+	_add_bar_button("Full", _toggle_fullscreen)
+
+	_portrait_hint = Label.new()
+	_portrait_hint.text = "Turn your device sideways"
+	_portrait_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_portrait_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_portrait_hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	_portrait_hint.add_theme_constant_override("outline_size", 8)
+	add_child(_portrait_hint)
+
+	get_viewport().size_changed.connect(_relayout)
+	set_shown(forced_visible or DisplayServer.is_touchscreen_available())
+
+
+func set_shown(value: bool) -> void:
+	shown = value
+	visible = value
+	state.release_all()
+	_relayout()
+
+
+## M key on a computer: show or hide the touch controls for testing.
+func toggle_forced() -> void:
+	forced_visible = not shown
+	set_shown(forced_visible)
+
+
+func _relayout() -> void:
+	var size := get_viewport().get_visible_rect().size
+	state.layout(size, two_player)
+	var r := minf(size.y * 0.11, size.x * 0.07)
+	var font := int(r * 0.42)
+	for b in _bar.get_children():
+		(b as Button).add_theme_font_size_override("font_size", font)
+		(b as Button).custom_minimum_size = Vector2(r * 0.9, r * 0.85)
+	_bar.reset_size()
+	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
+	_two_p_button.text = "1P" if two_player else "2P"
+	_portrait_hint.size = size
+	_portrait_hint.add_theme_font_size_override("font_size", int(size.x * 0.07))
+	_portrait_hint.visible = size.y > size.x
+	_pad.size = size
+	_pad.queue_redraw()
+
+
+func _input(event: InputEvent) -> void:
+	if not shown:
+		return
+	var touch := event as InputEventScreenTouch
+	if touch:
+		if touch.pressed:
+			state.touch_down(touch.index, touch.position)
+		else:
+			state.touch_up(touch.index)
+		_pad.queue_redraw()
+		return
+	var drag := event as InputEventScreenDrag
+	if drag:
+		state.touch_move(drag.index, drag.position)
+		_pad.queue_redraw()
+
+
+func _draw_pad() -> void:
+	for b in state.buttons:
+		var held := state.is_button_held(b)
+		_pad.draw_circle(b.center, b.radius, HELD if held else IDLE)
+		_pad.draw_arc(b.center, b.radius, 0.0, TAU, 48, OUTLINE, 3.0)
+		var s := b.radius * 0.42
+		var c := b.center
+		var arrow: PackedVector2Array
+		match b.kind:
+			TouchState.Kind.LEFT:
+				arrow = [c + Vector2(-s, 0), c + Vector2(s * 0.7, -s), c + Vector2(s * 0.7, s)]
+			TouchState.Kind.RIGHT:
+				arrow = [c + Vector2(s, 0), c + Vector2(-s * 0.7, -s), c + Vector2(-s * 0.7, s)]
+			TouchState.Kind.JUMP:
+				arrow = [c + Vector2(0, -s), c + Vector2(-s, s * 0.7), c + Vector2(s, s * 0.7)]
+		_pad.draw_colored_polygon(arrow, Color(1, 1, 1, 0.85))
+		if two_player:
+			# Small player label above each cluster's jump button.
+			if b.kind == TouchState.Kind.JUMP:
+				var label := "Cindy" if b.player == 0 else "Baby Bear"
+				var font := ThemeDB.fallback_font
+				var size := int(b.radius * 0.35)
+				var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+				_pad.draw_string(font, c + Vector2(-w / 2.0, -b.radius - size * 0.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 1, 1, 0.8))
+
+
+func _add_bar_button(text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(on_press)
+	_bar.add_child(b)
+	return b
+
+
+func _toggle_two_player() -> void:
+	two_player = not two_player
+	_relayout()
+	two_player_changed.emit(two_player)
+
+
+func _toggle_fullscreen() -> void:
+	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)

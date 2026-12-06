@@ -1,0 +1,66 @@
+extends GutTest
+## Touch buttons drive the real players in Level 1.
+
+var level: Level
+var touch: TouchControls
+
+
+func before_each() -> void:
+	TouchControls.two_player = false
+	TouchControls.forced_visible = true
+	level = load("res://game/levels/level_01.tscn").instantiate()
+	add_child_autofree(level)
+	await wait_physics_frames(5)
+	touch = level._touch
+
+
+func after_each() -> void:
+	TouchControls.two_player = false
+	TouchControls.forced_visible = false
+
+
+func _tap(finger: int, pos: Vector2, pressed: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = finger
+	e.position = pos
+	e.pressed = pressed
+	touch._input(e)
+
+
+func _center(player: int, kind: TouchState.Kind) -> Vector2:
+	return touch.state.find(player, kind).center
+
+
+func test_controls_are_shown_when_forced() -> void:
+	assert_true(touch.shown)
+	assert_eq(touch.state.buttons.size(), 3)
+
+
+func test_holding_the_right_button_runs_cindy_right() -> void:
+	var cindy: PlayerController = level.players[0]
+	var x0 := cindy.global_position.x
+	_tap(0, _center(0, TouchState.Kind.RIGHT), true)
+	await wait_physics_frames(30)
+	_tap(0, _center(0, TouchState.Kind.RIGHT), false)
+	assert_gt(cindy.global_position.x, x0 + 50.0)
+
+
+func test_jump_button_jumps() -> void:
+	var cindy: PlayerController = level.players[0]
+	var y0 := cindy.global_position.y
+	_tap(1, _center(0, TouchState.Kind.JUMP), true)
+	await wait_physics_frames(15)
+	assert_lt(cindy.global_position.y, y0 - 30.0)
+	_tap(1, _center(0, TouchState.Kind.JUMP), false)
+
+
+func test_two_player_mode_lets_baby_bear_join_and_play() -> void:
+	touch._toggle_two_player()
+	assert_eq(touch.state.buttons.size(), 6)
+	_tap(2, _center(1, TouchState.Kind.JUMP), true)
+	await wait_physics_frames(3)
+	_tap(2, _center(1, TouchState.Kind.JUMP), false)
+	assert_eq(level.players.size(), 2, "Baby Bear joins with his jump button")
+	touch._toggle_two_player()
+	await wait_physics_frames(2)
+	assert_eq(level.players.size(), 1, "back to 1P sends Baby Bear home")

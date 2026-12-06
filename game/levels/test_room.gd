@@ -27,7 +27,7 @@ func _ready() -> void:
 	level_name = "Test room"
 	debug_readout = true
 	super()
-	_panel.visible = true
+	_panel.visible = not (_touch and _touch.shown)  # on a phone the panel would cover the game
 
 
 func _build() -> void:

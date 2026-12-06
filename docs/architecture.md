@@ -20,7 +20,8 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | Piece | File | Responsibility |
 | --- | --- | --- |
 | `InputFrame` | `game/input/input_frame.gd` | One player's input for one tick; serializes to a dict for replays |
-| `InputSource` + subclasses | `game/input/` | `DeviceInputSource` (keyboard half + gamepad), `ReplayInputSource` (recorded frames) |
+| `InputSource` + subclasses | `game/input/` | `DeviceInputSource` (keyboard half + gamepad), `TouchInputSource` (on-screen buttons), `MergedInputSource` (one player's device + touch), `ReplayInputSource`, `RecordingInputSource` |
+| `TouchState` / `TouchControls` | `game/input/touch_state.gd`, `game/ui/touch_controls.gd` | Pure button layout and finger tracking (1P and 2P layouts, unit-tested) / the layer that draws it, feeds it touch events, and adds Restart, Next, 2P and Full buttons and a portrait hint |
 | `MovementTuning` | `game/player/movement_tuning.gd` | Every feel number, as an editor-tunable resource; one `.tres` per character in `game/tuning/` |
 | `Assists` | `game/player/assists.gd` | Easy-mode settings for one player; only movement and the level read it |
 | `Movement` | `game/player/movement.gd` | Pure velocity step: state + frame + tuning + assists + dt → new velocity. No scene tree, fully unit-tested |
