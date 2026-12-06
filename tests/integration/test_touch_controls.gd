@@ -83,3 +83,19 @@ func test_portrait_hint_shows_then_fades_away() -> void:
 	touch._apply_layout(Vector2(1100, 540))
 	touch._apply_layout(Vector2(540, 1100))
 	assert_true(touch._portrait_hint.visible, "shown again after rotating back to portrait")
+
+
+func test_hidden_controls_appear_on_a_real_touch_but_not_a_mouse_click() -> void:
+	touch.toggle_forced()  # hide, like a desktop browser
+	assert_false(touch.shown)
+	var click := InputEventScreenTouch.new()
+	click.pressed = true
+	click.device = InputEvent.DEVICE_ID_EMULATION  # a mouse click turned into a touch
+	touch._input(click)
+	assert_false(touch.shown, "mouse clicks don't count")
+	var finger := InputEventScreenTouch.new()
+	finger.pressed = true
+	finger.device = 0
+	touch._input(finger)
+	assert_true(touch.shown, "a real finger shows the controls")
+	assert_eq(level._camera.zoom_scale, Level.TOUCH_ZOOM)

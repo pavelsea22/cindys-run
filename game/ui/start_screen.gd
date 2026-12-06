@@ -20,7 +20,7 @@ func _ready() -> void:
 	add_child(shade)
 	_card = MessageCard.new()
 	add_child(_card)
-	var touch := DisplayServer.is_touchscreen_available()
+	var touch := TouchControls.device_has_touch()
 	_card.show_message("Cindy's Run", "Tap to play" if touch else "Click or press any key to play")
 	get_viewport().size_changed.connect(_layout)
 	_layout()

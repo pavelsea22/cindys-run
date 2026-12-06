@@ -2,8 +2,8 @@ class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for phones and tablets: movement and jump buttons (see TouchState),
 ## a small top bar (Restart, Next level, 1P/2P, Full screen, Music on/off), and a "turn sideways" hint in
-## portrait. Shown automatically on touch screens; press M on a computer to show them and
-## test with the mouse.
+## portrait. Shown on devices whose main pointer is a finger, or after the first real touch;
+## press M on a computer to show them and test with the mouse.
 ##
 ## Lives in the game's canvas (it scales with the window like the world does), so buttons
 ## stay a comfortable size relative to the screen on any device.
@@ -57,7 +57,15 @@ func _ready() -> void:
 	_portrait_hint.visible = false
 
 	get_viewport().size_changed.connect(_relayout)
-	set_shown(forced_visible or DisplayServer.is_touchscreen_available())
+	set_shown(forced_visible or device_has_touch())
+
+
+## Whether this device is mainly used by touch. In browsers, ask whether the main pointer is
+## a finger ("coarse"); Godot's touchscreen check says yes on some desktop browsers too.
+static func device_has_touch() -> bool:
+	if OS.has_feature("web"):
+		return bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches", true))
+	return DisplayServer.is_touchscreen_available()
 
 
 func set_shown(value: bool) -> void:
@@ -101,6 +109,10 @@ func _apply_layout(size: Vector2) -> void:
 
 func _input(event: InputEvent) -> void:
 	if not shown:
+		# A real finger (not a mouse click turned into a touch) brings the controls up.
+		var first := event as InputEventScreenTouch
+		if first and first.device != InputEvent.DEVICE_ID_EMULATION:
+			set_shown(true)
 		return
 	var touch := event as InputEventScreenTouch
 	if touch:

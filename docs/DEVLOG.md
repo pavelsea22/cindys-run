@@ -18,6 +18,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Then:** on the iPhone, the music started "on its own" a while into playing. iOS only unlocks audio when a finger lifts (touchend), not when it presses, and I had started by holding ▶. Added a "Tap to play" start screen in the browser build (once per visit, level held until then), so the first interaction is a full tap and music starts immediately. Verified in emulated mobile Chrome: audio suspended under the start screen, running after one tap.
 
+**Also:** Safari on my Mac showed the phone controls and the phone zoom: Godot's touchscreen check says yes there. The browser build now asks whether the main pointer is a finger (`matchMedia('(pointer: coarse)')`), and the controls also appear on the first real touch (touches emulated from mouse clicks carry device -1 and are ignored).
+
 **What broke first:** no music on my iPhone. My phone was on silent, and iOS Safari mutes Web Audio in silent mode; iOS also only allows audio to start on certain events (touchend, not touchstart). Fix in the web page's head: set `navigator.audioSession.type = 'playback'`, and track the page's AudioContexts to resume them on touchend/click/keydown. Verified in headless Chrome with the default autoplay policy: the audio context is suspended before the first tap, running after it.
 
 ## 2026-12-05 — Session 5: touch controls for phones and tablets
