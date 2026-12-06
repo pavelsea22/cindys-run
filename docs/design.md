@@ -108,5 +108,5 @@ Art is placeholder shapes until the feel is locked, then a free asset pack (open
 - [x] Camera at maximum zoom: the player left behind becomes a bubble and floats to the leader (decided Dec 5).
 - [x] The level ends when both players reach the exit; checkpoints are shared (decided Dec 5).
 - [ ] How exactly should Cindy and Baby Bear move differently?
-- [x] Art: Kenney's Pixel Platformer (CC0) for the world; Cindy and Baby Bear stay placeholder shapes for now (decided Dec 5).
+- [x] Art: Kenney's Pixel Platformer (CC0) for the world; Cindy and Baby Bear stay placeholder shapes for now (decided Dec 5). Later that day: sprite sheets drawn with ChatGPT (see `docs/art.md`).
 - [ ] Do the RG 406V's built-in controls show up in Godot as a standard gamepad? Test once the device arrives.

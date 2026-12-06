@@ -39,7 +39,7 @@ var bubble_target: Node2D = null
 var powers := PowerUps.new()
 var power_time_left := 0.0
 
-var _look: PlaceholderLook
+var _look: CharacterLook
 var _trail: Line2D
 
 
@@ -60,7 +60,7 @@ func _ready() -> void:
 	shape.shape = rect
 	add_child(shape)
 
-	_look = PlaceholderLook.new()
+	_look = CharacterLook.new()
 	_look.character = character
 	_look.size = HITBOX
 	add_child(_look)
@@ -100,6 +100,7 @@ func _physics_process(dt: float) -> void:
 	if absf(frame.move_x) > 0.01:
 		_look.facing = 1 if frame.move_x > 0.0 else -1
 	_look.easy_mode = assists.enabled
+	_look.animate(dt, is_on_floor(), velocity)
 
 	if show_trail:
 		# Trail follows the feet, which is what you judge jump heights by.

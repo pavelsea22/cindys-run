@@ -3,11 +3,11 @@ extends GutTest
 ## a tiny positive remainder, and the next change to exactly 0 was skipped as "approximately
 ## equal", so the outline was never redrawn away.
 
-var look: PlaceholderLook
+var look: CharacterLook
 
 
 func before_each() -> void:
-	look = PlaceholderLook.new()
+	look = CharacterLook.new()
 	look.character = CharacterDef.cindy()
 	add_child_autofree(look)
 	await wait_frames(1)

@@ -1,6 +1,6 @@
 class_name CharacterDef
 extends RefCounted
-## Who a player is: name, placeholder look, and movement tuning.
+## Who a player is: name, look (sprite sheet, or placeholder shapes), and movement tuning.
 
 enum Ears { LONG, ROUND }
 
@@ -11,6 +11,8 @@ var body_color: Color
 var ear_color: Color
 var ears: Ears
 var tuning: MovementTuning
+## 8-frame sheet made by tools/make_sprites.py; null draws the placeholder shapes.
+var sprite_sheet: Texture2D
 
 
 static func cindy() -> CharacterDef:
@@ -21,6 +23,7 @@ static func cindy() -> CharacterDef:
 	d.ear_color = Color(1.0, 0.72, 0.82)
 	d.ears = Ears.LONG
 	d.tuning = load("res://game/tuning/cindy.tres") as MovementTuning
+	d.sprite_sheet = load("res://assets/characters/cindy.png") as Texture2D
 	return d
 
 
@@ -32,6 +35,7 @@ static func baby_bear() -> CharacterDef:
 	d.ear_color = Color(0.45, 0.29, 0.17)
 	d.ears = Ears.ROUND
 	d.tuning = load("res://game/tuning/baby_bear.tres") as MovementTuning
+	d.sprite_sheet = load("res://assets/characters/baby_bear.png") as Texture2D
 	return d
 
 

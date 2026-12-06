@@ -26,7 +26,8 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `Assists` | `game/player/assists.gd` | Easy-mode settings for one player; only movement and the level read it |
 | `Movement` | `game/player/movement.gd` | Pure velocity step: state + frame + tuning + assists + dt → new velocity. No scene tree, fully unit-tested |
 | `PlayerController` | `game/player/player_controller.gd` | `CharacterBody2D` glue: pulls a frame, calls `Movement.step`, then `move_and_slide()` |
-| `CharacterDef` | `game/player/character_def.gd` | Name, placeholder look and tuning for Cindy or Baby Bear |
+| `CharacterDef` | `game/player/character_def.gd` | Name, sprite sheet and tuning for Cindy or Baby Bear |
+| `CharacterLook` / `CharacterAnim` | `game/player/character_look.gd`, `character_anim.gd` | Draws the sprite (or placeholder shapes), carrot glow, bubble and easy-mode star / pure choice of animation frame: idle, run by distance, jump, fall |
 | `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players: zoom eases with their spread; position uses a dead zone (moves only when the players' center leaves it, then exactly with them), clamped to the level. Framing and dead-zone math are static functions with unit tests |
 | `Level` | `game/levels/level.gd` | Base for every level: players and joining, shared camera, shared checkpoints, the exit (all players must be inside), the pull-along bubble, HUD, tuning panel, replay recording, keys |
 | Level scenes | `game/levels/level_01..03.tscn`, built from `tools/levels/*.txt` by `tools/build_levels.gd` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |

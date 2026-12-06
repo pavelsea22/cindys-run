@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Cindy and Baby Bear get real art
+
+**Me:** generated sprite sheets for both characters in ChatGPT (Claude wrote the prompt so the format would fit: 8 frames in a row, Kenney style) and asked Claude to put them in.
+
+**Delegated to Claude:** `tools/make_sprites.py` (strip drop shadows, align feet and heads, resize), `CharacterLook` drawing the sheet with idle/run/jump/fall from a pure `CharacterAnim`, and `docs/art.md` with the prompt and steps.
+
+**What broke:** reducing the art to one texel per "pixel" mangled the eyes: generated pixel art is not on a true grid (the pixel size drifts from 10 to 11.5 between frames). Keeping 4× resolution and scaling smoothly in Godot looks like the original. Sprites draw 1.25× the hitbox so they match Kenney's proportions. 100 tests pass.
+
 ## 2026-12-05 — Three full-length levels
 
 **Me:** asked to double Level 1 and add two more levels of the same size.
