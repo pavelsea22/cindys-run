@@ -2,7 +2,7 @@
 
 A forgiving, Kirby-feel 2D co-op platformer in Godot 4.7: Cindy the bunny and Baby Bear, on one screen, for a parent and a kid to play together.
 
-Built as a hands-on project in agentic development. The [design doc](docs/design.md), [architecture](docs/architecture.md) and [DEVLOG](docs/DEVLOG.md) record what was decided, what was delegated to AI agents, what broke and what changed. [LEARNINGS](docs/LEARNINGS.md) is my own take on what the project taught me.
+Built as a hands-on project in agentic development. The [design doc](docs/design.md), [architecture](docs/architecture.md) and [DEVLOG](docs/DEVLOG.md) record what was decided, what was delegated to AI agents, what broke and what changed. [LEARNINGS](docs/LEARNINGS.md) is my own take on what the project taught me, and [INTERESTING_BUGS](docs/INTERESTING_BUGS.md) writes up the bugs worth remembering.
 
 ## Status
 

@@ -1,0 +1,48 @@
+# Interesting bugs
+
+Bugs worth remembering: what showed up, what caused it, how it was found and fixed, and what it taught. Newest first.
+
+---
+
+## Cindy jitters when she stops (Dec 5, 2026)
+
+**Symptom.** Playing in Safari on a Mac, Cindy's outline jittered briefly every time she stopped running, then settled. Nothing was wrong with her position in the game; it only looked wrong.
+
+**Cause: two clocks.** The game simulates in fixed steps, 60 per second (Godot's physics tick). The browser draws frames on its own clock, at whatever rate and timing it manages (around 54 fps in our test, 90 to 120 fps on fast displays), never exactly in step with the physics. Before drawing a frame, Godot runs however many physics steps are due, and without interpolation the frame shows Cindy wherever the *last finished* step left her.
+
+So the number of steps behind each drawn frame varied:
+
+```
+time →        |    |    |    |    |    |    |    |    |    |     physics steps (60/s)
+drawn frames  ^     ^     ^     ^     ^    ^     ^     ^    ^     (54/s, uneven)
+steps shown   1     1     1     1     2    1     1     1    1 ...
+movement     3.2   3.2   3.2   3.2   6.4  3.2  ...  (screen px)
+```
+
+With 60 steps and 54 frames a second, about every ninth frame had two steps behind it, so Cindy moved double the distance on that frame. When drawing is faster than physics, the opposite happens: some frames have no new step, so she stands still for a frame and then moves (2.5, 2.5, 0, 2.5, 2.5, 0 px at ~90 fps).
+
+**Why it showed when she stopped.** After Cindy stops, the camera keeps easing toward her for about half a second. That uneven stepping shifted the whole view by uneven amounts each frame, and her thin 1-pixel outline made the unevenness easy to see.
+
+**How it was found.** The first idea was sub-pixel shimmer, but measuring her drawn width frame by frame showed almost nothing. Measuring her on-screen *position* per frame showed the real pattern. Even then, the first position measurement read the game's logical position, which can't show a drawing problem, so it was redone by locating Cindy in the rendered image of each frame.
+
+**Fix.** Godot's physics interpolation (`physics/common/physics_interpolation=true`). Godot keeps the last two physics states and draws each object part of the way between them, according to how much time has passed since the latest step. A frame that lands 40% of the way to the next step draws Cindy 40% of the way along, so movement per frame matches real elapsed time.
+
+Measured from rendered frames while running:
+
+| | Double jumps | Variation in per-frame movement (std-dev) |
+| --- | --- | --- |
+| Before | about every 6th to 9th frame | 1.16 px |
+| After | none | 0.53 px |
+
+**Side effects handled.**
+- What you see trails the simulation by up to one step (1/60 s, about 17 ms): unnoticeable in a platformer.
+- Teleports must not be smoothed, or Cindy would visibly slide across the level for a frame when she respawns. Respawn, the bubble's start, a player joining and the camera snap all call `reset_physics_interpolation()`.
+- Game logic, collisions, tests and replays are unchanged: they still run on the fixed 60 Hz steps. Only drawing changed.
+
+**Lessons.**
+- A fixed timestep is right for gameplay (it's what makes replays deterministic), but it needs interpolation for display whenever the screen's rate differs, which in browsers is always.
+- Measure the thing the user sees. The logical position looked perfectly smooth; only the rendered frames showed the stutter.
+
+**Further reading.** Glenn Fiedler, ["Fix Your Timestep!"](https://gafferongames.com/post/fix_your_timestep/), the classic write-up of this problem.
+
+**Commit.** `bcbcc26`, "Smooth motion with physics interpolation (fixes jitter on stop in Safari)".
