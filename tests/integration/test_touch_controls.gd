@@ -6,7 +6,7 @@ var touch: TouchControls
 
 
 func before_each() -> void:
-	Level.easy_modes = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
+	GameSettings.reset("user://test_settings.cfg")
 	TouchControls.two_player = false
 	TouchControls.forced_visible = true
 	level = load("res://game/levels/level_01.tscn").instantiate()
@@ -16,7 +16,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	Level.easy_modes = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
+	GameSettings.reset("user://test_settings.cfg")
 	TouchControls.two_player = false
 	TouchControls.forced_visible = false
 

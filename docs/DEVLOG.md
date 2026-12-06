@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — In-game menu (Misha's first feature request)
+
+**Misha:** wants carrot power to last 15 seconds.
+
+**Delegated to Claude:** a menu reachable without a keyboard (Menu on the touch bar, a corner Menu button on computers, Esc) that pauses the game. Rows: carrot power 3–15 s in one-second steps, each player's Normal / Easy / Walk, music, Back to game. Settings are saved on the device (`GameSettings`, same file as the music switch), so 15 s and Walk mode stick between visits. The carrot tuning file keeps its 6 s default; the menu only overrides it. 133 tests pass.
+
+**What broke:** settings saved by one test leaked into the next test's level; tests now use a throwaway settings file (a GUT pre-run hook) and levels made by tests never read settings from disk.
+
 ## 2026-12-06 — Easy mode on the tablet
 
 **Me:** asked for a way to change the mode on Misha's tablet without a keyboard.

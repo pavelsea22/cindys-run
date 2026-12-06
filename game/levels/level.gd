@@ -6,7 +6,7 @@ extends Node2D
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
 ## Checkpoint and Exit nodes anywhere below. Code-built rooms override _build().
 ##
-## Keys: F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
+## Keys: Esc menu · F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
 ## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room)
 ## · M show/hide touch controls (they show by themselves on touch screens) · N music on/off.
 
@@ -49,12 +49,10 @@ var _complete_at := 0.0
 
 var _camera: SharedCamera
 var _p2_source: InputSource
-## Each player's easy-mode setting (Assists.Mode), kept across scene changes for players
-## the level spawns itself (tests and replays set theirs explicitly).
-static var easy_modes: Array[int] = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 var _device_sources: Array[InputSource] = []
 var _panel: TuningPanel
 var _touch: TouchControls
+var _menu: GameMenu
 var _hud: Label
 var _banner: MessageCard
 var _hud_layer: UnscaledLayer
@@ -85,6 +83,7 @@ func _ready() -> void:
 	_camera.make_current()
 
 	if auto_spawn:
+		GameSettings.load_once()
 		# Each player listens to their keyboard half, their gamepad and their touch buttons.
 		_touch = TouchControls.new()
 		add_child(_touch)
@@ -95,9 +94,20 @@ func _ready() -> void:
 		_touch.music_toggled.connect(_toggle_music)
 		_apply_touch_zoom()
 		_touch.easy_requested.connect(_toggle_easy)
-		_touch.show_easy_modes(easy_modes)
+		_menu = GameMenu.new()
+		add_child(_menu)
+		_menu.easy_requested.connect(_toggle_easy)
+		_menu.music_toggled.connect(_toggle_music)
+		_menu.carrot_changed.connect(_set_carrot_seconds)
+		_touch.menu_requested.connect(func() -> void:
+			_touch.state.release_all()  # a finger held when the menu opens shouldn't stick
+			_menu.open())
+		_touch.visibility_changed.connect(func() -> void: _menu.show_corner_button = not _touch.shown)
+		_menu.show_corner_button = not _touch.shown
+		_refresh_menu()
+		_touch.show_easy_modes(GameSettings.easy_modes)
 		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
-		spawn_player(0, p1_source).assists.set_mode(easy_modes[0])
+		spawn_player(0, p1_source).assists.set_mode(GameSettings.easy_modes[0])
 		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
 		_device_sources = [p1_source, _p2_source]
 		_camera.snap()
@@ -199,7 +209,7 @@ func _physics_process(dt: float) -> void:
 	if _p2_source and players.size() < 2 and not recorder.is_active():
 		_p2_source.next_frame()
 		if _p2_source.is_active():
-			spawn_player(1, _p2_source).assists.set_mode(easy_modes[1])
+			spawn_player(1, _p2_source).assists.set_mode(GameSettings.easy_modes[1])
 	if recorder.is_active() and recorder.is_full():
 		_stop_recording()
 
@@ -341,9 +351,9 @@ func _process(_dt: float) -> void:
 		lines.append(level_name)
 	elif OS.has_feature("web"):
 		# Browser build: tuning and recording can't save there, so only show the play keys.
-		lines.append("%s   1/2 easy mode   R reset   L next level   N music" % level_name)
+		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   N music" % level_name)
 	else:
-		lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   N music" % level_name)
+		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   N music" % level_name)
 	if players.size() < 2 and _p2_source:
 		if touch_mode:
 			if TouchControls.two_player:
@@ -431,6 +441,7 @@ func _toggle_music() -> void:
 		music.toggle()
 	if _touch:
 		_touch.update_music_button()
+	_refresh_menu()
 
 
 func _apply_touch_zoom() -> void:
@@ -467,13 +478,30 @@ func _set_status(text: String) -> void:
 	_status_until = Time.get_ticks_msec() / 1000.0 + 4.0
 
 
-## Steps a player through normal -> easy -> easy + walk. Remembered for the session, so it
-## survives restarts and the next level, and applies to Baby Bear when he joins later.
+## Steps a player through normal -> easy -> easy + walk. Saved on the device, so it survives
+## restarts, the next level and the next visit, and applies to Baby Bear when he joins later.
 func _toggle_easy(index: int) -> void:
 	if recorder.is_active():
 		return  # easy mode isn't recorded mid-run
-	easy_modes[index] = Assists.next_mode(easy_modes[index])
+	GameSettings.easy_modes[index] = Assists.next_mode(GameSettings.easy_modes[index])
 	if index < players.size():
-		players[index].assists.set_mode(easy_modes[index])
+		players[index].assists.set_mode(GameSettings.easy_modes[index])
+	GameSettings.save()
 	if _touch:
-		_touch.show_easy_modes(easy_modes)
+		_touch.show_easy_modes(GameSettings.easy_modes)
+	_refresh_menu()
+
+
+## Menu's carrot − / +: how long carrot power lasts from the next carrot on.
+func _set_carrot_seconds(seconds: int) -> void:
+	GameSettings.carrot_seconds = seconds
+	GameSettings.save()
+	_refresh_menu()
+
+
+func _refresh_menu() -> void:
+	if _menu == null:
+		return
+	var music := get_node_or_null("/root/Music")
+	var tuning := load(Carrot.TUNING_PATH) as CarrotPowerTuning
+	_menu.refresh(GameSettings.easy_modes, music == null or music.enabled, tuning.duration)

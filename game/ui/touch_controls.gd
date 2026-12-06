@@ -1,7 +1,7 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for phones and tablets: movement and jump buttons (see TouchState),
-## a small top bar (each player's Easy setting, Restart, Next level, 1P/2P, Full screen,
+## a small top bar (Menu, each player's Easy setting, Restart, Next level, 1P/2P, Full screen,
 ## Music on/off), and a "turn sideways" hint in
 ## portrait. Shown on devices whose main pointer is a finger, or after the first real touch;
 ## press M on a computer to show them and test with the mouse.
@@ -13,6 +13,7 @@ signal restart_requested
 signal next_level_requested
 signal two_player_changed(enabled: bool)
 signal music_toggled
+signal menu_requested
 ## The Easy button for a player was tapped (Level steps their mode and calls show_easy_modes).
 signal easy_requested(player: int)
 
@@ -50,6 +51,7 @@ func _ready() -> void:
 
 	_bar = HBoxContainer.new()
 	add_child(_bar)
+	_add_bar_button("Menu", func() -> void: menu_requested.emit())
 	for i in 2:
 		_easy_buttons.append(_add_bar_button("", func() -> void: easy_requested.emit(i)))
 	_add_bar_button("Restart", func() -> void: restart_requested.emit())

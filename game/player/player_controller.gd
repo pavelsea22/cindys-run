@@ -176,7 +176,7 @@ func respawn() -> void:
 func give_carrot_power(t: CarrotPowerTuning) -> void:
 	powers.jump_height_scale = t.jump_height_multiplier
 	powers.float_fall_speed = t.float_fall_speed
-	power_time_left = t.duration
+	power_time_left = GameSettings.carrot_duration(t.duration)
 
 
 func is_bubbled() -> bool:

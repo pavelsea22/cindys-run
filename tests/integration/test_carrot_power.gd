@@ -10,6 +10,7 @@ var tuning: CarrotPowerTuning
 
 
 func before_each() -> void:
+	GameSettings.reset("user://test_settings.cfg")
 	lab = load("res://game/levels/carrot_lab.tscn").instantiate()
 	lab.auto_spawn = false
 	add_child_autofree(lab)

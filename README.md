@@ -12,7 +12,7 @@ Three levels, playable start to finish in co-op: grass, sand and snow, each 208 
 
 In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on every push to `main`). Click the game once so it gets the keyboard. Gamepads work in Chrome and Firefox after you press a button.
 
-**On a phone or tablet** (landscape; the view zooms in so everything is bigger): on-screen ◀ ▶ bottom-left and jump bottom-right; touching anywhere on the right side also jumps. The top bar starts with each player's easy setting (tap to step Normal → Easy → Walk; it stays set across levels), then Restart, Next, 2P, Full and Music (full screen; not supported on iPhone Safari). **2P** splits the controls: Cindy on the left edge, Baby Bear on the right, for two people on one tablet. On a computer, press **M** to show the touch controls and try them with the mouse.
+**On a phone or tablet** (landscape; the view zooms in so everything is bigger): on-screen ◀ ▶ bottom-left and jump bottom-right; touching anywhere on the right side also jumps. The top bar starts with **Menu** (settings; the game pauses), then each player's easy setting (tap to step Normal → Easy → Walk; it stays set across levels), then Restart, Next, 2P, Full and Music (full screen; not supported on iPhone Safari). **2P** splits the controls: Cindy on the left edge, Baby Bear on the right, for two people on one tablet. On a computer, press **M** to show the touch controls and try them with the mouse.
 
 ## Run it from source
 
@@ -25,7 +25,7 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
 
-The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
+The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, and music; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
 ## Carrot power (twist prototype)
 
