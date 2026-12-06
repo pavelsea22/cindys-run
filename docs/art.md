@@ -21,15 +21,16 @@ Format:
 
 For another character, change the "Character:" line, attach an existing sheet and ask for "same style, same size, same baseline, same frame layout".
 
-## Splash screen
+## Title art (splash and start screen)
 
-`assets/title_art.png` is the title art, made with ChatGPT. Godot shows it while starting (and the web build while downloading), in Keep mode on its sky blue so the title is never cropped, and the browser build's "Tap to play" screen shows it again. The original is in `assets/source/title_art_source.png`; the game copy is reduced to 256 colors with dithering (1.7 MB → 0.4 MB, no visible difference) so the web build starts faster. To replace it, save the new image as the source and run:
+Made with ChatGPT as three layers, so it can fill any window shape: a wide scenery background with no text or characters (plain sky along the top, plain dirt along the bottom), Cindy and Baby Bear on a transparent background, and the "Cindy's Run" banner on a transparent background. The originals are in `assets/source/title_*_source.png`.
 
-```
-python3 -c "from PIL import Image; Image.open('assets/source/title_art_source.png').convert('RGB').quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save('assets/title_art.png', optimize=True)"
-```
+`python3 tools/make_title_art.py` trims the two transparent layers, reduces all three to 256 colors (about a quarter of the size, no visible difference) into `assets/title/`, and composes `assets/splash.png` from them at 1920 x 1080.
 
-If its sky color changes, update `boot_splash/bg_color` in `project.godot` and `SKY` in `game/ui/start_screen.gd`.
+- **Start-up splash** (desktop, and the web build's loading screen): `assets/splash.png` in Cover mode, so it fills the window and crops a little at the edges on other shapes. The web build's page is told to do the same with a small CSS rule in the export preset's `head_include`.
+- **"Tap to play" screen** (web build): `StartScreen` lays out the three layers itself. The scenery fills the width and sits on the bottom edge, with the sky color continued above it on tall screens; the characters stand on its grass, the banner sits above them, and the prompt sits on the dirt.
+
+The layout numbers (where the grass is, how big the characters and banner are) are in both `start_screen.gd` and `make_title_art.py`; change them together. If a new background's grass line or sky color changes, update `GRASS_TOP`, `DIRT_MIDDLE` and `SKY` there, and `boot_splash/bg_color` in `project.godot`.
 
 ## Adding or replacing a character's art
 

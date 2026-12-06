@@ -2,13 +2,13 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
-## 2026-12-06 — Title art from ChatGPT
+## 2026-12-06 — Title art from ChatGPT, in layers
 
-**Me:** made a splash image in ChatGPT (title banner, Cindy and Baby Bear jumping, castle) that's more fun than the drawn one, and asked Claude to use it.
+**Me:** made a splash image in ChatGPT that's more fun than the drawn one. After the first try, I didn't like the blue bars beside it in a wide browser window, so I had ChatGPT redo it as three layers: scenery, the two characters, and the title banner.
 
-**Delegated to Claude:** it is now the start-up splash (Keep mode on its sky blue, so the title is never cropped on odd window shapes) and the browser's "Tap to play" screen, which shows the art with the prompt in a pulsing pill over the grass (below the art on a phone held upright). The game copy is cut to 256 colors (1.7 MB → 0.4 MB, no visible difference) so the web build starts faster; the original is kept in `assets/source/`. `tools/make_splash.py` and the old `assets/splash.png` are gone. 118 tests pass.
+**Delegated to Claude:** `tools/make_title_art.py` trims and shrinks the layers (256 colors) and composes the 1920 x 1080 boot splash, which now fills the window (Cover mode; a CSS rule in the web export makes the browser's loading screen do the same). The browser's "Tap to play" screen (`StartScreen`) lays the layers out for any window shape: scenery across the bottom, characters on its grass, banner above them, the prompt in a pulsing pill on the dirt. Checked with screenshots at 16:9, ultrawide, 16:10, iPad and iPhone shapes. `tools/make_splash.py` is gone. 118 tests pass.
 
-**What broke:** the prompt first came out invisible: a wrapping label with no width yet measured itself 1,447 units tall and centered its text off the screen. Caught from a screenshot.
+**What broke:** the prompt first came out invisible: a wrapping label with no width yet measured itself 1,447 units tall and centered its text off the screen. On a tall phone screen the banner first floated far above the characters; it now stays close to them.
 
 ## 2026-12-06 — One-button play (easy + walk)
 
