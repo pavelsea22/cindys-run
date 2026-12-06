@@ -135,7 +135,7 @@ def render() -> np.ndarray:
 
 # --- Funeral march (Chopin, 1839) -----------------------------------------------------------
 
-MARCH_BPM = 84
+MARCH_BPM = 100
 SIXTEENTH = 60.0 / MARCH_BPM / 4  # seconds
 MARCH_BARS = 2
 # Melody as (note, length in sixteenths): "dum, da-dum, dum | dum-da dum-da dum-da dum".
