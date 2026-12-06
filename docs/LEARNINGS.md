@@ -30,26 +30,30 @@ Template:
 **Context:** what I was doing.
 **Insight:** what I learned, in one or two sentences.
 **Evidence:** commit, test, screenshot or link.
-**How I'd say it:** one sentence for an interview.
 ```
+
+### 2026-12-05 · Stack and Architecture Choice
+**Context:** Starting a new kind to me type of project with AI
+**Insight:** TBH, I only had a cursory look at the stack that Claude suggested. I gave it my requirements: good for game dev, cross-platform, and it came back with 2 or 3 suggestions and a recommendation. So my research into this was fairly minimal and I trusted Claude to give me the top choices and the main properties of each. I went with the Claude's recommended option. I did NOT become an expert on it, and I may not ever, if the project goes smoothly. Of course, if it doesn't and I have to go look under the hood a lot, I may become more knowledgeable. We'll see what happens, that's kind of the point of this experiment.
+**Evidence:** The entire project so far.
 
 ### 2026-12-05 · Testing where the user is
 
 **Context:** The agent verified everything headless on Linux, including screenshots, before pushing. On my Mac, the game was tiny (Godot 4.7 embeds it in the editor), then the tuning panel was huge, then tiny on Retina.
 **Insight:** _(your words)_ Automated checks covered logic, not my environment. Three quick rounds of me playing and sending screenshots fixed what no test would have caught.
 **Evidence:** commits `299bfe5`, `5cf3ce2`, `83ef1a6`, `307166d`.
-**How I'd say it:** _(your words)_
+**How I'd say it:** A pretty sweet testing setup. Claude's idea. I didn't have to ask.
 
 ### 2026-12-05 · Design for the tests you want
 
 **Context:** Choosing the architecture before writing code.
 **Insight:** _(your words)_ Players never read the keyboard; each gets one input frame per tick from a swappable source. That one rule makes player 2 a second instance, makes replay tests a recorded file, and leaves room for a bot.
 **Evidence:** `docs/architecture.md`, `game/input/`, `tests/integration/test_test_room.gd`.
-**How I'd say it:** _(your words)_
+**How I'd say it:** It was just a vibe check for me, as I had never worked on games. But it made intuitive sense as an engineer. I went with the Claude's suggestion. For extra points, I could ask for alternatives and compare them and choose the best one, but I'm not trying to learn a ton about game dev specifically, more about the agentic AI development process.
 
 ### 2026-12-05 · Scope before code
 
 **Context:** Initial plan had a level editor, a beatability bot, replay tests, 2-player and a twist in 6–8 weeks of mornings.
 **Insight:** _(your words)_ I shelved the editor and the bot on day one and kept the replay tests, the cheapest piece with the best story.
 **Evidence:** `docs/design.md`, "Out of scope".
-**How I'd say it:** _(your words)_
+**How I'd say it:** A pretty trivial early-project convo with Claude about the scope. I wanted a project for 4-8 weeks, very part-time. I think what we landed on is more than realistic.
