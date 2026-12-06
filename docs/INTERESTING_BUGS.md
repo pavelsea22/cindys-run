@@ -41,7 +41,7 @@ Measured from rendered frames while running:
 
 **Lessons.**
 - A symptom can have two causes. Fixing the first, measurable one didn't fix what the user saw; ask them to re-test before calling it done.
-- Pixel art at non-integer screen scales needs snapping to whole pixels.
+- Pixel art at non-integer screen scales needs snapping to whole pixels, and then the camera must not creep: anything that eases by sub-pixel amounts will step visibly.
 - A fixed timestep is right for gameplay (it's what makes replays deterministic), but it needs interpolation for display whenever the screen's rate differs, which in browsers is always.
 - Measure the thing the user sees. The logical position looked perfectly smooth; only the rendered frames showed the stutter.
 
@@ -55,6 +55,8 @@ Reproduced at his scale (a 2560 × 1440 window), measuring her drawn body in eac
 | Plus pixel snapping | 0 | 62 px |
 
 The fix was Godot's `rendering/2d/snap/snap_2d_transforms_to_pixel=true`, which places every drawn object on whole game pixels, so everything moves together and edges can't round differently. Running stays free of double jumps; per-frame steps become whole pixels (variation 0.80 px vs 0.53 px with interpolation alone and 1.16 px originally).
+
+**Part 3: snapping made the camera's stop feel steppy.** With everything on whole game pixels, the camera's slow exponential ease toward Cindy (the source of the creep) now moved in visible ~2.7-screen-pixel steps at uneven intervals. The real fix was the camera's behavior: a **dead zone**. The camera stays still while the players' center is within 56 × 72 world px of the screen center; past that, it moves exactly with them, so it stops the moment they stop. Measured at Pavel's scale: the scene settles within 2 frames of stopping, versus about a dozen frames of creeping before. As a bonus, a running player sits a little behind center, showing more of what's ahead.
 
 A red herring on the way: the first shimmer measurement stopped Cindy near the start of the level, where the camera is pinned at the level's left edge and can't move, so it showed no shimmer at all. Reproductions have to put the system in the state the user was in.
 

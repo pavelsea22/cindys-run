@@ -27,7 +27,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `Movement` | `game/player/movement.gd` | Pure velocity step: state + frame + tuning + assists + dt → new velocity. No scene tree, fully unit-tested |
 | `PlayerController` | `game/player/player_controller.gd` | `CharacterBody2D` glue: pulls a frame, calls `Movement.step`, then `move_and_slide()` |
 | `CharacterDef` | `game/player/character_def.gd` | Name, placeholder look and tuning for Cindy or Baby Bear |
-| `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players; the framing math is a static function with unit tests |
+| `SharedCamera` | `game/camera/shared_camera.gd` | Frames all players: zoom eases with their spread; position uses a dead zone (moves only when the players' center leaves it, then exactly with them), clamped to the level. Framing and dead-zone math are static functions with unit tests |
 | `Level` | `game/levels/level.gd` | Base for every level: players and joining, shared camera, shared checkpoints, the exit (all players must be inside), the pull-along bubble, HUD, tuning panel, replay recording, keys |
 | Level scenes | `game/levels/level_01.tscn` | A `Level` root with `Ground` and `Decor` TileMapLayers (Kenney tiles drawn 32 px per block), `Spawn1`/`Spawn2` markers, `Checkpoint` and `Exit` instances. Edited in Godot's tilemap editor |
 | `Checkpoint`, `LevelExit`, `Carrot` | `game/objects/` | Flag, door and carrot areas; `@tool` so they draw in the editor. A carrot regrows on a physics-tick timer, so replays stay deterministic |
