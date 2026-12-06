@@ -40,9 +40,24 @@ Measured from rendered frames while running:
 - Game logic, collisions, tests and replays are unchanged: they still run on the fixed 60 Hz steps. Only drawing changed.
 
 **Lessons.**
+- A symptom can have two causes. Fixing the first, measurable one didn't fix what the user saw; ask them to re-test before calling it done.
+- Pixel art at non-integer screen scales needs snapping to whole pixels.
 - A fixed timestep is right for gameplay (it's what makes replays deterministic), but it needs interpolation for display whenever the screen's rate differs, which in browsers is always.
 - Measure the thing the user sees. The logical position looked perfectly smooth; only the rendered frames showed the stutter.
 
+**Part 2: the flicker was still there.** After the interpolation fix shipped, Pavel still saw the flicker in the browser. Interpolation had fixed real judder while running, but the flicker after stopping had a second cause: **sub-pixel shimmer**. On his Mac each game pixel covers about 2.7 screen pixels. In its last moments of easing, the camera creeps toward Cindy by fractions of a pixel per frame, so her edges and 1-pixel outline round to different screen pixels from frame to frame.
+
+Reproduced at his scale (a 2560 × 1440 window), measuring her drawn body in each rendered frame after she stops mid-level:
+
+| | Width changes while the camera settles | Widths seen |
+| --- | --- | --- |
+| Interpolation only | 7 | 61 and 62 px |
+| Plus pixel snapping | 0 | 62 px |
+
+The fix was Godot's `rendering/2d/snap/snap_2d_transforms_to_pixel=true`, which places every drawn object on whole game pixels, so everything moves together and edges can't round differently. Running stays free of double jumps; per-frame steps become whole pixels (variation 0.80 px vs 0.53 px with interpolation alone and 1.16 px originally).
+
+A red herring on the way: the first shimmer measurement stopped Cindy near the start of the level, where the camera is pinned at the level's left edge and can't move, so it showed no shimmer at all. Reproductions have to put the system in the state the user was in.
+
 **Further reading.** Glenn Fiedler, ["Fix Your Timestep!"](https://gafferongames.com/post/fix_your_timestep/), the classic write-up of this problem.
 
-**Commit.** `bcbcc26`, "Smooth motion with physics interpolation (fixes jitter on stop in Safari)".
+**Commits.** `bcbcc26` (physics interpolation) and the pixel-snapping follow-up.
