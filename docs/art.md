@@ -23,7 +23,13 @@ For another character, change the "Character:" line, attach an existing sheet an
 
 ## Splash screen
 
-`python3 tools/make_splash.py` redraws `assets/splash.png` (the start-up and web loading screen) from the source sheets and Kenney tiles; run it after changing a character's art.
+`assets/title_art.png` is the title art, made with ChatGPT. Godot shows it while starting (and the web build while downloading), in Keep mode on its sky blue so the title is never cropped, and the browser build's "Tap to play" screen shows it again. The original is in `assets/source/title_art_source.png`; the game copy is reduced to 256 colors with dithering (1.7 MB → 0.4 MB, no visible difference) so the web build starts faster. To replace it, save the new image as the source and run:
+
+```
+python3 -c "from PIL import Image; Image.open('assets/source/title_art_source.png').convert('RGB').quantize(256, dither=Image.Dither.FLOYDSTEINBERG).save('assets/title_art.png', optimize=True)"
+```
+
+If its sky color changes, update `boot_splash/bg_color` in `project.godot` and `SKY` in `game/ui/start_screen.gd`.
 
 ## Adding or replacing a character's art
 

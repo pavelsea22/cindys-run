@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Title art from ChatGPT
+
+**Me:** made a splash image in ChatGPT (title banner, Cindy and Baby Bear jumping, castle) that's more fun than the drawn one, and asked Claude to use it.
+
+**Delegated to Claude:** it is now the start-up splash (Keep mode on its sky blue, so the title is never cropped on odd window shapes) and the browser's "Tap to play" screen, which shows the art with the prompt in a pulsing pill over the grass (below the art on a phone held upright). The game copy is cut to 256 colors (1.7 MB → 0.4 MB, no visible difference) so the web build starts faster; the original is kept in `assets/source/`. `tools/make_splash.py` and the old `assets/splash.png` are gone. 118 tests pass.
+
+**What broke:** the prompt first came out invisible: a wrapping label with no width yet measured itself 1,447 units tall and centered its text off the screen. Caught from a screenshot.
+
 ## 2026-12-06 — One-button play (easy + walk)
 
 **Me:** Misha struggles to control the game with one hand: he always stops before jumping and has to work out which keys to press.
