@@ -46,6 +46,27 @@ func test_autopilot_finishes_level_as_baby_bear(path: String = use_parameters(_l
 	await _assert_autopilot_finishes(path, "baby_bear")
 
 
+func test_one_button_finishes_level_as_cindy(path: String = use_parameters(_levels())) -> void:
+	await _assert_one_button_finishes(path, "cindy")
+
+
+func test_one_button_finishes_level_as_baby_bear(path: String = use_parameters(_levels())) -> void:
+	await _assert_one_button_finishes(path, "baby_bear")
+
+
+## Easy mode with the walk assist, played by a bot that only taps jump when it has stopped.
+func _assert_one_button_finishes(path: String, character: String) -> void:
+	var level := _load(path)
+	var bot := OneButtonBot.new()
+	bot.player = level.spawn_player(0, bot, CharacterDef.by_id(character), null, true, true)
+	var falls := [0]
+	bot.player.respawned.connect(func() -> void: falls[0] += 1)
+	await wait_for_signal(level.completed, 120)
+	assert_true(level.is_complete, "%s: one-button %s didn't reach the exit (stopped at x=%.0f)" % [
+		path, character, bot.player.global_position.x])
+	assert_eq(falls[0], 0, "%s: one-button %s fell %d times" % [path, character, falls[0]])
+
+
 func _assert_autopilot_finishes(path: String, character: String) -> void:
 	var level := _load(path)
 	var pilot := Autopilot.create(level.get_node("Ground"))

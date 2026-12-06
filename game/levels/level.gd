@@ -148,7 +148,7 @@ func _build() -> void:
 
 ## Adds a player. Defaults: Cindy for index 0, Baby Bear for 1, at that index's spawn point
 ## (or the active checkpoint, for a player who joins later).
-func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at: Variant = null, easy: bool = false) -> PlayerController:
+func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at: Variant = null, easy: bool = false, walk: bool = false) -> PlayerController:
 	var p := PlayerController.create(def if def else _defs[index], source)
 	if at != null:
 		p.position = at
@@ -158,6 +158,7 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 		p.position = spawns.get(str(index + 1), Vector2(64, 64))
 	p.kill_y = bounds.end.y + 64
 	p.assists.enabled = easy
+	p.assists.auto_walk = walk
 	p.respawn_point = _respawn_point_for.bind(p)
 	p.died.connect(_on_player_died.bind(p))
 	add_child(p)
@@ -348,7 +349,7 @@ func _process(_dt: float) -> void:
 		var line := p.character.display_name
 		if debug_readout:
 			line += "  speed %4.0f, %4.0f  %s" % [p.velocity.x, p.velocity.y, "floor" if p.is_on_floor() else "air"]
-		line += ("  EASY" if p.assists.enabled else "") + ("  (bubble)" if p.is_bubbled() else "")
+		line += ("  EASY" + ("+WALK" if p.assists.auto_walk else "") if p.assists.enabled else "") + ("  (bubble)" if p.is_bubbled() else "")
 		if p.power_time_left > 0.0:
 			line += "  CARROT %.1f s" % p.power_time_left
 		lines.append(line)
@@ -465,4 +466,13 @@ func _toggle_easy(index: int) -> void:
 	if recorder.is_active():
 		return  # easy mode isn't recorded mid-run
 	if index < players.size():
-		players[index].assists.enabled = not players[index].assists.enabled
+		# Cycles off -> easy -> easy + walk -> off.
+		var a: Assists = players[index].assists
+		if not a.enabled:
+			a.enabled = true
+			a.auto_walk = false
+		elif not a.auto_walk:
+			a.auto_walk = true
+		else:
+			a.enabled = false
+			a.auto_walk = false

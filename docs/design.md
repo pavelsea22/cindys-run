@@ -14,7 +14,7 @@ The game supports 1 or 2 players, co-op only, on one shared screen. Player 1 is 
 
 - **Co-op:** players help each other reach the exit; no competitive scoring.
 - **Shared camera:** frames both players and zooms out as they spread apart, up to a maximum zoom. Past that limit, the player behind becomes a bubble and floats to the other player.
-- **Easy mode, per player:** either player can switch it on independently, so a parent on normal and a child on easy share one level. Candidate easy-mode aids: no damage from falls or enemies, a longer coyote time, a slower fall, and a respawn next to the other player instead of at a checkpoint.
+- **Easy mode, per player:** either player can switch it on independently, so a parent on normal and a child on easy share one level. Candidate easy-mode aids: no damage from falls or enemies, a longer coyote time, a slower fall, and a respawn next to the other player instead of at a checkpoint. A second step, **easy + walk** (Dec 6), is for a child who can't yet move and jump at the same time: the character walks on its own, waits at the edge of every pit, and a tap of jump gives a full jump that carries forward (and an air brake lands it on narrow platforms). A test bot that only taps jump finishes every level.
 - **Input:** each player is bound to one device (gamepad or a keyboard half). Two gamepads is the main setup.
 - **Characters move differently (eventually):** each character has its own tuning file from the start, even while the values are identical.
 

@@ -112,6 +112,8 @@ static func save_file(data: Dictionary, path: String) -> Error:
 		lines.append("\t\t{")
 		lines.append('\t\t\t"character": %s,' % JSON.stringify(p.character))
 		lines.append('\t\t\t"easy": %s,' % JSON.stringify(p.easy))
+		if p.get("walk", false):
+			lines.append('\t\t\t"walk": true,')
 		lines.append('\t\t\t"start": %s,' % JSON.stringify(p.start))
 		for key in ["frames", "path"]:
 			var rows: Array = p[key]

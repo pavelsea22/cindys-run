@@ -17,6 +17,12 @@ const PLAYER_LAYER := 2
 ## Speed of a bubble floating back to its partner, in px/s.
 const BUBBLE_SPEED := 420.0
 const BUBBLE_POP_DISTANCE := 20.0
+## How far below the feet the walk assist still counts as ground (3 blocks).
+const PROBE_DEPTH := 96.0
+## Air brake: looks this far down for the platform being fallen onto (6 blocks), and this far
+## past the front of the body for its edge (about the distance air drag needs to stop).
+const AIR_PROBE_DEPTH := 192.0
+const AIR_BRAKE_LOOKAHEAD := 24.0
 
 var character: CharacterDef
 var input_source: InputSource
@@ -44,6 +50,7 @@ var power_time_left := 0.0
 ## Feet position the last time the player stood on the floor.
 var last_floor_feet := Vector2.ZERO
 
+var _walk := AutoWalk.new()
 var _look: CharacterLook
 var _trail: Line2D
 
@@ -97,6 +104,13 @@ func _physics_process(dt: float) -> void:
 			powers.reset()
 	_look.power_left = power_time_left
 
+	if assists.walks():
+		var brake := not is_on_floor() and velocity.y > 0.0 \
+				and _ground_below(0.0, AIR_PROBE_DEPTH) \
+				and not _ground_below(HITBOX.x / 2.0 + AIR_BRAKE_LOOKAHEAD, AIR_PROBE_DEPTH)
+		frame = _walk.apply(frame, is_on_floor(), _ground_ahead(), state.jumping, brake)
+		velocity.x = AutoWalk.launch_speed(frame, is_on_floor(), velocity.x, character.tuning.run_speed)
+
 	state.velocity = velocity
 	state.on_floor = is_on_floor()
 	Movement.step(state, frame, character.tuning, assists, dt, powers)
@@ -122,6 +136,24 @@ func _physics_process(dt: float) -> void:
 		respawn()
 
 	stepped.emit(frame, global_position)
+
+
+## Is there ground just past the front of the body, no more than a 3-block drop below?
+## (Steps down are fine to walk off; deeper drops count as pits.)
+func _ground_ahead() -> bool:
+	return _ground_below(HITBOX.x / 2.0 + 6.0, PROBE_DEPTH)
+
+
+## Is there anything solid in a thin column starting at the feet, `ahead` px in the walking
+## direction from the center, reaching `depth` px down?
+func _ground_below(ahead: float, depth: float) -> bool:
+	var probe := RectangleShape2D.new()
+	probe.size = Vector2(4, depth)
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = probe
+	params.collision_mask = WORLD_LAYER
+	params.transform = Transform2D(0.0, global_position + Vector2(_walk.direction * ahead, HITBOX.y / 2.0 + depth / 2.0))
+	return not get_world_2d().direct_space_state.intersect_shape(params, 1).is_empty()
 
 
 func respawn() -> void:

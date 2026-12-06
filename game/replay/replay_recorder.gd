@@ -61,6 +61,7 @@ func stop() -> Dictionary:
 		players_data.append({
 			"character": p.character.id,
 			"easy": p.assists.enabled,
+			"walk": p.assists.auto_walk,
 			"start": [p.spawn_position.x, p.spawn_position.y],
 			"frames": Replay.encode_frames(frames.slice(0, n)),
 			"path": Replay.encode_path(path.slice(0, n)),

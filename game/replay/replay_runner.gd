@@ -36,7 +36,7 @@ func _ready() -> void:
 			frames.append(InputFrame.new())
 		frames.append_array(Replay.decode_frames(pd.frames))
 		var start := Vector2(float(pd.start[0]), float(pd.start[1]))
-		var p: PlayerController = room.spawn_player(i, ReplayInputSource.from_frames(frames), CharacterDef.by_id(pd.character), start, bool(pd.easy))
+		var p: PlayerController = room.spawn_player(i, ReplayInputSource.from_frames(frames), CharacterDef.by_id(pd.character), start, bool(pd.easy), bool(pd.get("walk", false)))
 		_paths.append(PackedVector2Array())
 		_ticks.append(0)
 		_needed.append(pd.frames.size())

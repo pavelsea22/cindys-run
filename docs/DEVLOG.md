@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — One-button play (easy + walk)
+
+**Me:** Misha struggles to control the game with one hand: he always stops before jumping and has to work out which keys to press.
+
+**Delegated to Claude:** a third step on each player's easy-mode key (off → easy → easy + walk). With walk on, the character walks forward on its own and waits at the edge of each pit, so jump is the only button. A tap gives a full jump that leaves at running speed, and an air brake lands it on narrow platforms instead of drifting past. Arrows still steer. Recorded in replays as `"walk": true`. Proof: a test bot that never touches a direction, only taps jump when it has stopped, finishes all three levels as both characters with zero falls (118 tests).
+
+**What broke on the way:** from a standstill at the edge, jumps fell short of gaps that need a run-up (fixed by leaving at running speed); then carrot-powered floats sailed past 3-block stair steps and landed on a ledge's last pixel (fixed by the air brake).
+
 ## 2026-12-06 — Our own splash screen
 
 **Me:** asked whether the Godot splash is required (it isn't; Godot is MIT, it just needs credit), and to replace it with Cindy and Baby Bear.

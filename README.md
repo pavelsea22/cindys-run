@@ -25,7 +25,7 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
 
-The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 toggle easy mode per player, R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
+The game opens maximized; resize the window and everything scales. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
 ## Carrot power (twist prototype)
 
