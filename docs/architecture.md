@@ -44,7 +44,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 1. **Collision uses Godot's `CharacterBody2D.move_and_slide()`.** Our code owns only the velocity math. Replays therefore match within a small tolerance, not bit for bit. Revisit if replay tests turn flaky.
 2. **Tests use GUT** (vendored in `addons/gut`), run headless by `scripts/test.sh` locally and in CI.
 3. **Each character has its own tuning file from day one,** so Cindy and Baby Bear can diverge later without code changes.
-4. **No global singletons yet.** A player roster autoload will arrive with the level-select menu.
+4. **One autoload so far: `Music`** (`game/audio/music.gd`), so the soundtrack keeps playing across level changes. A player roster autoload will arrive with the level-select menu.
 5. **Agent rules are loose for now** (see `AGENTS.md`) and will tighten once the feel is locked.
 6. **Players don't collide with each other** (physics layer 2, world on layer 1). Revisit if the twist needs it (bunny stack).
 7. **Co-op rules (Pavel's calls):** the level completes when every player is at the door; checkpoints are shared; a player out of camera reach at full zoom-out for 0.5 s becomes a bubble that floats to the leader. The leash uses the project's base viewport (960 x 540), not the window, so the rule is the same on every screen and in replays.

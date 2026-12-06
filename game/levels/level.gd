@@ -8,7 +8,7 @@ extends Node2D
 ##
 ## Keys: F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
 ## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room)
-## · M show/hide touch controls (they show by themselves on touch screens).
+## · M show/hide touch controls (they show by themselves on touch screens) · N music on/off.
 
 signal completed
 
@@ -83,6 +83,7 @@ func _ready() -> void:
 		_touch.next_level_requested.connect(_next_scene)
 		_touch.two_player_changed.connect(_on_touch_two_player_changed)
 		_touch.visibility_changed.connect(_apply_touch_zoom)
+		_touch.music_toggled.connect(_toggle_music)
 		_apply_touch_zoom()
 		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
 		spawn_player(0, p1_source)
@@ -279,9 +280,9 @@ func _process(_dt: float) -> void:
 		lines.append(level_name)
 	elif OS.has_feature("web"):
 		# Browser build: tuning and recording can't save there, so only show the play keys.
-		lines.append("%s   1/2 easy mode   R reset   L next level" % level_name)
+		lines.append("%s   1/2 easy mode   R reset   L next level   N music" % level_name)
 	else:
-		lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next" % level_name)
+		lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   N music" % level_name)
 	if players.size() < 2 and _p2_source:
 		if touch_mode:
 			if TouchControls.two_player:
@@ -346,6 +347,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_M:
 			if _touch:
 				_touch.toggle_forced()
+		KEY_N:
+			_toggle_music()
 		KEY_MINUS:
 			UnscaledLayer.adjust(get_tree(), 1.0 / 1.15)
 		KEY_EQUAL:
@@ -359,6 +362,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			for p in players:
 				p.respawn()
 			_camera.snap()
+
+
+func _toggle_music() -> void:
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.toggle()
+	if _touch:
+		_touch.update_music_button()
 
 
 func _apply_touch_zoom() -> void:

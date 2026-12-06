@@ -1,7 +1,7 @@
 class_name TouchControls
 extends CanvasLayer
 ## On-screen controls for phones and tablets: movement and jump buttons (see TouchState),
-## a small top bar (Restart, Next level, 1P/2P, Full screen), and a "turn sideways" hint in
+## a small top bar (Restart, Next level, 1P/2P, Full screen, Music on/off), and a "turn sideways" hint in
 ## portrait. Shown automatically on touch screens; press M on a computer to show them and
 ## test with the mouse.
 ##
@@ -11,6 +11,7 @@ extends CanvasLayer
 signal restart_requested
 signal next_level_requested
 signal two_player_changed(enabled: bool)
+signal music_toggled
 
 const IDLE := Color(1, 1, 1, 0.22)
 const HELD := Color(1, 1, 1, 0.5)
@@ -29,6 +30,7 @@ var shown := false
 var _pad: Control
 var _bar: HBoxContainer
 var _two_p_button: Button
+var _music_button: Button
 var _portrait_hint: MessageCard
 var _was_portrait := false
 var _hint_tween: Tween
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_add_bar_button("Next", func() -> void: next_level_requested.emit())
 	_two_p_button = _add_bar_button("2P", _toggle_two_player)
 	_add_bar_button("Full", _toggle_fullscreen)
+	_music_button = _add_bar_button("Music", func() -> void: music_toggled.emit())
 
 	_portrait_hint = MessageCard.new()
 	add_child(_portrait_hint)
@@ -84,6 +87,7 @@ func _apply_layout(size: Vector2) -> void:
 	_bar.reset_size()
 	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
 	_two_p_button.text = "1P" if two_player else "2P"
+	update_music_button()
 	_portrait_hint.layout_in(size)
 	var portrait := size.y > size.x
 	if portrait and not _was_portrait:
@@ -158,6 +162,15 @@ func _hide_portrait_hint() -> void:
 		_hint_tween.kill()
 		_hint_tween = null
 	_portrait_hint.visible = false
+
+
+## Dims the Music button while music is off.
+func update_music_button() -> void:
+	var on := true
+	var music := get_node_or_null("/root/Music")
+	if music:
+		on = music.enabled
+	_music_button.modulate.a = 1.0 if on else 0.45
 
 
 func _add_bar_button(text: String, on_press: Callable) -> Button:
