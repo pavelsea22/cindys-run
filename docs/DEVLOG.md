@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Jitter when Cindy stops (Safari on Mac)
+
+**Me:** reported Cindy's outline jittering briefly after she stops moving.
+
+**Cause (measured by Claude):** physics runs at 60 Hz, but browsers draw at their own, uneven rate. Without interpolation, a drawn frame shows the last physics position, so some frames repeat and others jump double (6.4 px instead of ~3.2 px in a 90 fps test). That's visible while running and while the camera eases in after a stop.
+
+**Fix:** Godot's physics interpolation (`physics/common/physics_interpolation`), which draws positions between physics ticks. Teleports (respawn, bubble start, joining, camera snap) call `reset_physics_interpolation()` so they don't slide. Measured from rendered frames: per-frame step std-dev 1.16 → 0.53 px, no double jumps. Simulation and replays are unchanged (interpolation is drawing only). Not verified on Safari itself.
+
 ## 2026-12-05 — Bug: carrot outline stuck after the power ended
 
 **Me:** reported that Cindy kept her orange outline after carrot power ran out.

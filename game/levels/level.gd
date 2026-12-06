@@ -157,6 +157,7 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 	p.assists.enabled = easy
 	p.respawn_point = _respawn_point_for.bind(p)
 	add_child(p)
+	p.reset_physics_interpolation()
 	players.append(p)
 	_camera.targets.append(p)
 	if players.size() == 1:
@@ -272,6 +273,7 @@ func _update_bubbles(dt: float) -> void:
 	if _behind_time[trailing] >= BUBBLE_DELAY:
 		var away := (trailing.global_position - leader.global_position).limit_length(BUBBLE_START_DISTANCE)
 		trailing.global_position = leader.global_position + away
+		trailing.reset_physics_interpolation()
 		trailing.enter_bubble(leader)
 		_behind_time.erase(trailing)
 

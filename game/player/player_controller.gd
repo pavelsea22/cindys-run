@@ -120,6 +120,7 @@ func respawn() -> void:
 	bubble_target = null
 	_look.bubbled = false
 	global_position = target
+	reset_physics_interpolation()  # a teleport: don't slide from the old spot
 	velocity = Vector2.ZERO
 	state = Movement.MoveState.new()
 	power_time_left = 0.0

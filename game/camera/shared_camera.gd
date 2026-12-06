@@ -55,6 +55,7 @@ func snap() -> void:
 	var f := _target_frame()
 	global_position = f.center
 	zoom = Vector2.ONE * f.zoom
+	reset_physics_interpolation()
 
 
 func _physics_process(dt: float) -> void:

@@ -48,6 +48,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 4. **One autoload so far: `Music`** (`game/audio/music.gd`), so the soundtrack keeps playing across level changes. A player roster autoload will arrive with the level-select menu.
 5. **Agent rules are loose for now** (see `AGENTS.md`) and will tighten once the feel is locked.
 6. **Players don't collide with each other** (physics layer 2, world on layer 1). Revisit if the twist needs it (bunny stack).
+8. **Physics interpolation is on**, so motion is smooth when the display rate differs from the 60 Hz physics rate (browsers, 120 Hz screens). It only affects drawing. Anything that teleports a node must call `reset_physics_interpolation()`.
 7. **Co-op rules (Pavel's calls):** the level completes when every player is at the door; checkpoints are shared; a player out of camera reach at full zoom-out for 0.5 s becomes a bubble that floats to the leader. The leash uses the project's base viewport (960 x 540), not the window, so the rule is the same on every screen and in replays.
 
 ## Testing
