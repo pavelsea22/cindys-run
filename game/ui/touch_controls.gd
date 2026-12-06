@@ -60,12 +60,24 @@ func _ready() -> void:
 	set_shown(forced_visible or device_has_touch())
 
 
-## Whether this device is mainly used by touch. In browsers, ask whether the main pointer is
-## a finger ("coarse"); Godot's touchscreen check says yes on some desktop browsers too.
+## Whether this device is mainly used by touch.
+## Not DisplayServer.is_touchscreen_available(): with "emulate touch from mouse" on (needed for
+## testing with M), it says yes on every computer.
 static func device_has_touch() -> bool:
-	if OS.has_feature("web"):
-		return bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches", true))
-	return DisplayServer.is_touchscreen_available()
+	var web := OS.has_feature("web")
+	var coarse := false
+	if web:
+		coarse = bool(JavaScriptBridge.eval("window.matchMedia('(pointer: coarse)').matches", true))
+	return should_show_by_default(web, coarse, OS.has_feature("mobile"), Input.get_connected_joypads().size())
+
+
+## Pure rule, unit-tested: in a browser, trust the pointer type (a finger is "coarse");
+## elsewhere, only phones and tablets (mobile OS) without a gamepad. Handhelds like the
+## Anbernic report their built-in buttons as a gamepad, so they get no on-screen buttons.
+static func should_show_by_default(web: bool, coarse_pointer: bool, mobile_os: bool, joypads: int) -> bool:
+	if web:
+		return coarse_pointer
+	return mobile_os and joypads == 0
 
 
 func set_shown(value: bool) -> void:

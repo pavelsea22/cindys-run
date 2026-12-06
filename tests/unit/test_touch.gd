@@ -102,3 +102,17 @@ func test_merged_source_adds_directions_and_never_double_presses() -> void:
 	var f2 := m.next_frame()
 	assert_false(f2.jump_pressed, "second source pressing while jump is already held is not a new press")
 	assert_eq(f2.move_x, 1.0)
+
+
+func test_controls_show_by_default_only_on_touch_devices() -> void:
+	assert_false(TouchControls.should_show_by_default(false, false, false, 0), "Mac, Windows, Linux: no")
+	assert_true(TouchControls.should_show_by_default(false, false, true, 0), "phone or tablet app: yes")
+	assert_false(TouchControls.should_show_by_default(false, false, true, 1), "Android handheld with built-in gamepad: no")
+	assert_true(TouchControls.should_show_by_default(true, true, false, 0), "browser on a phone: yes")
+	assert_false(TouchControls.should_show_by_default(true, false, false, 0), "browser with a mouse: no")
+
+
+func test_this_computer_does_not_count_as_touch() -> void:
+	# Tests run on desktop Linux with "emulate touch from mouse" on, the setting that fooled
+	# Godot's own touchscreen check.
+	assert_false(TouchControls.device_has_touch())
