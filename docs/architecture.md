@@ -33,6 +33,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `Checkpoint`, `LevelExit`, `Carrot` | `game/objects/` | Flag, door and carrot areas; `@tool` so they draw in the editor. A carrot regrows on a physics-tick timer, so replays stay deterministic |
 | `PowerUps` | `game/powers/power_ups.gd` | Temporary boosts passed into `Movement.step` (jump height scale, float fall speed); neutral values change nothing |
 | `CarrotPowerTuning` | `game/powers/carrot_power_tuning.gd` | Carrot power numbers, in `game/tuning/carrot_power.tres` |
+| `Clouds` | `game/levels/clouds.gd` | Two parallax layers of procedurally drawn pixel-art clouds drifting left; added to every tile level's sky |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
 | `Replay` | `game/replay/replay.gd` | Replay file format (inputs + expected path per player), path comparison, tuning snapshots |

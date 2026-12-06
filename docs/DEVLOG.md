@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Session 7: drifting clouds
+
+**Me:** asked for clouds that slowly move across the sky.
+
+**Delegated to Claude:** `Clouds`: two `Parallax2D` layers that repeat forever and auto-scroll left (far: smaller, paler, 5 px/s, follows the camera 35%; near: 11 px/s, 60%). Kenney's pack only has full-width background bands, so each cloud is drawn pixel by pixel in code (cumulus bumps, rounded ends, a shaded underside) at the tiles' pixel scale so it matches. Seeded per level, so the sky is the same every time; purely visual, so replays are unaffected.
+
+**What broke:** the first placement put clouds high in the sky, above what the phone's zoomed-in camera shows; caught from a screenshot (no clouds visible) and moved down. The first shapes looked flat; iterated on a sheet of generated clouds.
+
 ## 2026-12-05 — Session 6: music
 
 **Me:** wanted music; asked whether "Popcorn" (Gershon Kingsley, 1969) is public domain. It isn't (US copyright to 2064, EU to 2089), so I had Claude pick an option.

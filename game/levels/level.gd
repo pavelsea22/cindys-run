@@ -128,6 +128,9 @@ func _build() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
 	move_child(sky, 0)
+	var clouds := Clouds.create(bounds, hash(scene_file_path))
+	add_child(clouds)
+	move_child(clouds, 1)
 
 
 ## Adds a player. Defaults: Cindy for index 0, Baby Bear for 1, at that index's spawn point
