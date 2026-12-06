@@ -39,6 +39,9 @@ var is_complete := false
 var elapsed := 0.0
 ## Show per-player speed on the HUD (the test room turns this on).
 var debug_readout := false
+## Show "Tap to play" before the level starts. On by default in the browser, once per visit.
+var show_start_screen := OS.has_feature("web") and not _start_screen_seen
+static var _start_screen_seen := false
 var _complete_at := 0.0
 
 var _camera: SharedCamera
@@ -100,6 +103,13 @@ func _ready() -> void:
 	_banner = MessageCard.new()
 	hud_layer.add_child(_banner)
 	hud_layer.relayout.connect(func() -> void: _banner.layout_in(hud_layer.layer_size()))
+
+	if show_start_screen and auto_spawn:
+		_start_screen_seen = true
+		var start := StartScreen.new()
+		add_child(start)
+		process_mode = Node.PROCESS_MODE_DISABLED  # everything waits; the start screen still runs
+		start.dismissed.connect(func() -> void: process_mode = Node.PROCESS_MODE_INHERIT)
 
 	_panel = TuningPanel.new()
 	add_child(_panel)
