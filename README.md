@@ -8,7 +8,11 @@ Built as a hands-on project in agentic development. The [design doc](docs/design
 
 Week 1: Level 1 is playable start to finish in co-op, with checkpoints, a door both players must reach, and a bubble that brings back a player who falls far behind. A test room remains for feel tuning and recording replays.
 
-## Run it
+## Play it
+
+In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on every push to `main`). Click the game once so it gets the keyboard. Gamepads work in Chrome and Firefox after you press a button.
+
+## Run it from source
 
 1. Install Godot 4.7 (`brew install --cask godot`).
 2. Open this folder in Godot (Import → select `project.godot`) and press ⌘B on a Mac (F5 on Windows/Linux), or click ▶ at the top right.
@@ -28,6 +32,10 @@ Open `game/levels/level_01.tscn` in Godot. Paint ground on the `Ground` layer an
 `tools/build_level_01.gd` generated the first version of the level from text; re-running it overwrites hand edits.
 
 Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0.
+
+## Web build
+
+`scripts/export_web.sh` exports to `build/web/` (needs Godot's export templates: Editor → Manage Export Templates). It is single-threaded, so it runs on any static host, GitHub Pages included, without special server headers. To try it locally: `python3 -m http.server -d build/web 8000`, then open http://localhost:8000.
 
 ## Tests
 

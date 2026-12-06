@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-05 — Session 4: web build on GitHub Pages
+
+**Me:** asked for a playable web build first (before the twist), then carrot power.
+
+**Delegated to Claude:** a Web export preset (single-threaded, so GitHub Pages works without the cross-origin headers threaded builds need; tests, tools and GUT excluded, so the game package is ~90 KB), `scripts/export_web.sh`, and a CI pipeline: tests → export → deploy to GitHub Pages on every push to `main`, caching only the web templates out of the 1.3 GB template bundle. Verified locally by serving the export and driving it in headless Chrome with Playwright: it boots, Cindy runs and jumps, Baby Bear joins. The browser HUD hides tuning/recording keys, since saving doesn't work there.
+
+**Chose GitHub Pages over itch.io** for now: no account or API key needed. itch.io can come later.
+
 ## 2026-12-05 — Session 3: Level 1, checkpoints, exit, bubble
 
 **Me:** decided the co-op rules: the level completes when both players are at the door, checkpoints are shared, a player left far behind is pulled along (bubble), and the art is Kenney's free Pixel Platformer pack.

@@ -260,7 +260,11 @@ static func trailing_player(a: Node2D, b: Node2D) -> Node2D:
 
 func _process(_dt: float) -> void:
 	var lines := PackedStringArray()
-	lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next" % level_name)
+	if OS.has_feature("web"):
+		# Browser build: tuning and recording can't save there, so only show the play keys.
+		lines.append("%s   1/2 easy mode   R reset   L next level" % level_name)
+	else:
+		lines.append("%s   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next" % level_name)
 	if players.size() < 2 and _p2_source:
 		lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
 	for p in players:
