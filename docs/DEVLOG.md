@@ -10,6 +10,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Choices Claude made, to revisit:** snowballs are lobbed at where you stand (move to dodge, unlike the dragon's jump); Walk mode gets low ones to jump; 5 player hits, 20 snowman hits, a throw every 2.2 s; the beaten snowman stays as a puddle with a hat.
 
+**Later:** I asked for carrots to destroy snowballs. Claude made it plain contact (no aiming at them); the carrot is used up.
+
 **What broke:** building the level before Godot had registered the new classes produced a broken scene; rebuilt after an import.
 
 ## 2026-12-07 — The dragon boss

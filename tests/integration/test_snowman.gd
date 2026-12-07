@@ -92,3 +92,29 @@ func test_carrots_melt_him_and_open_the_door() -> void:
 	cindy.input_source = ReplayInputSource.from_frames(frames)
 	await wait_physics_frames(200)
 	assert_true(level.is_complete, "walked past him to the door")
+
+
+func test_a_carrot_destroys_a_snowball() -> void:
+	_stand(200)
+	var ball := await _first_shot()
+	await wait_physics_frames(20)
+	var carrot := ThrownCarrot.create(ball.position, snowman.target())
+	level.add_child(carrot)
+	level.battle.carrots.append(carrot)
+	await wait_physics_frames(2)
+	assert_true(ball.is_splashing())
+	assert_true(level.battle.carrots.is_empty(), "used up")
+	await wait_physics_frames(70)
+	assert_eq(_life(), 99)
+	assert_eq(snowman.health.current, snowman.health.maximum)
+
+
+func test_throwing_breaks_some_of_his_snowballs() -> void:
+	_stand(280, true)
+	var broken := {}
+	for i in 400:
+		await wait_physics_frames(1)
+		for shot: Snowball in level.battle.shots:
+			if shot.is_splashing() and shot.position.y < snowman.floor_y() - Snowball.SIZE:
+				broken[shot.get_instance_id()] = true
+	assert_gt(broken.size(), 0)

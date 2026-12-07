@@ -165,10 +165,22 @@ func _shoot(players: Array[PlayerController]) -> void:
 
 func _move_carrots(dt: float) -> void:
 	for c: ThrownCarrot in carrots.duplicate():
-		if c.step(dt, boss.target()):
+		var arrived := c.step(dt, boss.target())
+		var broke := _break_shot(c.position)
+		if arrived and not broke:
 			boss.take_hit()
+		if arrived or broke:
 			carrots.erase(c)
 			c.queue_free()
+
+
+## A carrot that meets a breakable shot (a snowball) destroys it and is used up.
+func _break_shot(carrot_at: Vector2) -> bool:
+	for shot in shots:
+		if shot.broken_by(carrot_at):
+			shot.burst()
+			return true
+	return false
 
 
 func _move_shots(dt: float, players: Array[PlayerController]) -> void:

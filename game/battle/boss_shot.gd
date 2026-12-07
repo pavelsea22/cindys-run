@@ -12,7 +12,12 @@ func hits(_player_center: Vector2) -> bool:
 	return false
 
 
-## It touched a player. Returns true when it can be removed at once.
+## Does a carrot here destroy it? (If so, BossBattle calls burst().)
+func broken_by(_carrot_at: Vector2) -> bool:
+	return false
+
+
+## It touched a player or was broken. Returns true when it can be removed at once.
 func burst() -> bool:
 	return true
 

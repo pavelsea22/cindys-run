@@ -2,7 +2,7 @@ class_name Snowball
 extends BossShot
 ## The snowman's throw. Normally a lob aimed where the player is standing: step out from under
 ## it. For the one-button walk assist it comes in low and level instead, to be jumped over.
-## Either way it ends in a splash.
+## Either way it ends in a splash. A thrown carrot breaks it in mid-air.
 
 const BALL_PATH := "res://assets/characters/snowball.png"
 const SPLASH_PATH := "res://assets/characters/snow_splash.png"
@@ -13,6 +13,8 @@ const SPLASH_SCALE := 0.4
 ## Drawn size of the ball, and what hurts (smaller, to be forgiving).
 const SIZE := 22.0
 const HIT_SIZE := Vector2(18, 16)
+## A carrot this close breaks it (generous).
+const BREAK_DISTANCE := 18.0
 const GRAVITY := 500.0
 ## A low ball's height above the floor, and how fast it gets down to it.
 const ROLL_HEIGHT := 12.0
@@ -74,6 +76,10 @@ func step(dt: float) -> void:
 
 func hits(player_center: Vector2) -> bool:
 	return not is_splashing() and _overlaps(HIT_SIZE, player_center)
+
+
+func broken_by(carrot_at: Vector2) -> bool:
+	return not is_splashing() and position.distance_to(carrot_at) < BREAK_DISTANCE
 
 
 func burst() -> bool:

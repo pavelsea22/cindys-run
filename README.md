@@ -34,7 +34,7 @@ A boss waits at the end of Level 2. Beat him and a grand door appears behind him
 
 ## The Evil Snowman
 
-He waits at the end of Level 3. The fight works like the dragon's, but you dodge differently: he lobs snowballs at the spot where you are standing, so **move out from under them** (he raises the ball before each throw; with two players he takes turns). With Walk on, his snowballs come in low instead, to be jumped over. Twenty carrots and he melts, and the grand door appears behind the puddle. **Press V** (or Menu → Snowman!) to go straight there. His numbers are in `game/tuning/snowman_battle.tres`.
+He waits at the end of Level 3. The fight works like the dragon's, but you dodge differently: he lobs snowballs at the spot where you are standing, so **move out from under them** (he raises the ball before each throw; with two players he takes turns). A carrot that meets a snowball in the air destroys it (and doesn't reach him). With Walk on, his snowballs come in low instead, to be jumped over. Twenty carrots and he melts, and the grand door appears behind the puddle. **Press V** (or Menu → Snowman!) to go straight there. His numbers are in `game/tuning/snowman_battle.tres`.
 
 ## Carrot power (twist prototype)
 
