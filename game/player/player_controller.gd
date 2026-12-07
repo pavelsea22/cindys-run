@@ -49,6 +49,9 @@ var powers := PowerUps.new()
 var power_time_left := 0.0
 ## Feet position the last time the player stood on the floor.
 var last_floor_feet := Vector2.ZERO
+## Set when the level is complete: input and the walk assist are ignored, so the player
+## comes to rest (gravity still applies) instead of walking off.
+var frozen := false
 
 var _walk := AutoWalk.new()
 var _look: CharacterLook
@@ -90,6 +93,8 @@ func _ready() -> void:
 
 func _physics_process(dt: float) -> void:
 	var frame := input_source.next_frame() if input_source else InputFrame.new()
+	if frozen:
+		frame = InputFrame.new()
 	last_frame = frame
 
 	if bubble_target != null:
@@ -104,7 +109,7 @@ func _physics_process(dt: float) -> void:
 			powers.reset()
 	_look.power_left = power_time_left
 
-	if assists.walks():
+	if assists.walks() and not frozen:
 		var brake := not is_on_floor() and velocity.y > 0.0 \
 				and _ground_below(0.0, AIR_PROBE_DEPTH) \
 				and not _ground_below(HITBOX.x / 2.0 + AIR_BRAKE_LOOKAHEAD, AIR_PROBE_DEPTH)

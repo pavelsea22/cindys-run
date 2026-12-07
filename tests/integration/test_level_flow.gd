@@ -151,3 +151,18 @@ func test_last_level_card_celebrates() -> void:
 	p.global_position = last.get_node("Exit").global_position + Vector2(0, -14)
 	await wait_physics_frames(10)
 	assert_eq(last._banner._title.text, "You did it!")
+
+
+func test_walk_mode_players_stay_put_after_finishing() -> void:
+	cindy.assists.set_mode(Assists.Mode.WALK)
+	bear.assists.set_mode(Assists.Mode.WALK)
+	var exit: LevelExit = level.get_node("Exit")
+	_put(cindy, exit)
+	_put(bear, exit)
+	await wait_physics_frames(10)
+	assert_true(level.is_complete)
+	var cindy_x := cindy.global_position.x
+	var bear_x := bear.global_position.x
+	await wait_physics_frames(90)
+	assert_almost_eq(cindy.global_position.x, cindy_x, 2.0, "Cindy shouldn't walk away from the door")
+	assert_almost_eq(bear.global_position.x, bear_x, 2.0, "Baby Bear shouldn't walk away from the door")

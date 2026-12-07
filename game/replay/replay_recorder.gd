@@ -9,6 +9,9 @@ var level_path: String
 var _players: Array[PlayerController] = []
 var _sources: Array[RecordingInputSource] = []
 var _paths: Array[PackedVector2Array] = []
+## Where each player stood when recording began. Not spawn_position: a checkpoint can move
+## that mid-run, and easy mode can respawn a player next to their partner instead.
+var _starts: Array[Vector2] = []
 var _callbacks: Array[Callable] = []
 var _active := false
 
@@ -22,10 +25,12 @@ func start(players: Array[PlayerController], p_level_path: String) -> void:
 	_players = players.duplicate()
 	_sources.clear()
 	_paths.clear()
+	_starts.clear()
 	_callbacks.clear()
 	for i in _players.size():
 		var p := _players[i]
 		p.respawn()
+		_starts.append(p.global_position)
 		var src := RecordingInputSource.wrap(p.input_source, Replay.SETTLE_TICKS)
 		p.input_source = src
 		_sources.append(src)
@@ -62,7 +67,7 @@ func stop() -> Dictionary:
 			"character": p.character.id,
 			"easy": p.assists.enabled,
 			"walk": p.assists.auto_walk,
-			"start": [p.spawn_position.x, p.spawn_position.y],
+			"start": [_starts[i].x, _starts[i].y],
 			"frames": Replay.encode_frames(frames.slice(0, n)),
 			"path": Replay.encode_path(path.slice(0, n)),
 		})

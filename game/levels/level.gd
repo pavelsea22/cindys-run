@@ -277,7 +277,7 @@ func _complete() -> void:
 	is_complete = true
 	_complete_at = elapsed
 	for p in players:
-		p.input_source = InputSource.new()  # stand still
+		p.frozen = true  # stand still, walk assist included
 	var total := int(_complete_at)
 	var touching := _touch != null and _touch.shown
 	if _touch:

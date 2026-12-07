@@ -1,12 +1,11 @@
 extends Node
 ## Background music. Runs as the "Music" autoload so it keeps playing across level changes.
-## On/off is remembered in user:// (N on a keyboard, the Music button on touch screens).
+## On/off is remembered through GameSettings (N on a keyboard, the Music button on touch screens).
 ## Browsers start audio only after the first tap or key press; Godot handles that.
 
 const THEME := "res://game/audio/cindys_theme.ogg"
 ## Played once when a player falls; the theme pauses meanwhile and picks up where it left off.
 const FUNERAL_MARCH := "res://game/audio/funeral_march.ogg"
-const SETTINGS_PATH := "user://settings.cfg"
 const VOLUME_DB := -9.0
 
 var enabled := true
@@ -28,18 +27,13 @@ func _ready() -> void:
 	_march.volume_db = VOLUME_DB
 	_march.finished.connect(_on_march_finished)
 	add_child(_march)
-	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) == OK:
-		enabled = bool(cfg.get_value("audio", "music", true))
+	enabled = GameSettings.music_enabled()
 	_apply()
 
 
 func toggle() -> void:
 	enabled = not enabled
-	var cfg := ConfigFile.new()
-	cfg.load(SETTINGS_PATH)  # keep any other settings
-	cfg.set_value("audio", "music", enabled)
-	cfg.save(SETTINGS_PATH)
+	GameSettings.save_music(enabled)
 	_apply()
 
 

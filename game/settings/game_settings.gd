@@ -1,8 +1,8 @@
 class_name GameSettings
 extends RefCounted
 ## Player-facing settings changed from the in-game menu, remembered on the device in
-## user://settings.cfg (the browser's storage on the web). Music keeps its own key in the
-## same file. Feel tuning stays in game/tuning/*.tres; a setting here only overrides it.
+## user://settings.cfg (the browser's storage on the web). Music's on/off is in the same
+## file under its own key; everything goes through `path`, so tests never touch the real file. Feel tuning stays in game/tuning/*.tres; a setting here only overrides it.
 
 const SECTION := "game"
 ## Carrot power length the menu offers, in whole seconds.
@@ -38,6 +38,21 @@ static func save() -> void:
 	cfg.load(path)  # keep the music setting and anything else
 	cfg.set_value(SECTION, "carrot_seconds", carrot_seconds)
 	cfg.set_value(SECTION, "easy_modes", easy_modes)
+	cfg.save(path)
+
+
+## Music on/off as saved (on if never set).
+static func music_enabled() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(path) != OK:
+		return true
+	return bool(cfg.get_value("audio", "music", true))
+
+
+static func save_music(on: bool) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(path)  # keep the game settings
+	cfg.set_value("audio", "music", on)
 	cfg.save(path)
 
 

@@ -2,6 +2,19 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Fixes from an outside code review
+
+**Asked:** check a ChatGPT review of the project and fix what holds up.
+
+**Done:** all four findings were confirmed in the code. Fixed three, each with a test that fails on the old code:
+- Players in walk mode kept walking after the level was complete (the assist ignored the neutral input). `PlayerController.frozen` now stops input and the walk assist; `Level._complete()` sets it.
+- Replays saved `spawn_position` as the start, but a checkpoint moves it mid-run, and easy mode can respawn a player next to their partner. The recorder now saves where each player actually stood when recording began.
+- The Music autoload wrote `user://settings.cfg` directly, so music tests changed the real setting. It now reads and writes through `GameSettings.path`.
+
+**Not done yet:** replays still don't capture the carrot-length setting or reset level state (carrots, checkpoints, bubble timers) when recording starts. Plan: make C reload the level and record from a clean start, and save `carrot_seconds` in the replay. Also: keep Baby Bear joined across levels.
+
+**What broke:** nothing; 135/135 tests pass.
+
 ## 2026-12-06 — In-game menu (Misha's first feature request)
 
 **Misha:** wants carrot power to last 15 seconds.
