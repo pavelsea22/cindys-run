@@ -6,7 +6,7 @@ extends CanvasLayer
 ##
 ## Rows: carrot power length (− / +, GameSettings.CARROT_MIN..MAX seconds), each player's
 ## Normal / Easy / Walk, music on/off, story on/off (Piggy), jump trail on/off, and a last row with Back to game
-## and Dragon (a shortcut straight to the fight). Level owns the actions; the menu
+## and Dragon / Snowman (shortcuts straight to a fight). Level owns the actions; the menu
 ## shows their state (refresh) and asks for changes through signals.
 
 signal easy_requested(player: int)
@@ -14,7 +14,7 @@ signal music_toggled
 signal carrot_changed(seconds: int)
 signal story_toggled
 signal trails_toggled
-signal dragon_requested
+signal boss_requested(scene_path: String)
 
 const BACKDROP := Color(0, 0, 0, 0.45)
 
@@ -39,7 +39,7 @@ var _music_button: Button
 var _story_button: Button
 var _trails_button: Button
 var _back: Button
-var _dragon: Button
+var _bosses: Array[Button] = []
 var _carrot_default := 6.0
 
 
@@ -96,9 +96,10 @@ func _ready() -> void:
 	box.add_child(last)
 	_back = _button(last, "Back to game", close)
 	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_dragon = _button(last, "Dragon!", func() -> void:
-		close()
-		dragon_requested.emit())
+	for boss: Array in [["Dragon!", Level.DRAGON_LEVEL], ["Snowman!", Level.SNOWMAN_LEVEL]]:
+		_bosses.append(_button(last, boss[0], func() -> void:
+			close()
+			boss_requested.emit(boss[1])))
 
 	_set_open(false)
 	get_viewport().size_changed.connect(_layout)
@@ -186,7 +187,8 @@ func _layout() -> void:
 	for b in _easy_buttons + [_music_button, _story_button, _trails_button]:
 		b.custom_minimum_size.x = wide
 	_back.custom_minimum_size = Vector2(0, big.y)
-	_dragon.custom_minimum_size = Vector2(big.x * 2.0, big.y)
+	for b in _bosses:
+		b.custom_minimum_size = Vector2(big.x * 2.0, big.y)
 	var style := _panel.get_theme_stylebox("panel") as StyleBoxFlat
 	style.content_margin_left = unit * 0.06
 	style.content_margin_right = unit * 0.06

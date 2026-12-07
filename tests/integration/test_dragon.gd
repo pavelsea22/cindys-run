@@ -12,7 +12,7 @@ func before_each() -> void:
 	add_child_autofree(level)
 	dragon = level.get_node("Dragon")
 	cindy = level.spawn_player(0, InputSource.new())
-	level.skip_to_dragon()
+	level.skip_to_boss()
 	await wait_physics_frames(5)
 
 
@@ -136,10 +136,10 @@ func test_he_shoots_from_the_air_over_her_head() -> void:
 	var health := 99
 	for i in 200:
 		await wait_physics_frames(1)
-		if dragon.is_flying() and not level.battle.fireballs.is_empty():
+		if dragon.is_flying() and not level.battle.shots.is_empty():
 			break
-	assert_false(level.battle.fireballs.is_empty(), "fired while flying")
-	var fire: Fireball = level.battle.fireballs[0]
+	assert_false(level.battle.shots.is_empty(), "fired while flying")
+	var fire: Fireball = level.battle.shots[0]
 	assert_lt(fire.target_y, dragon.floor_y() - PlayerController.HITBOX.y, "levels out above her head")
 	health = level.battle.health_of(cindy).current
 	await wait_physics_frames(100)

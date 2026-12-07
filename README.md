@@ -24,7 +24,7 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Move | A / D, or gamepad 1 | ← / →, or gamepad 2 |
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
-| Throw carrots (dragon fight) | F, or gamepad X (hold) | /, or gamepad X (hold) |
+| Throw carrots (boss fights) | F, or gamepad X (hold) | /, or gamepad X (hold) |
 
 The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, music, story and jump trail; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T (or the menu) turns jump trails on and off; they are off by default, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
@@ -32,15 +32,19 @@ The game opens maximized; resize the window and everything scales. Esc (or the s
 
 A boss waits at the end of Level 2. Beat him and a grand door appears behind him (drawn by `tools/make_door.py`). Near him, each player gets a life meter and can throw carrots (hold the throw button; with Walk on, throws happen by themselves). Jump over his fireballs; he opens his mouth before each one. Some of your jumps make him take off and follow your height: fire from the air flies level above your head, so stay down for that one (a flame grows at his mouth first). Walk-mode jumps don't send him up. Five hits and you respawn at the flag before the fight (first you turn into an angel and float up); he stays hurt. Twenty carrots and he flies away. **Press B** (or Menu → Dragon!) to go straight there. All the numbers are in `game/tuning/dragon_battle.tres`.
 
+## The Evil Snowman
+
+He waits at the end of Level 3. The fight works like the dragon's, but you dodge differently: he lobs snowballs at the spot where you are standing, so **move out from under them** (he raises the ball before each throw; with two players he takes turns). With Walk on, his snowballs come in low instead, to be jumped over. Twenty carrots and he melts, and the grand door appears behind the puddle. **Press V** (or Menu → Snowman!) to go straight there. His numbers are in `game/tuning/snowman_battle.tres`.
+
 ## Carrot power (twist prototype)
 
 Eat a carrot for 6 seconds of power: a jump about 1.8× as high, and holding jump while falling floats you down. Carrots grow back after 8 seconds, so both players can get one. The **carrot lab** (press L) has a 4-block wall, a 6-block gap that needs the float, and a last wall with one carrot for two players. Level 1 has two carrots for fun. All four numbers are in `game/tuning/carrot_power.tres`, adjustable from the tuning panel.
 
 ## Editing a level
 
-Levels start as text layouts in `tools/levels/level_0N.txt` (`#` ground, `=` plank, `1` `2` spawns, `C` checkpoint, `c` carrot, `D` dragon, `E` door, `b` `f` `t` decorations). `python3 tools/check_layouts.py` checks them against the jump rules, and `godot --headless --path . -s tools/build_levels.gd -- 2` builds `level_02.tscn` (overwriting hand edits to that level). After that you can also edit a level scene directly: open `game/levels/level_0N.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
+Levels start as text layouts in `tools/levels/level_0N.txt` (`#` ground, `=` plank, `1` `2` spawns, `C` checkpoint, `c` carrot, `D` dragon, `S` snowman, `E` door, `b` `f` `t` decorations). `python3 tools/check_layouts.py` checks them against the jump rules, and `godot --headless --path . -s tools/build_levels.gd -- 2` builds `level_02.tscn` (overwriting hand edits to that level). After that you can also edit a level scene directly: open `game/levels/level_0N.tscn` in Godot. Paint ground on the `Ground` layer and decorations on `Decor` with the TileMap panel (any tile from the Kenney sheet; ground, crate and plank tiles have collision, planks are one-way). Move `Spawn1`/`Spawn2`, and drag `game/objects/checkpoint.tscn`, `level_exit.tscn` or `carrot.tscn` into the scene, with their origin on the floor. `scripts/test.sh` then checks the level still has its parts and that the autopilot can finish it.
 
-Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0. Cindy and Baby Bear were drawn with ChatGPT's image generator; `docs/art.md` has the prompt and how to turn a new sheet into game sprites (`tools/make_sprites.py`). The dragon and his fireball were also drawn as sprite sheets, cut into frames by `tools/make_dragon.py` and `tools/make_fireball.py`. The title art (start-up splash and browser start screen) was also made with ChatGPT, as separate layers that `tools/make_title_art.py` prepares.
+Art: [Pixel Platformer](https://kenney.nl/assets/pixel-platformer) by Kenney, CC0. Cindy and Baby Bear were drawn with ChatGPT's image generator; `docs/art.md` has the prompt and how to turn a new sheet into game sprites (`tools/make_sprites.py`). The dragon, his fireball and the snowman were also drawn as sprite sheets, cut into frames by `tools/make_dragon.py`, `tools/make_fireball.py` and `tools/make_snowman.py`. The title art (start-up splash and browser start screen) was also made with ChatGPT, as separate layers that `tools/make_title_art.py` prepares.
 
 Made with [Godot Engine](https://godotengine.org), © Juan Linietsky, Ariel Manzur and contributors, [MIT license](https://godotengine.org/license).
 

@@ -5,13 +5,13 @@
 [resource]
 script = ExtResource("1")
 player_health = 5
-dragon_health = 20
-dragon_keeps_damage = true
+boss_health = 20
+boss_keeps_damage = true
 safe_time = 1.5
 throw_cooldown = 0.6
-fire_interval = 2.6
-fire_windup = 0.8
-fireball_speed = 170.0
+attack_interval = 2.6
+attack_windup = 0.8
+shot_speed = 170.0
 fly_chance = 0.5
 fly_seconds = 3.5
 fly_rest = 2.5

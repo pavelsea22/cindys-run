@@ -148,6 +148,8 @@ func test_last_level_card_celebrates() -> void:
 	add_child_autofree(last)
 	var p := last.spawn_player(0, InputSource.new())
 	await wait_physics_frames(3)
+	last.get_node("Exit").reveal()  # the door behind the snowman
+	await wait_physics_frames(100)
 	p.global_position = last.get_node("Exit").global_position + Vector2(0, -14)
 	await wait_physics_frames(10)
 	assert_eq(last._banner._title.text, "You did it!")

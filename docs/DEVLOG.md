@@ -2,6 +2,16 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — The Evil Snowman
+
+**Me:** supplied a snowman sprite sheet. A new boss at the end of Level 3 who throws snowballs at Cindy.
+
+**Delegated to Claude:** cutting the sheet (`tools/make_snowman.py`), a flat arena added to the top of Level 3's last climb, the fight, and a shortcut (V, or Menu → Snowman!). Claude moved what the two bosses share into `Boss` and `BossBattle`, and renamed the dragon's tuning keys to match (`boss_health`, `attack_interval`, …; values unchanged).
+
+**Choices Claude made, to revisit:** snowballs are lobbed at where you stand (move to dodge, unlike the dragon's jump); Walk mode gets low ones to jump; 5 player hits, 20 snowman hits, a throw every 2.2 s; the beaten snowman stays as a puddle with a hat.
+
+**What broke:** building the level before Godot had registered the new classes produced a broken scene; rebuilt after an import.
+
 ## 2026-12-07 — The dragon boss
 
 **Me:** supplied a dragon sprite sheet. Put him at the end of Level 2, with a shortcut to get there; Cindy must beat him to go on, throwing carrots; both have a life meter (Cindy only during the fight); at zero she dies and respawns.

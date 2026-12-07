@@ -1,7 +1,7 @@
 class_name ThrownCarrot
 extends Node2D
-## A carrot lobbed at the dragon. It always arrives (aiming is not the skill here; dodging
-## is), so it is an arc from the thrower to the target, bending to follow if the target moves. Moved by DragonBattle.
+## A carrot lobbed at a boss. It always arrives (aiming is not the skill here; dodging
+## is), so it is an arc from the thrower to the target, bending to follow if the target moves. Moved by BossBattle.
 
 const GRAVITY := 900.0
 ## Roughly how fast it travels across, and the shortest and longest it may take.

@@ -1,8 +1,8 @@
 class_name Fireball
-extends Node2D
+extends BossShot
 ## The dragon's fire: leaves his mouth and travels left, easing to its height. From the ground
 ## it drops to the floor and rolls, low enough to jump over; from the air it flies level, high
-## enough to stand under. Moved by DragonBattle on physics ticks; no physics body.
+## enough to stand under.
 
 const TEXTURE_PATH := "res://assets/characters/fireball.png"
 ## Height of the fireball's center above the floor once it has dropped.
@@ -56,8 +56,7 @@ func step(dt: float) -> void:
 
 
 func hits(player_center: Vector2) -> bool:
-	var mine := Rect2(position - HIT_SIZE / 2.0, HIT_SIZE)
-	return mine.intersects(Rect2(player_center - PlayerController.HITBOX / 2.0, PlayerController.HITBOX))
+	return _overlaps(HIT_SIZE, player_center)
 
 
 func _draw() -> void:
