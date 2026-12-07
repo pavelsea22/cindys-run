@@ -59,11 +59,12 @@ func test_wall_blocks_until_she_lets_you_pass() -> void:
 	level._piggy = null  # no talking, so the wall alone decides
 	cindy.input_source = ReplayInputSource.from_dicts(_run_right(90))
 	await wait_physics_frames(90)
-	assert_lt(cindy.global_position.x, piggy.global_position.x + Piggy.WALL_X)
+	var wall_x := piggy.global_position.x + Piggy.WALL_X
+	assert_lt(cindy.global_position.x, wall_x)
 	piggy.let_pass()
 	cindy.input_source = ReplayInputSource.from_dicts(_run_right(90))
 	await wait_physics_frames(90)
-	assert_gt(cindy.global_position.x, piggy.global_position.x + Piggy.WALL_X)
+	assert_gt(cindy.global_position.x, wall_x)
 
 
 func test_talking_through_with_jump_lets_you_by() -> void:
@@ -85,6 +86,9 @@ func test_talking_through_with_jump_lets_you_by() -> void:
 	assert_false(level.is_talking())
 	assert_true(piggy.passed)
 	assert_false(cindy.frozen)
+	var start_x := piggy.position.x
+	await wait_frames(30)
+	assert_lt(piggy.position.x, start_x, "she trots off to the left")
 	await wait_for_signal(level.completed, 20)
 	assert_true(level.is_complete, "walked on to the door")
 

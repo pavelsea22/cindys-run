@@ -11,7 +11,7 @@ The generator's "pixels" are not on a true grid, so instead of reducing to one t
 art pixel (which mangles eyes) we keep ~4 texels per game unit and let Godot scale the
 sprite down smoothly (CharacterLook draws it at 1/TEXELS_PER_UNIT).
 
-    python3 tools/make_sprites.py cindy baby_bear
+    python3 tools/make_sprites.py cindy baby_bear piggy
 """
 import os
 import sys
@@ -22,8 +22,12 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXELS_PER_UNIT = 4
 # Size of one art pixel in the source, in game units: the art pixel becomes one game unit.
-ART_PIXEL = {"cindy": 10.7, "baby_bear": 10.4}
+ART_PIXEL = {"cindy": 10.7, "baby_bear": 10.4, "piggy": 5.8}
 CELL = (32 * TEXELS_PER_UNIT, 44 * TEXELS_PER_UNIT)  # 32 x 44 game units per frame
+# Characters with another frame size (game units), and those centered on the whole body
+# rather than the head (a pig's head is at the front, so centering on it shifts the body).
+CELLS = {"piggy": (52 * TEXELS_PER_UNIT, 36 * TEXELS_PER_UNIT)}
+CENTER_ON_BODY = {"piggy"}
 
 
 def frames_of(im):
@@ -61,7 +65,8 @@ def build(cid):
     runs = frames_of(src)
     assert len(runs) == 8, f"{cid}: expected 8 frames, found {len(runs)}"
     scale = TEXELS_PER_UNIT / ART_PIXEL[cid]
-    sheet = Image.new("RGBA", (CELL[0] * 8, CELL[1]), (0, 0, 0, 0))
+    cell = CELLS.get(cid, CELL)
+    sheet = Image.new("RGBA", (cell[0] * 8, cell[1]), (0, 0, 0, 0))
     for i, (x0, x1) in enumerate(runs):
         f = clean(src[:, max(0, x0 - 4):x1 + 4])
         ys, xs = np.where(f[..., 3] > 128)
@@ -69,13 +74,16 @@ def build(cid):
         img = Image.fromarray(f.astype(np.uint8), "RGBA").convert("RGBa")  # premultiplied: no dark fringes
         img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS).convert("RGBA")
         arr = np.array(img)
-        top = arr[: max(1, arr.shape[0] // 3), :, 3] > 128  # head: center on it so frames don't wobble
-        hx = np.where(top.any(0))[0]
-        cx = (hx.min() + hx.max()) / 2
-        ox = int(round(CELL[0] / 2 - cx))
-        oy = CELL[1] - arr.shape[0]
-        assert 0 <= ox and ox + arr.shape[1] <= CELL[0] and oy >= 0, f"{cid} frame {i} doesn't fit the cell"
-        sheet.alpha_composite(img, (i * CELL[0] + ox, oy))
+        if cid in CENTER_ON_BODY:
+            cx = arr.shape[1] / 2
+        else:
+            top = arr[: max(1, arr.shape[0] // 3), :, 3] > 128  # head: center on it so frames don't wobble
+            hx = np.where(top.any(0))[0]
+            cx = (hx.min() + hx.max()) / 2
+        ox = int(round(cell[0] / 2 - cx))
+        oy = cell[1] - arr.shape[0]
+        assert 0 <= ox and ox + arr.shape[1] <= cell[0] and oy >= 0, f"{cid} frame {i} doesn't fit the cell"
+        sheet.alpha_composite(img, (i * cell[0] + ox, oy))
     out = os.path.join(ROOT, "assets/characters", cid + ".png")
     sheet.save(out)
     print(f"{cid}: {out} ({sheet.width}x{sheet.height})")

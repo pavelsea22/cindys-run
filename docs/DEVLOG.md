@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Piggy's real sprites
+
+**Me:** made an 8-frame Piggy sheet (idle, idle, run x4, hop, idle) in ChatGPT.
+
+**Delegated to Claude:** `tools/make_sprites.py` handles Piggy too (her own 52 x 36 frame, centered on the body rather than the head); source in `assets/characters/source/piggy_source.png`, output `assets/characters/piggy.png`. She idles with a little head turn, faces the players, and after "you may go" trots off to the left in her run frames and fades out (drawing only; nothing the players or replays depend on). Checked with screenshots.
+
+**What broke:** nothing; 158 tests pass.
+
 ## 2026-12-06 — Level 1 cut to 60%
 
 **Asked:** make Level 1 60% of its size; it takes too long to reach Piggy.
