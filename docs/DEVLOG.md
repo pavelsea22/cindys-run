@@ -10,6 +10,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Choices Claude made, to revisit:** Baby Bear fights too; carrots are unlimited and always hit; the dragon stays hurt after a death; 5 player hits, 20 dragon hits; Walk mode stands its ground and throws by itself; Easy mode takes the same damage as Normal.
 
+**Later:** I supplied a six-frame fireball sheet; Claude animated it (grows out of the mouth, then flickers). The hit area is unchanged.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

@@ -41,6 +41,13 @@ func test_throw_button_comes_and_goes_without_lifting_fingers() -> void:
 		assert_false(t.is_held(0, TouchState.Kind.THROW))
 
 
+func test_fireball_grows_then_flickers() -> void:
+	var shown: Array[int] = []
+	for i in 10:
+		shown.append(Fireball.frame_at((i + 0.5) / Fireball.FPS))
+	assert_eq(shown, [0, 1, 2, 3, 4, 5, 2, 3, 4, 5] as Array[int])
+
+
 func test_walk_assist_stands_its_ground_but_still_jumps_fully() -> void:
 	var walk := AutoWalk.new()
 	var out := walk.apply(InputFrame.make(0, true, false), true, true, false, false, true)

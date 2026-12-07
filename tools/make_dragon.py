@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Cuts the dragon boss sheet (assets/characters/source/dragon_source.png) into the grid the
-game uses (assets/characters/dragon.png) and the fireball (assets/characters/fireball.png).
+game uses (assets/characters/dragon.png). The fireball has its own sheet (make_fireball.py).
 
 The source is one picture with labelled rows, not a regular grid, so the frame boxes are
 listed here. Output: 4 columns x 4 rows (idle, fire breath, fly, hurt), every cell the same
@@ -22,9 +22,8 @@ ROWS = {
     "fly": [(83, 626, 331, 837), (351, 641, 592, 813), (608, 642, 858, 830), (883, 631, 1127, 832)],
     "hurt": [(1211, 644, 1446, 828), (1460, 625, 1697, 828)],  # the second includes its stars
 }
-# The fireball comes from the sheet's fourth fire frame. Its flame runs into the dragon's jaws
-# there, so the dragon repeats the third frame instead, and only the flame is taken from it.
-FLAME = (1592, 395, 1757, 478)
+# The sheet's fourth fire frame has a big flame fused with the jaws; the dragon repeats the
+# third instead (the fireball itself is a separate sprite).
 
 
 def main() -> None:
@@ -37,10 +36,6 @@ def main() -> None:
             x = (CELL[0] - frame.width) // 2 if name == "fly" else 4
             sheet.alpha_composite(frame, (col * CELL[0] + x, (row + 1) * CELL[1] - frame.height))
     sheet.save(os.path.join(ROOT, "assets/characters/dragon.png"), optimize=True)
-    flame = src.crop(FLAME)
-    # Keep the orange and yellow; drop bits of red jaw and dark outline.
-    flame.putdata([p if p[1] > 90 else (0, 0, 0, 0) for p in flame.getdata()])
-    flame.crop(flame.getbbox()).save(os.path.join(ROOT, "assets/characters/fireball.png"), optimize=True)
 
 
 if __name__ == "__main__":
