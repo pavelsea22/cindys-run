@@ -43,12 +43,18 @@ func test_carrots_beat_the_dragon_and_open_the_way() -> void:
 	level.battle.tuning = level.battle.tuning.duplicate()
 	level.battle.tuning.player_health = 99
 	_fight(200, true)
+	var door: LevelExit = level.get_node("Exit")
+	assert_true(door.grand)
+	assert_false(door.visible, "no door until he is beaten")
 	await wait_for_signal(level.battle.won, 30)
+	assert_true(door.visible)
+	assert_false(door.is_open(), "still swinging open")
 	assert_true(dragon.defeated)
 	assert_false(level.battle.is_fighting(cindy))
 	_fight(40, false, 1.0)
 	await wait_physics_frames(200)
-	assert_true(level.is_complete, "walked past him to the door")
+	assert_true(door.is_open())
+	assert_true(level.is_complete, "walked to the door behind him")
 
 
 func test_fire_takes_life_until_she_floats_up_and_respawns() -> void:

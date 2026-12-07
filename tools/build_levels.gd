@@ -7,7 +7,7 @@ extends SceneTree
 ## Rebuilding a level overwrites hand edits to it, so name only the levels you mean.
 ##
 ## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
-## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door,
+## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door (the grand one, if the level has a dragon),
 ## 'c' carrot, 'D' the dragon, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
@@ -188,6 +188,7 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 				"E":
 					var ex := exit_scene.instantiate()
 					ex.name = "Exit"
+					ex.set("grand", LAYOUT.any(func(l: String) -> bool: return "D" in l))  # behind a dragon
 					ex.position = floor_point
 					root.add_child(ex)
 					ex.owner = root

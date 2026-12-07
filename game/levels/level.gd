@@ -103,7 +103,7 @@ func _ready() -> void:
 		if is_ancestor_of(node):
 			battle = DragonBattle.create(node)
 			add_child(battle)
-			battle.won.connect(func() -> void: _set_status("The dragon flies away!"))
+			battle.won.connect(_on_dragon_beaten)
 
 	_camera = SharedCamera.new()
 	add_child(_camera)
@@ -448,8 +448,30 @@ func _update_battle(dt: float) -> void:
 		_camera.targets.append(battle.dragon)
 	elif not fighting:
 		_camera.targets.erase(battle.dragon)
+	_frame_grand_door()
 	if _touch:
 		_touch.show_throw(fighting)
+
+
+func _on_dragon_beaten() -> void:
+	_set_status("The dragon flies away!")
+	for exit in _exits:
+		exit.reveal()
+
+
+## Once the grand door is out, keep it in the shot while anyone is near it.
+func _frame_grand_door() -> void:
+	if not battle.dragon.defeated:
+		return
+	for exit in _exits:
+		if not exit.grand:
+			continue
+		var near := players.any(func(p: PlayerController) -> bool:
+			return absf(p.global_position.x - exit.global_position.x) < battle.dragon.arena_length + 64.0)
+		if near and not _camera.targets.has(exit):
+			_camera.targets.append(exit)
+		elif not near:
+			_camera.targets.erase(exit)
 
 
 ## The shortcut (B, or the menu's Dragon button): load the dragon's level afresh, at the fight.

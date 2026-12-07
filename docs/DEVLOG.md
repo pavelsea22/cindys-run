@@ -18,6 +18,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I asked for the jump trail to be off everywhere, with a menu switch (T still works), and supplied Baby Bear's angel sheet so he floats up too. The menu got a little tighter to fit the new row.
 
+**Later:** I asked for a bigger, beautiful door to appear behind the dragon when he is beaten, replacing the small one. Claude drew it in code (`tools/make_door.py`) and made the way past him open only once the door has.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

@@ -2,7 +2,8 @@
 class_name Dragon
 extends Node2D
 ## The boss at the end of Level 2. He faces left, toward the players, and stands in the way:
-## an invisible wall keeps anyone from getting past until he is beaten, when he flies off.
+## an invisible wall keeps anyone from getting past until he is beaten, when he flies off and
+## the grand door behind him appears.
 ## Standing within `arena_length` of his front starts the fight (DragonBattle runs it).
 ## Place with origin on the floor.
 ##
@@ -94,6 +95,8 @@ func step(dt: float, fighting: bool) -> bool:
 		_defeated_for += dt
 		var flying := _defeated_for - STUNNED_SECONDS
 		if flying > 0.0:
+			# The way opens as he takes off, by which time the grand door is open too.
+			_wall_shape.set_deferred("disabled", true)
 			position = _floor_position + Vector2(60, -150) * flying
 			modulate.a = clampf((FLY_SECONDS - flying) / 0.6, 0.0, 1.0)
 			visible = flying < FLY_SECONDS
@@ -117,7 +120,6 @@ func take_hit() -> void:
 	_hurt = HURT_SECONDS
 	if health.is_empty():
 		defeated = true
-		_wall_shape.set_deferred("disabled", true)
 
 
 ## Which frame of the sheet to show: (column, Row).
