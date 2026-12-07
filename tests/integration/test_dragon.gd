@@ -87,3 +87,9 @@ func test_no_jump_trail_during_the_fight() -> void:
 	_fight(200)
 	await wait_physics_frames(10)
 	assert_eq(cindy._trail.get_point_count(), 0)
+
+
+func test_both_characters_have_an_angel() -> void:
+	for def in [CharacterDef.cindy(), CharacterDef.baby_bear()]:
+		assert_not_null(def.angel_sheet, def.id)
+		assert_eq(def.angel_sheet.get_size(), Ascension.CELL * Vector2(8, 2), def.id)

@@ -39,6 +39,7 @@ static func baby_bear() -> CharacterDef:
 	d.ears = Ears.ROUND
 	d.tuning = load("res://game/tuning/baby_bear.tres") as MovementTuning
 	d.sprite_sheet = load("res://assets/characters/baby_bear.png") as Texture2D
+	d.angel_sheet = load("res://assets/characters/baby_bear_angel.png") as Texture2D
 	return d
 
 

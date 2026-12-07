@@ -128,6 +128,7 @@ func _ready() -> void:
 		_menu.music_toggled.connect(_toggle_music)
 		_menu.carrot_changed.connect(_set_carrot_seconds)
 		_menu.story_toggled.connect(_toggle_story)
+		_menu.trails_toggled.connect(_toggle_trails)
 		_menu.dragon_requested.connect(go_to_dragon)
 		_touch.menu_requested.connect(func() -> void:
 			_touch.state.release_all()  # a finger held when the menu opens shouldn't stick
@@ -218,6 +219,7 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 	p.kill_y = bounds.end.y + 64
 	p.assists.enabled = easy
 	p.assists.auto_walk = walk
+	p.show_trail = GameSettings.trails
 	p.respawn_point = _respawn_point_for.bind(p)
 	p.died.connect(_on_player_died.bind(p))
 	if battle:
@@ -583,8 +585,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F1:
 			_panel.toggle()
 		KEY_T:
-			for p in players:
-				p.show_trail = not p.show_trail
+			_toggle_trails()
 		KEY_1:
 			_toggle_easy(0)
 		KEY_2:
@@ -618,6 +619,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			for p in players:
 				p.respawn()
 			_camera.snap()
+
+
+## Menu's Jump trail switch (or T). Saved on the device.
+func _toggle_trails() -> void:
+	GameSettings.trails = not GameSettings.trails
+	for p in players:
+		p.show_trail = GameSettings.trails
+	GameSettings.save()
+	_refresh_menu()
 
 
 func _toggle_music() -> void:

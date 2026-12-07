@@ -26,11 +26,11 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Join | always in | press jump |
 | Throw carrots (dragon fight) | F, or gamepad X (hold) | /, or gamepad X (hold) |
 
-The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, and music; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T toggles jump trails, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
+The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, music, story and jump trail; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T (or the menu) turns jump trails on and off; they are off by default, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
 ## The dragon
 
-A boss waits at the end of Level 2, and the door is behind him. Near him, each player gets a life meter and can throw carrots (hold the throw button; with Walk on, throws happen by themselves). Jump over his fireballs; he opens his mouth before each one. Five hits and you respawn at the flag before the fight (Cindy turns into an angel and floats up first); he stays hurt. Twenty carrots and he flies away. **Press B** (or Menu → Dragon!) to go straight there. All the numbers are in `game/tuning/dragon_battle.tres`.
+A boss waits at the end of Level 2, and the door is behind him. Near him, each player gets a life meter and can throw carrots (hold the throw button; with Walk on, throws happen by themselves). Jump over his fireballs; he opens his mouth before each one. Five hits and you respawn at the flag before the fight (first you turn into an angel and float up); he stays hurt. Twenty carrots and he flies away. **Press B** (or Menu → Dragon!) to go straight there. All the numbers are in `game/tuning/dragon_battle.tres`.
 
 ## Carrot power (twist prototype)
 

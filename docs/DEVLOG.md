@@ -16,6 +16,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I noticed the jump trail cut through Cindy when she jumped on the spot in the fight; it is now hidden there.
 
+**Later:** I asked for the jump trail to be off everywhere, with a menu switch (T still works), and supplied Baby Bear's angel sheet so he floats up too. The menu got a little tighter to fit the new row.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

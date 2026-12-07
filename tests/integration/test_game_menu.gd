@@ -66,3 +66,15 @@ func test_menu_changes_easy_mode() -> void:
 	assert_true(level.players[0].assists.walks())
 	assert_eq(menu._easy_buttons[0].text, "Walk")
 	assert_eq(level._touch._easy_buttons[0].text, "Walk", "touch bar agrees")
+
+
+func test_jump_trail_is_off_until_switched_on() -> void:
+	var p: PlayerController = level.players[0]
+	assert_false(p.show_trail)
+	assert_eq(menu._trails_button.text, "Off")
+	menu._trails_button.pressed.emit()
+	assert_true(p.show_trail)
+	assert_eq(menu._trails_button.text, "On")
+	var cfg := ConfigFile.new()
+	cfg.load("user://test_settings.cfg")
+	assert_true(bool(cfg.get_value("game", "trails")), "saved for next time")

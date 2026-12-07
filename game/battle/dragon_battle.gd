@@ -2,7 +2,7 @@ class_name DragonBattle
 extends Node
 ## The fight with the dragon. Level calls step() once per physics tick: it works out who is in
 ## the fight, throws their carrots, breathes fire and takes life off whoever gets hit.
-## A player has a life meter only while in the arena; at zero they die and respawn (Cindy floats up as an angel first).
+## A player has a life meter only while in the arena; at zero they die and respawn (floating up as an angel first).
 
 signal player_defeated(player: PlayerController)
 signal won
