@@ -6,8 +6,6 @@
 
 		"ask": {"choices": [
 			{"say": "A Monster? What is it like?", "next": "what", "once": true},
-			{"say": "Where is it?", "next": "where", "once": true},
-			{"say": "Why are you here, Piggy?", "next": "why", "once": true},
 			{"say": "I am not scared. Let me pass!", "next": "brave"},
 			{"say": "OK. I will go home.", "next": "home"}
 		]},
