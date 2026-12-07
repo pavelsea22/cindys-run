@@ -1,7 +1,7 @@
 class_name ThrownCarrot
 extends Node2D
 ## A carrot lobbed at the dragon. It always arrives (aiming is not the skill here; dodging
-## is), so it is a fixed arc from the thrower to the target. Moved by DragonBattle.
+## is), so it is an arc from the thrower to the target, bending to follow if the target moves. Moved by DragonBattle.
 
 const GRAVITY := 900.0
 ## Roughly how fast it travels across, and the shortest and longest it may take.
@@ -17,6 +17,7 @@ var flight_left := 0.0
 static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
 	var c := ThrownCarrot.new()
 	c.position = from
+	c.target = to
 	c.flight_left = flight_time(from, to)
 	c.velocity = launch_velocity(from, to, c.flight_left)
 	return c
@@ -31,8 +32,15 @@ static func launch_velocity(from: Vector2, to: Vector2, time: float) -> Vector2:
 	return (to - from) / time - Vector2(0, GRAVITY) * time / 2.0
 
 
-## Returns true when it has arrived.
-func step(dt: float) -> bool:
+## Where it is heading.
+var target := Vector2.ZERO
+
+
+## Returns true when it has arrived. `to`: where the target is now.
+func step(dt: float, to: Vector2 = target) -> bool:
+	if to != target and flight_left > 0.0:
+		target = to
+		velocity = launch_velocity(position, target, flight_left)
 	var t := minf(dt, flight_left)
 	position += velocity * t + Vector2(0, GRAVITY) * t * t / 2.0
 	velocity.y += GRAVITY * t

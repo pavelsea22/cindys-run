@@ -1,6 +1,6 @@
 class_name DragonBattle
 extends Node
-## The fight with the dragon. Level calls step() once per physics tick: it works out who is in
+## The fight with the dragon (a jump can make him take off). Level calls step() once per physics tick: it works out who is in
 ## the fight, throws their carrots, breathes fire and takes life off whoever gets hit.
 ## A player has a life meter only while in the arena; at zero they die and respawn (floating up as an angel first).
 
@@ -16,6 +16,10 @@ var carrots: Array[ThrownCarrot] = []
 ## PlayerController -> {health: Health, meter: LifeMeter, cooldown: float, fighting: bool}
 var _fighters: Dictionary = {}
 var _won := false
+## Decides which jumps make him fly. Seeded, so a run plays out the same every time.
+var _rng := RandomNumberGenerator.new()
+## The fighter he is following in the air.
+var _followed: PlayerController = null
 
 
 static func create(p_dragon: Dragon, p_tuning: BattleTuning = null) -> DragonBattle:
@@ -24,6 +28,7 @@ static func create(p_dragon: Dragon, p_tuning: BattleTuning = null) -> DragonBat
 	b.dragon = p_dragon
 	b.tuning = p_tuning if p_tuning else load(TUNING_PATH) as BattleTuning
 	p_dragon.setup(b.tuning)
+	b._rng.seed = 7
 	return b
 
 
@@ -56,6 +61,7 @@ func step(dt: float, players: Array[PlayerController]) -> void:
 	for p in players:
 		_update_fighter(dt, p)
 
+	_follow(players)
 	if dragon.step(dt, anyone_fighting()):
 		_breathe()
 	_move_carrots(dt)
@@ -81,6 +87,13 @@ func _update_fighter(dt: float, p: PlayerController) -> void:
 	var f: Dictionary = _fighters[p]
 	f.health.step(dt)
 	f.cooldown = maxf(f.cooldown - dt, 0.0)
+	# Leaving the floor upward is a jump; some of them make him take off. Not the walk
+	# assist's: a one-button player only ever has to jump the fire.
+	var airborne := inside and not p.is_on_floor()
+	if airborne and not f.airborne and p.velocity.y < 0.0 and not p.assists.walks():
+		if _rng.randf() < tuning.fly_chance and dragon.take_off():
+			_followed = p
+	f.airborne = airborne
 	# Blink while safe after a hit.
 	p.modulate.a = 0.4 if f.health.safe_left > 0.0 and int(f.health.safe_left * 10.0) % 2 == 0 else 1.0
 	# The walk assist has only one button, so it throws by itself.
@@ -92,13 +105,31 @@ func _update_fighter(dt: float, p: PlayerController) -> void:
 		carrots.append(carrot)
 
 
+## Tells the dragon how high the one he follows is.
+func _follow(players: Array[PlayerController]) -> void:
+	if not dragon.is_flying():
+		return
+	if not is_instance_valid(_followed) or not is_fighting(_followed):
+		for p in players:
+			if is_fighting(p):
+				_followed = p
+				break
+	if is_instance_valid(_followed) and is_fighting(_followed):
+		dragon.follow(_height_of(_followed))
+
+
+## Feet above the arena floor.
+func _height_of(p: PlayerController) -> float:
+	return maxf(dragon.floor_y() - (p.global_position.y + PlayerController.HITBOX.y / 2.0), 0.0)
+
+
 func _add_fighter(p: PlayerController) -> void:
 	var health := Health.create(tuning.player_health)
 	var meter := LifeMeter.new()
 	meter.health = health
 	meter.position = Vector2(0, -46)
 	p.add_child(meter)
-	_fighters[p] = {"health": health, "meter": meter, "cooldown": 0.0, "fighting": false}
+	_fighters[p] = {"health": health, "meter": meter, "cooldown": 0.0, "fighting": false, "airborne": false}
 
 
 func _set_fighting(p: PlayerController, on: bool) -> void:
@@ -114,8 +145,12 @@ func _set_fighting(p: PlayerController, on: bool) -> void:
 func _breathe() -> void:
 	var fire := Fireball.new()
 	fire.speed = tuning.fireball_speed
-	fire.floor_y = dragon.global_position.y
-	fire.position = dragon.global_position + Dragon.MOUTH
+	fire.position = dragon.mouth()
+	fire.target_y = dragon.floor_y() - Fireball.ROLL_HEIGHT
+	if dragon.is_flying():
+		# Aimed at the jumper's height, but never so low that standing still isn't safe.
+		var height := _height_of(_followed) if is_instance_valid(_followed) else 0.0
+		fire.target_y = dragon.floor_y() - Fireball.air_height(height)
 	dragon.get_parent().add_child(fire)
 	fire.reset_physics_interpolation()
 	fireballs.append(fire)
@@ -123,7 +158,7 @@ func _breathe() -> void:
 
 func _move_carrots(dt: float) -> void:
 	for c: ThrownCarrot in carrots.duplicate():
-		if c.step(dt):
+		if c.step(dt, dragon.global_position + Dragon.TARGET):
 			dragon.take_hit()
 			carrots.erase(c)
 			c.queue_free()

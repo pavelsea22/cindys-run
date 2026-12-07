@@ -99,3 +99,56 @@ func test_both_characters_have_an_angel() -> void:
 	for def in [CharacterDef.cindy(), CharacterDef.baby_bear()]:
 		assert_not_null(def.angel_sheet, def.id)
 		assert_eq(def.angel_sheet.get_size(), Ascension.CELL * Vector2(8, 2), def.id)
+
+
+## A fight where she can't die, and he takes off on every jump.
+func _flying_fight() -> void:
+	level.battle.tuning = level.battle.tuning.duplicate()
+	level.battle.tuning.player_health = 99
+	level.battle.tuning.fly_chance = 1.0
+	dragon.setup(level.battle.tuning)
+	_fight(200)
+	await wait_physics_frames(10)
+
+
+func _jump() -> void:
+	var frames: Array[InputFrame] = [InputFrame.make(0, true, true)]
+	for i in 25:
+		frames.append(InputFrame.make(0, false, true))
+	cindy.input_source = ReplayInputSource.from_frames(frames)
+
+
+func test_a_jump_can_make_him_take_off_and_land_again() -> void:
+	await _flying_fight()
+	assert_false(dragon.is_flying())
+	_jump()
+	await wait_physics_frames(40)
+	assert_true(dragon.is_flying())
+	assert_gt(dragon.altitude(), 30.0)
+	await wait_physics_frames(int(level.battle.tuning.fly_seconds * 60) + 60)
+	assert_false(dragon.is_flying())
+	assert_almost_eq(dragon.altitude(), 0.0, 0.5)
+
+
+func test_he_shoots_from_the_air_over_her_head() -> void:
+	await _flying_fight()
+	_jump()
+	var health := 99
+	for i in 200:
+		await wait_physics_frames(1)
+		if dragon.is_flying() and not level.battle.fireballs.is_empty():
+			break
+	assert_false(level.battle.fireballs.is_empty(), "fired while flying")
+	var fire: Fireball = level.battle.fireballs[0]
+	assert_lt(fire.target_y, dragon.floor_y() - PlayerController.HITBOX.y, "levels out above her head")
+	health = level.battle.health_of(cindy).current
+	await wait_physics_frames(100)
+	assert_eq(level.battle.health_of(cindy).current, health, "standing under it is safe")
+
+
+func test_walk_mode_jumps_do_not_make_him_fly() -> void:
+	await _flying_fight()
+	cindy.assists.set_mode(Assists.Mode.WALK)
+	_jump()
+	await wait_physics_frames(40)
+	assert_false(dragon.is_flying())

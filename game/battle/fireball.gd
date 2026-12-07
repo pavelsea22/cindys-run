@@ -1,7 +1,8 @@
 class_name Fireball
 extends Node2D
-## The dragon's fire: leaves his mouth, drops to the floor and rolls left, low enough to jump
-## over. Moved by DragonBattle on physics ticks; no physics body.
+## The dragon's fire: leaves his mouth and travels left, easing to its height. From the ground
+## it drops to the floor and rolls, low enough to jump over; from the air it flies level, high
+## enough to stand under. Moved by DragonBattle on physics ticks; no physics body.
 
 const TEXTURE_PATH := "res://assets/characters/fireball.png"
 ## Height of the fireball's center above the floor once it has dropped.
@@ -20,7 +21,8 @@ const FRAME_COUNT := 6
 const FPS := 12.0
 
 var speed := 170.0
-var floor_y := 0.0
+## The height (world y) it levels out at.
+var target_y := 0.0
 var age := 0.0
 
 var _texture: Texture2D
@@ -29,6 +31,13 @@ var _texture: Texture2D
 func _ready() -> void:
 	_texture = load(TEXTURE_PATH) as Texture2D
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+
+## Height above the floor for a fireball shot from the air at someone whose feet are
+## `feet_height` up. The lowest still passes over a player standing on the floor. Pure.
+static func air_height(feet_height: float) -> float:
+	var lowest := PlayerController.HITBOX.y + HIT_SIZE.y / 2.0 + 12.0
+	return clampf(feet_height + PlayerController.HITBOX.y / 2.0, lowest, 100.0)
 
 
 ## Which frame to show this long after leaving the mouth. Pure.
@@ -43,7 +52,7 @@ func step(dt: float) -> void:
 	age += dt
 	queue_redraw()
 	position.x -= speed * dt
-	position.y = minf(position.y + DROP_SPEED * dt, floor_y - ROLL_HEIGHT)
+	position.y = move_toward(position.y, target_y, DROP_SPEED * dt)
 
 
 func hits(player_center: Vector2) -> bool:

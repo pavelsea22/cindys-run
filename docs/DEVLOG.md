@@ -20,6 +20,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I asked for a bigger, beautiful door to appear behind the dragon when he is beaten, replacing the small one. Claude drew it in code (`tools/make_door.py`) and made the way past him open only once the door has.
 
+**Later:** I asked for him to fly up sometimes to match Cindy's jumps and shoot from up there. Claude made half of jumps launch him; air fire levels out above a standing player (jump the ground fire, stay down for air fire); Walk-mode jumps don't launch him.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

@@ -58,6 +58,28 @@ func test_angel_collapses_first_then_rises() -> void:
 	assert_eq(Ascension.alpha_at(Ascension.DURATION), 0.0)
 
 
+func test_air_fire_always_passes_over_someone_standing() -> void:
+	for feet in [0.0, 20.0, 80.0, 300.0]:
+		var f: Fireball = autofree(Fireball.new())
+		f.position = Vector2(0, -Fireball.air_height(feet))
+		assert_false(f.hits(Vector2(0, -PlayerController.HITBOX.y / 2.0)), "feet %s" % feet)
+	var level_with_jumper: Fireball = autofree(Fireball.new())
+	level_with_jumper.position = Vector2(0, -Fireball.air_height(60.0))
+	assert_true(level_with_jumper.hits(Vector2(0, -60.0 - PlayerController.HITBOX.y / 2.0)))
+
+
+func test_carrot_follows_a_target_that_moves() -> void:
+	var c: ThrownCarrot = autofree(ThrownCarrot.create(Vector2.ZERO, Vector2(250, -40)))
+	var to := Vector2(250, -40)
+	var ticks := 0
+	while ticks < 200:
+		to.y -= 1.0
+		ticks += 1
+		if c.step(1.0 / 60.0, to):
+			break
+	assert_almost_eq(c.position, to, Vector2(2, 2))
+
+
 func test_walk_assist_stands_its_ground_but_still_jumps_fully() -> void:
 	var walk := AutoWalk.new()
 	var out := walk.apply(InputFrame.make(0, true, false), true, true, false, false, true)

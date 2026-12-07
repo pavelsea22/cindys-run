@@ -23,3 +23,15 @@ extends Resource
 ## The warning: how long he opens his mouth before the fireball comes out.
 @export_range(0.2, 3.0, 0.1) var fire_windup: float = 0.8
 @export_range(50.0, 500.0, 5.0) var fireball_speed: float = 170.0
+
+@export_group("Flying")
+## Chance that a jump in the arena makes him take off. 0 = he never flies.
+@export_range(0.0, 1.0, 0.05) var fly_chance: float = 0.5
+## How long he stays up, and the least time on the ground before he can take off again.
+@export_range(0.5, 10.0, 0.1) var fly_seconds: float = 3.5
+@export_range(0.0, 10.0, 0.1) var fly_rest: float = 2.5
+## He follows the jumper's height, between these.
+@export_range(0.0, 200.0, 5.0) var fly_min_height: float = 40.0
+@export_range(0.0, 250.0, 5.0) var fly_max_height: float = 110.0
+## How fast he climbs and sinks.
+@export_range(20.0, 500.0, 5.0) var fly_speed: float = 140.0
