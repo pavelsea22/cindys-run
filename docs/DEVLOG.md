@@ -14,6 +14,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I supplied a collapse-to-angel sheet for when Cindy loses the fight. Claude replaced her battle tombstone with it and delayed the respawn until the angel is gone; falls and Baby Bear still get the tombstone.
 
+**Later:** I noticed the jump trail cut through Cindy when she jumped on the spot in the fight; it is now hidden there.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

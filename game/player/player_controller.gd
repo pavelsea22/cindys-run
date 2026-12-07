@@ -53,7 +53,8 @@ var last_floor_feet := Vector2.ZERO
 ## Set when the level is complete or during a conversation: input and the walk assist don't
 ## move the player, so they come to rest (gravity still applies) instead of walking off.
 var frozen := false
-## Set during the dragon fight: the walk assist stands its ground instead of walking on.
+## Set during the dragon fight: the walk assist stands its ground instead of walking on, and
+## the jump trail is not drawn.
 var hold_ground := false
 ## Seconds until a player who has died respawns; meanwhile they are hidden and don't move.
 var dying_left := 0.0
@@ -139,7 +140,9 @@ func _physics_process(dt: float) -> void:
 	_look.easy_mode = assists.enabled
 	_look.animate(dt, is_on_floor(), velocity)
 
-	if show_trail:
+	if hold_ground:
+		_trail.clear_points()  # no trail in the dragon fight: jumping on the spot draws it through her
+	elif show_trail:
 		# Trail follows the feet, which is what you judge jump heights by.
 		_trail.add_point(global_position + Vector2(0, HITBOX.y / 2.0))
 		if _trail.get_point_count() > TRAIL_LENGTH:

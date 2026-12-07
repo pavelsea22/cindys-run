@@ -78,3 +78,12 @@ func test_reset_while_floating_up_brings_her_straight_back() -> void:
 	cindy.respawn()
 	assert_true(cindy.visible)
 	assert_false(cindy.is_dying())
+
+
+func test_no_jump_trail_during_the_fight() -> void:
+	cindy.show_trail = true
+	await wait_physics_frames(10)
+	assert_gt(cindy._trail.get_point_count(), 0)
+	_fight(200)
+	await wait_physics_frames(10)
+	assert_eq(cindy._trail.get_point_count(), 0)
