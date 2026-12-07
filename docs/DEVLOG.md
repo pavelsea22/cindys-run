@@ -14,6 +14,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I asked for carrots to fly the way Cindy faces when her back is to the boss (both bosses; Walk mode still throws at him).
 
+**Later:** I asked for Baby Bear to throw pots of honey instead of carrots (drawn in code; same rules).
+
 **What broke:** building the level before Godot had registered the new classes produced a broken scene; rebuilt after an import.
 
 ## 2026-12-07 — The dragon boss

@@ -24,7 +24,7 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Move | A / D, or gamepad 1 | ← / →, or gamepad 2 |
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
-| Throw carrots (boss fights) | F, or gamepad X (hold) | /, or gamepad X (hold) |
+| Throw in boss fights (Cindy carrots, Baby Bear honey) | F, or gamepad X (hold) | /, or gamepad X (hold) |
 
 The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, music, story and jump trail; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T (or the menu) turns jump trails on and off; they are off by default, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 

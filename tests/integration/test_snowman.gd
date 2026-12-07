@@ -134,3 +134,17 @@ func test_with_her_back_to_him_carrots_fly_the_other_way() -> void:
 	assert_lt(carrot.position.x, start - 50.0)
 	await wait_physics_frames(120)
 	assert_eq(snowman.health.current, snowman.health.maximum, "none reached him")
+
+
+func test_baby_bear_throws_honey_and_cindy_carrots() -> void:
+	var frames: Array[InputFrame] = []
+	for i in 600:
+		frames.append(InputFrame.make(0, false, false, 0.0, true))
+	var bear := level.spawn_player(1, ReplayInputSource.from_frames(frames), CharacterDef.baby_bear())
+	_stand(200, true)
+	bear.global_position = cindy.global_position + Vector2(-40, 0)
+	bear.reset_physics_interpolation()
+	await wait_physics_frames(5)
+	var kinds := level.battle.carrots.map(func(c: ThrownCarrot) -> bool: return c.honey)
+	assert_has(kinds, true)
+	assert_has(kinds, false)

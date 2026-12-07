@@ -565,7 +565,7 @@ func _process(_dt: float) -> void:
 		else:
 			lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
 	if battle and battle.anyone_fighting() and not touch_mode:
-		lines.append("Hold F to throw carrots (Baby Bear: /, gamepad: X)")
+		lines.append("Hold F to throw carrots (Baby Bear throws honey with /, gamepad: X)")
 	for p in players:
 		var line := p.character.display_name
 		if debug_readout:

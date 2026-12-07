@@ -100,6 +100,7 @@ func _update_fighter(dt: float, p: PlayerController) -> void:
 	if inside and not p.frozen and f.cooldown <= 0.0 and (p.last_frame.throw_held or p.assists.walks()):
 		f.cooldown = tuning.throw_cooldown
 		var carrot := _new_carrot(p)
+		carrot.honey = p.character.id == "baby_bear"
 		boss.get_parent().add_child(carrot)
 		carrot.reset_physics_interpolation()
 		carrots.append(carrot)

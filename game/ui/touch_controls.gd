@@ -165,6 +165,8 @@ func _draw_pad() -> void:
 				arrow = [c + Vector2(s, 0), c + Vector2(-s * 0.7, -s), c + Vector2(-s * 0.7, s)]
 			TouchState.Kind.JUMP:
 				arrow = [c + Vector2(0, -s), c + Vector2(-s, s * 0.7), c + Vector2(s, s * 0.7)]
+			TouchState.Kind.THROW when b.player == 1:
+				ThrownCarrot.draw_honey(_pad, c, s / 9.0)  # Baby Bear's
 			TouchState.Kind.THROW:
 				# A carrot.
 				_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
