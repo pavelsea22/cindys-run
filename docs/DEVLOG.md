@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Level 1 cut to 60%
+
+**Asked:** make Level 1 60% of its size; it takes too long to reach Piggy.
+
+**Done:** cut the middle of `tools/levels/level_01.txt` (old columns 59–140: the high platform, the long hill, two checkpoints and a carrot), 208 → 126 columns. The two pieces join at the same floor height. Kept the start, the first gaps and checkpoint, and the whole run-up to Piggy and the door. Before rebuilding, built the old layout to a temp folder and confirmed the scene had no hand edits to lose; `tools/build_levels.gd` now takes `--out=<dir>` for that. Layout rules OK; both level bots finish it, with and without the story.
+
+**What broke:** nothing; 158 tests pass.
+
 ## 2026-12-06 — Home Screen icon: Cindy
 
 **Asked:** an icon for when the web page is added to the iPhone Home Screen, using Cindy.

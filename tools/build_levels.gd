@@ -2,6 +2,7 @@ extends SceneTree
 ## Builds level scenes from text layouts in tools/levels/level_0N.txt.
 ##   godot --headless --path . -s tools/build_levels.gd -- 2 3      # rebuild Levels 2 and 3
 ##   godot --headless --path . -s tools/build_levels.gd -- tileset  # rebuild the shared tileset
+##   godot --headless --path . -s tools/build_levels.gd -- 1 --out=user://preview  # build elsewhere, to compare
 ## Each level_0N.tscn is a normal scene you can then edit in Godot's tilemap editor.
 ## Rebuilding a level overwrites hand edits to it, so name only the levels you mean.
 ##
@@ -41,8 +42,13 @@ func _initialize() -> void:
 	if "tileset" in args:
 		print("tileset -> %s" % error_string(ResourceSaver.save(_build_tileset(), TILESET_PATH)))
 	var tileset: TileSet = load(TILESET_PATH)
+	var out_dir := "res://game/levels"
 	for a in args:
-		if not a.is_valid_int():
+		if a.begins_with("--out="):
+			out_dir = a.trim_prefix("--out=")
+			DirAccess.make_dir_recursive_absolute(out_dir)
+	for a in args:
+		if a.begins_with("--") or not a.is_valid_int():
 			continue
 		var n := int(a)
 		var cfg: Dictionary = LEVELS[n]
@@ -51,7 +57,7 @@ func _initialize() -> void:
 			if line != "":
 				LAYOUT.append(line)
 		_top_base = cfg.top
-		var path := "res://game/levels/level_%02d.tscn" % n
+		var path := out_dir.path_join("level_%02d.tscn" % n)
 		var err := ResourceSaver.save(_build_level(tileset, cfg), path)
 		print("%s -> %s (%d x %d blocks)" % [cfg.name, error_string(err), LAYOUT[0].length(), LAYOUT.size()])
 	quit()
