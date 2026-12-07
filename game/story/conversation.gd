@@ -1,8 +1,10 @@
 class_name Conversation
 extends RefCounted
 ## Plays a Dialogue from the players' input frames, so it works with every controller,
-## touch buttons, replays and test bots: left / right moves the highlight among the answers,
-## jump picks it (or goes on after Piggy speaks). Either player can do it. Pure, unit tested.
+## touch buttons, replays and test bots: up / down (W / S, arrows, D-pad) or left / right
+## moves the highlight among the answers; jump picks it (or goes on after Piggy speaks).
+## W and Up are jump keys too, so a jump pressed with up / down only moves: Space, Enter,
+## gamepad A and the touch jump button pick. Either player can do it. Pure, unit tested.
 
 ## Ticks a new line ignores input, so a jump that was meant for the last line (or a
 ## mashed button) doesn't skip one unread.
@@ -15,6 +17,7 @@ var dialogue: Dialogue
 var highlight := 0
 var _ticks := 0
 var _prev_dir: Array[int] = []
+var _prev_dir_y: Array[int] = []
 
 
 static func create(d: Dialogue) -> Conversation:
@@ -28,9 +31,7 @@ static func create(d: Dialogue) -> Conversation:
 func begin(frames: Array) -> void:
 	dialogue.start()
 	_new_line()
-	_prev_dir.clear()
-	for f in frames:
-		_prev_dir.append(_dir(f))
+	_remember(frames)
 
 
 ## One physics tick, with each player's frame for that tick.
@@ -44,10 +45,13 @@ func step(frames: Array) -> void:
 		var prev := _prev_dir[i] if i < _prev_dir.size() else 0
 		if dir != 0 and dir != prev:
 			move = dir
-		confirm = confirm or f.jump_pressed
-	_prev_dir.clear()
-	for f in frames:
-		_prev_dir.append(_dir(f))
+		var dir_y := _dir_y(f)
+		var prev_y := _prev_dir_y[i] if i < _prev_dir_y.size() else 0
+		if dir_y != 0 and dir_y != prev_y:
+			move = dir_y  # down goes to the next answer, like right
+		# W / Up are jump keys too: a jump with up / down held is a step, not a pick.
+		confirm = confirm or (f.jump_pressed and dir_y == 0)
+	_remember(frames)
 	if not is_ready() or is_over():
 		return
 	if dialogue.is_choice() and move != 0:
@@ -84,6 +88,24 @@ func is_over() -> bool:
 func _new_line() -> void:
 	_ticks = 0
 	highlight = 0
+
+
+func _remember(frames: Array) -> void:
+	_prev_dir.clear()
+	_prev_dir_y.clear()
+	for f in frames:
+		_prev_dir.append(_dir(f))
+		_prev_dir_y.append(_dir_y(f))
+
+
+static func _dir_y(f: InputFrame) -> int:
+	if f == null:
+		return 0
+	if f.move_y > DIRECTION_THRESHOLD:
+		return 1
+	if f.move_y < -DIRECTION_THRESHOLD:
+		return -1
+	return 0
 
 
 static func _dir(f: InputFrame) -> int:

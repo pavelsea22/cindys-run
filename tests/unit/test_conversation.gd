@@ -110,3 +110,36 @@ func test_tapping_an_answer_picks_it() -> void:
 	talk.pick(2)
 	assert_true(talk.is_over())
 	assert_eq(talk.dialogue.outcome, Dialogue.PASS)
+
+
+func _vert(y: float, jump := false) -> void:
+	talk.step([InputFrame.make(0.0, jump, jump, y)])
+
+
+func test_down_and_up_move_the_highlight() -> void:
+	_wait()
+	_jump()
+	_wait()
+	_vert(1.0)
+	assert_eq(talk.highlight, 1, "down")
+	_vert(0.0)
+	_vert(1.0)
+	assert_eq(talk.highlight, 2)
+	_vert(0.0)
+	_vert(-1.0)
+	assert_eq(talk.highlight, 1, "up")
+
+
+func test_w_or_up_arrow_moves_and_does_not_pick() -> void:
+	# W and Up are jump keys as well: they arrive as up + jump pressed.
+	_wait()
+	_jump()
+	_wait()
+	_vert(1.0)
+	_vert(0.0)
+	_vert(-1.0, true)
+	assert_true(talk.dialogue.is_choice(), "still choosing")
+	assert_eq(talk.highlight, 0)
+	_vert(0.0)
+	talk.step([InputFrame.make(0.0, true, true)])  # Space / Enter / gamepad A
+	assert_eq(talk.dialogue.text(), "You said A")

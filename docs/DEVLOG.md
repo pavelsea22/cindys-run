@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Answers picked with up / down
+
+**Asked:** pick answers with W / S and the Up / Down arrows; more intuitive.
+
+**Done:** `InputFrame` gained `move_y` (W/S, Up/Down, D-pad, left stick); movement ignores it, and replay files only store it when used, so old replays load unchanged. In a conversation up / down (or left / right) moves the highlight. W and Up are jump keys too, so a jump pressed together with up / down only moves; Space, Enter (now also player 2's jump), gamepad A and the touch jump button pick. One-button play is unchanged.
+
+**What broke:** nothing; 164 tests pass.
+
 ## 2026-12-06 — Baby Bear joined by accident mid-level
 
 **Asked:** playing alone, pressing the arrow keys while talking to Piggy brought Baby Bear in when the talk ended. He should only join when Up is pressed at or near the start.

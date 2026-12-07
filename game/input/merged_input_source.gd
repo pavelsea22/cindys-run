@@ -15,15 +15,17 @@ static func of(p_sources: Array[InputSource]) -> MergedInputSource:
 
 func next_frame() -> InputFrame:
 	var x := 0.0
+	var y := 0.0
 	var held := false
 	for s in sources:
 		var f := s.next_frame()
 		x += f.move_x
+		y += f.move_y
 		held = held or f.jump_held
 	# The jump edge is recomputed from the merged hold, so two sources can't double-press.
 	var pressed := held and not _jump_was_held
 	_jump_was_held = held
-	return InputFrame.make(x, pressed, held)
+	return InputFrame.make(x, pressed, held, y)
 
 
 func is_active() -> bool:
