@@ -2,6 +2,16 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Cindy's run: legs that alternate
+
+**Asked:** Cindy's legs didn't cross when running.
+
+**Found:** all four run frames in the new sheet had the same leg forward, so the legs scissored without swapping. Pavel made a 4-frame run cycle (`assets/characters/source/cindy_run_source.png`: contact, passing, contact, passing, far leg shaded); its two contact poses still had the shaded leg behind.
+
+**Done:** `tools/make_sprites.py` takes an optional `<id>_run_source.png` that replaces frames 2-5, scaled to the main sheet's run height and without shadow removal (the shaded leg would look like a shadow). For Cindy it swaps the leg shading in run frames 3-4 (each leg recolored as a whole region inside the outline), so the shaded far leg leads in the second half and the legs really alternate.
+
+**What broke:** nothing; 164 tests pass.
+
 ## 2026-12-07 — New Cindy sprites
 
 **Me:** made a new 8-frame Cindy sheet (blue dress, pink scarf, bell).

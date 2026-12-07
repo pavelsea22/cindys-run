@@ -4,6 +4,10 @@
 Input: assets/characters/source/<id>_source.png — one row of 8 frames on a transparent
 background (idle 1, idle 2, run 1-4, jump, fall), character facing right, as made by
 an image generator (the prompt is in docs/art.md).
+Optional: assets/characters/source/<id>_run_source.png — 4 run frames (contact, passing,
+contact with the other leg, passing) that replace frames 2-5 of the main sheet, scaled
+automatically to the main sheet's run frames' height. No shadow removal there (its far
+leg is a shaded gray that would be mistaken for one).
 Output: assets/characters/<id>.png — 8 cells of CELL texels each, character feet on the
 bottom edge, head centered, drop shadows removed.
 
@@ -28,6 +32,54 @@ CELL = (32 * TEXELS_PER_UNIT, 44 * TEXELS_PER_UNIT)  # 32 x 44 game units per fr
 # rather than the head (a pig's head is at the front, so centering on it shifts the body).
 CELLS = {"piggy": (52 * TEXELS_PER_UNIT, 36 * TEXELS_PER_UNIT)}
 CENTER_ON_BODY = {"piggy"}
+# Run-source frames (0-3) whose leg shading is swapped, so the shaded far leg leads in the
+# second half of the cycle and the legs really alternate (the generator drew the same leg
+# in front in both contact poses).
+SWAP_LEGS = {"cindy": [2, 3]}
+
+
+def _components(mask):
+    """Labels 4-connected regions of a boolean mask: (labels, count)."""
+    labels = np.zeros(mask.shape, int)
+    count = 0
+    h, w = mask.shape
+    for y0, x0 in zip(*np.nonzero(mask)):
+        if labels[y0, x0]:
+            continue
+        count += 1
+        stack = [(y0, x0)]
+        labels[y0, x0] = count
+        while stack:
+            y, x = stack.pop()
+            for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not labels[ny, nx]:
+                    labels[ny, nx] = count
+                    stack.append((ny, nx))
+    return labels, count
+
+
+def swap_leg_shading(frame):
+    """Swaps the colors of the light (near) and shaded (far) legs below the dress. Each leg
+    is a region inside the outline; each is shifted as a whole, keeping its own shading."""
+    rgb, a = frame[..., :3], frame[..., 3]
+    blue = (rgb[..., 2] > 120) & (rgb[..., 0] < 90) & (a > 128)
+    hem = np.where(blue.any(1))[0].max()
+    fill = (a > 128) & (rgb.mean(-1) > 110)  # not the black outline
+    fill[:hem + 1] = False
+    labels, n = _components(fill)
+    legs = []
+    for k in range(1, n + 1):
+        m = labels == k
+        if m.sum() > 200:  # ignore specks
+            legs.append((m, np.median(rgb[m], 0)))
+    if len(legs) != 2:
+        print(f"  swap_leg_shading: found {len(legs)} legs, left as is")
+        return frame
+    (m1, c1), (m2, c2) = legs
+    out = frame.copy()
+    out[m1, :3] = np.clip(rgb[m1] - c1 + c2, 0, 255)
+    out[m2, :3] = np.clip(rgb[m2] - c2 + c1, 0, 255)
+    return out
 
 
 def frames_of(im):
@@ -44,8 +96,8 @@ def frames_of(im):
     return runs
 
 
-def clean(frame):
-    """Removes the gray drop shadow under the feet and stray specks."""
+def clean(frame, shadows=True):
+    """Removes the gray drop shadow under the feet (unless shadows=False) and stray specks."""
     rgb, a = frame[..., :3], frame[..., 3]
     h = frame.shape[0]
     rows = np.where((a > 128).sum(1) > 3)[0]
@@ -55,7 +107,8 @@ def clean(frame):
     near_bottom = np.arange(h)[:, None] > bottom - 26
     shadow = near_bottom & (sat < 30) & (lum > 60) & (lum < 160)
     frame = frame.copy()
-    frame[shadow] = 0
+    if shadows:
+        frame[shadow] = 0
     frame[frame[..., 3] < 40] = 0
     return frame
 
@@ -65,10 +118,29 @@ def build(cid):
     runs = frames_of(src)
     assert len(runs) == 8, f"{cid}: expected 8 frames, found {len(runs)}"
     scale = TEXELS_PER_UNIT / ART_PIXEL[cid]
+    # (source image, x range, scale, remove shadows) per output frame
+    jobs = [(src, r, scale, True) for r in runs]
+    run_path = os.path.join(ROOT, "assets/characters/source", cid + "_run_source.png")
+    if os.path.exists(run_path):
+        run_src = np.array(Image.open(run_path).convert("RGBA")).astype(float)
+        run_runs = frames_of(run_src)
+        assert len(run_runs) == 4, f"{cid}: expected 4 run frames, found {len(run_runs)}"
+
+        def height(img, r, shadows):
+            f = clean(img[:, max(0, r[0] - 4):r[1] + 4], shadows)
+            ys = np.where((f[..., 3] > 128).any(1))[0]
+            return ys.max() - ys.min() + 1
+        main_h = np.median([height(src, r, True) for r in runs[2:6]])
+        run_h = np.median([height(run_src, r, False) for r in run_runs])
+        run_scale = scale * main_h / run_h  # same height on screen as the main sheet's run
+        for k in SWAP_LEGS.get(cid, []):
+            x0, x1 = run_runs[k]
+            run_src[:, x0:x1] = swap_leg_shading(run_src[:, x0:x1])
+        jobs[2:6] = [(run_src, r, run_scale, False) for r in run_runs]
     cell = CELLS.get(cid, CELL)
     sheet = Image.new("RGBA", (cell[0] * 8, cell[1]), (0, 0, 0, 0))
-    for i, (x0, x1) in enumerate(runs):
-        f = clean(src[:, max(0, x0 - 4):x1 + 4])
+    for i, (img_src, (x0, x1), scale, shadows) in enumerate(jobs):
+        f = clean(img_src[:, max(0, x0 - 4):x1 + 4], shadows)
         ys, xs = np.where(f[..., 3] > 128)
         f = f[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
         img = Image.fromarray(f.astype(np.uint8), "RGBA").convert("RGBa")  # premultiplied: no dark fringes
