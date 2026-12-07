@@ -48,6 +48,16 @@ func test_fireball_grows_then_flickers() -> void:
 	assert_eq(shown, [0, 1, 2, 3, 4, 5, 2, 3, 4, 5] as Array[int])
 
 
+func test_angel_collapses_first_then_rises() -> void:
+	assert_eq(Ascension.frame_at(0.0), Vector2i(0, 0))
+	assert_eq(Ascension.frame_at(Ascension.ANGEL_AT - 0.01), Vector2i(7, 0))
+	assert_eq(Ascension.rise_at(Ascension.ANGEL_AT), 0.0)
+	assert_eq(Ascension.frame_at(Ascension.ANGEL_AT + 0.01), Vector2i(0, 1))
+	assert_eq(Ascension.frame_at(Ascension.DURATION - 0.01).y, 1)
+	assert_gt(Ascension.rise_at(Ascension.DURATION), 100.0)
+	assert_eq(Ascension.alpha_at(Ascension.DURATION), 0.0)
+
+
 func test_walk_assist_stands_its_ground_but_still_jumps_fully() -> void:
 	var walk := AutoWalk.new()
 	var out := walk.apply(InputFrame.make(0, true, false), true, true, false, false, true)

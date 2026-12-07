@@ -13,6 +13,8 @@ var ears: Ears
 var tuning: MovementTuning
 ## 8-frame sheet made by tools/make_sprites.py; null draws the placeholder shapes.
 var sprite_sheet: Texture2D
+## Collapse-and-angel sheet (see Ascension) for losing the dragon fight; null = a tombstone.
+var angel_sheet: Texture2D
 
 
 static func cindy() -> CharacterDef:
@@ -24,6 +26,7 @@ static func cindy() -> CharacterDef:
 	d.ears = Ears.LONG
 	d.tuning = load("res://game/tuning/cindy.tres") as MovementTuning
 	d.sprite_sheet = load("res://assets/characters/cindy.png") as Texture2D
+	d.angel_sheet = load("res://assets/characters/cindy_angel.png") as Texture2D
 	return d
 
 

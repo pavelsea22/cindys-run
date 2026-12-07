@@ -51,7 +51,7 @@ func test_carrots_beat_the_dragon_and_open_the_way() -> void:
 	assert_true(level.is_complete, "walked past him to the door")
 
 
-func test_fire_takes_life_until_she_dies_and_respawns() -> void:
+func test_fire_takes_life_until_she_floats_up_and_respawns() -> void:
 	watch_signals(level.battle)
 	var deaths := [0]
 	cindy.died.connect(func(_at: Vector2) -> void: deaths[0] += 1)
@@ -59,7 +59,22 @@ func test_fire_takes_life_until_she_dies_and_respawns() -> void:
 	await wait_for_signal(level.battle.player_defeated, 40)
 	assert_signal_emitted(level.battle, "player_defeated")
 	assert_eq(deaths[0], 1)
+	assert_true(cindy.is_dying())
+	assert_false(cindy.visible)
+	var angels := level.get_children().filter(func(n: Node) -> bool: return n is Ascension)
+	assert_eq(angels.size(), 1, "an angel where she fell")
+	assert_null(level.get_node_or_null("Tombstone_cindy"), "no tombstone in battle")
+	await wait_physics_frames(int(Ascension.DURATION * 60) + 5)
+	assert_true(cindy.visible)
+	assert_false(cindy.is_dying())
 	assert_almost_eq(cindy.global_position.x, level.checkpoint.respawn_position().x, 4.0)
 	await wait_physics_frames(2)
 	assert_false(level.battle.is_fighting(cindy))
 	assert_eq(level.battle.health_of(cindy).current, level.battle.tuning.player_health)
+
+
+func test_reset_while_floating_up_brings_her_straight_back() -> void:
+	cindy.die(Ascension.DURATION)
+	cindy.respawn()
+	assert_true(cindy.visible)
+	assert_false(cindy.is_dying())

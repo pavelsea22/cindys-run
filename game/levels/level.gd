@@ -282,9 +282,18 @@ func _on_checkpoint_reached(cp: Checkpoint, _player: PlayerController) -> void:
 	_set_status("Checkpoint!")
 
 
-## A fall: a tombstone pops up where they last stood, and the funeral march plays.
+## A death: the funeral march plays, and either a tombstone pops up where they last stood (a
+## fall) or, after losing the dragon fight, they turn into an angel and float up.
 ## A player gets one tombstone at a time; falling again moves it.
 func _on_player_died(at: Vector2, p: PlayerController) -> void:
+	var music := get_node_or_null("/root/Music")
+	if music:
+		music.play_funeral_march()
+	if p.is_dying():
+		var angel := Ascension.create(p.character.angel_sheet)
+		angel.position = Vector2(p.global_position.x, at.y)
+		add_child(angel)
+		return
 	var old := get_node_or_null(_tombstone_name(p))
 	if old:
 		old.name = "OldTombstone"
@@ -293,9 +302,6 @@ func _on_player_died(at: Vector2, p: PlayerController) -> void:
 	stone.name = _tombstone_name(p)
 	stone.position = at
 	add_child(stone)
-	var music := get_node_or_null("/root/Music")
-	if music:
-		music.play_funeral_march()
 
 
 func _tombstone_name(p: PlayerController) -> String:
@@ -305,7 +311,7 @@ func _tombstone_name(p: PlayerController) -> String:
 func _respawn_point_for(p: PlayerController) -> Vector2:
 	if p.assists.enabled and p.assists.respawn_near_partner:
 		for other in players:
-			if other != p and not other.is_bubbled() and other.is_on_floor():
+			if other != p and not other.is_bubbled() and not other.is_dying() and other.is_on_floor():
 				return other.global_position
 	return p.spawn_position
 
@@ -475,7 +481,7 @@ func skip_to_dragon() -> void:
 func _update_bubbles(dt: float) -> void:
 	var active: Array[PlayerController] = []
 	for p in players:
-		if not p.is_bubbled():
+		if not p.is_bubbled() and not p.is_dying():
 			active.append(p)
 	if active.size() < 2:
 		_behind_time.clear()

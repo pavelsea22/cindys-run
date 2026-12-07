@@ -12,6 +12,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I supplied a six-frame fireball sheet; Claude animated it (grows out of the mouth, then flickers). The hit area is unchanged.
 
+**Later:** I supplied a collapse-to-angel sheet for when Cindy loses the fight. Claude replaced her battle tombstone with it and delayed the respawn until the angel is gone; falls and Baby Bear still get the tombstone.
+
 **What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
 
 ## 2026-12-07 — Cindy's run: legs that alternate

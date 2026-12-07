@@ -2,7 +2,7 @@ class_name DragonBattle
 extends Node
 ## The fight with the dragon. Level calls step() once per physics tick: it works out who is in
 ## the fight, throws their carrots, breathes fire and takes life off whoever gets hit.
-## A player has a life meter only while in the arena; at zero they die and respawn.
+## A player has a life meter only while in the arena; at zero they die and respawn (Cindy floats up as an angel first).
 
 signal player_defeated(player: PlayerController)
 signal won
@@ -72,7 +72,7 @@ func step(dt: float, players: Array[PlayerController]) -> void:
 
 
 func _update_fighter(dt: float, p: PlayerController) -> void:
-	var inside := not p.is_bubbled() and dragon.in_arena(p.global_position)
+	var inside := not p.is_bubbled() and not p.is_dying() and dragon.in_arena(p.global_position)
 	if inside and not _fighters.has(p):
 		_add_fighter(p)
 	if not _fighters.has(p):
@@ -150,7 +150,7 @@ func _hurt(p: PlayerController) -> void:
 	if not health.hit(tuning.safe_time) or not health.is_empty():
 		return
 	reset_player(p)
-	p.die()
+	p.die(Ascension.DURATION if p.character.angel_sheet else 0.0)
 	player_defeated.emit(p)
 	if not tuning.dragon_keeps_damage:
 		var others := _fighters.keys().any(func(o: Variant) -> bool: return o != p and is_fighting(o))

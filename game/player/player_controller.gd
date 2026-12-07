@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## Glue between input, the pure Movement rules and Godot's collision.
 
 signal respawned
-## Emitted when the player dies (falls out of the level, or loses the dragon fight), just before respawning, with the feet
+## Emitted when the player dies (falls out of the level, or loses the dragon fight), before respawning, with the feet
 ## position of the last floor they stood on (where a tombstone goes).
 signal died(last_floor_feet: Vector2)
 ## Emitted at the end of every physics tick, after collision, with the frame that was used.
@@ -55,6 +55,8 @@ var last_floor_feet := Vector2.ZERO
 var frozen := false
 ## Set during the dragon fight: the walk assist stands its ground instead of walking on.
 var hold_ground := false
+## Seconds until a player who has died respawns; meanwhile they are hidden and don't move.
+var dying_left := 0.0
 
 var _walk := AutoWalk.new()
 var _look: CharacterLook
@@ -99,6 +101,13 @@ func _physics_process(dt: float) -> void:
 	last_frame = frame  # what the player pressed, even when frozen (conversations read it)
 	if frozen:
 		frame = InputFrame.new()
+
+	if is_dying():
+		dying_left -= dt
+		if dying_left <= 0.0:
+			respawn()
+		stepped.emit(frame, global_position)
+		return
 
 	if bubble_target != null:
 		_float_bubble(dt)
@@ -163,10 +172,21 @@ func _ground_below(ahead: float, depth: float) -> bool:
 	return not get_world_2d().direct_space_state.intersect_shape(params, 1).is_empty()
 
 
-## Fell out of the level, or ran out of life in the dragon fight.
-func die() -> void:
+## Fell out of the level, or ran out of life in the dragon fight. With `linger`, the respawn
+## waits that long (for the angel to float away).
+func die(linger: float = 0.0) -> void:
+	dying_left = linger
+	if linger > 0.0:
+		velocity = Vector2.ZERO
+		visible = false
+		_trail.clear_points()
 	died.emit(last_floor_feet)
-	respawn()
+	if linger <= 0.0:
+		respawn()
+
+
+func is_dying() -> bool:
+	return dying_left > 0.0
 
 
 func respawn() -> void:
@@ -175,6 +195,8 @@ func respawn() -> void:
 		target = respawn_point.call()
 	bubble_target = null
 	_look.bubbled = false
+	dying_left = 0.0
+	visible = true
 	global_position = target
 	reset_physics_interpolation()  # a teleport: don't slide from the old spot
 	velocity = Vector2.ZERO

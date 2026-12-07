@@ -41,6 +41,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `SpeechBubbles` | `game/ui/speech_bubbles.gd` | On-screen comic bubbles pointing at the speaker, sized to their text; answers can be tapped |
 | `Dragon` / `DragonBattle` | `game/objects/dragon.gd`, `game/battle/dragon_battle.gd` | The boss at the end of Level 2 (`D` in the layout): his animation and the wall in front of him / the fight, stepped by `Level` each physics tick: who is in the arena, life meters, carrot throws, fireballs, defeat. No physics bodies for projectiles |
 | `Health`, `ThrownCarrot`, `Fireball`, `BattleTuning` | `game/battle/` | Pure life meter / the arc that always reaches the dragon / the rolling fire to jump over / every fight number, in `game/tuning/dragon_battle.tres` |
+| `Ascension` | `game/objects/ascension.gd` | Losing the dragon fight: collapse, angel, float up. Visual only; `PlayerController.die(linger)` hides the player and delays the respawn to match |
 | `Clouds` | `game/levels/clouds.gd` | Two parallax layers of procedurally drawn pixel-art clouds drifting left; added to every tile level's sky |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
