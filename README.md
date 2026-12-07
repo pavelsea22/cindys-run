@@ -30,7 +30,7 @@ The game opens maximized; resize the window and everything scales. Esc (or the s
 
 ## The dragon
 
-A boss waits at the end of Level 2. Beat him and a grand door appears behind him (drawn by `tools/make_door.py`). Near him, each player gets a life meter and can throw carrots (hold the throw button; with Walk on, throws happen by themselves). Jump over his fireballs; he opens his mouth before each one. Some of your jumps make him take off and follow your height: fire from the air flies level above your head, so stay down for that one (a flame grows at his mouth first). Walk-mode jumps don't send him up. Five hits and you respawn at the flag before the fight (first you turn into an angel and float up); he stays hurt. Twenty carrots and he flies away. **Press B** (or Menu → Dragon!) to go straight there. All the numbers are in `game/tuning/dragon_battle.tres`.
+A boss waits at the end of Level 2. Beat him and a grand door appears behind him (drawn by `tools/make_door.py`). Near him, each player gets a life meter and can throw carrots (hold the throw button; carrots go at him unless your back is turned, then they fly the way you face; with Walk on, throws happen by themselves, always at him). Jump over his fireballs; he opens his mouth before each one. Some of your jumps make him take off and follow your height: fire from the air flies level above your head, so stay down for that one (a flame grows at his mouth first). Walk-mode jumps don't send him up. Five hits and you respawn at the flag before the fight (first you turn into an angel and float up); he stays hurt. Twenty carrots and he flies away. **Press B** (or Menu → Dragon!) to go straight there. All the numbers are in `game/tuning/dragon_battle.tres`.
 
 ## The Evil Snowman
 

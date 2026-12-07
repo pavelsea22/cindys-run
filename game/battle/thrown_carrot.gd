@@ -1,7 +1,9 @@
 class_name ThrownCarrot
 extends Node2D
 ## A carrot lobbed at a boss. It always arrives (aiming is not the skill here; dodging
-## is), so it is an arc from the thrower to the target, bending to follow if the target moves. Moved by BossBattle.
+## is), so it is an arc from the thrower to the target, bending to follow if the target moves.
+## Thrown with her back to the boss it is `loose`: it flies the way she faces and misses him.
+## Moved by BossBattle.
 
 const GRAVITY := 900.0
 ## Roughly how fast it travels across, and the shortest and longest it may take.
@@ -9,9 +11,13 @@ const SPEED := 420.0
 const MIN_FLIGHT := 0.35
 const MAX_FLIGHT := 0.8
 const SPIN := 14.0
+## A loose carrot: how it leaves the hand (x is toward the facing side) and how long it lasts.
+const LOOSE_VELOCITY := Vector2(420, -180)
+const LOOSE_FLIGHT := 0.55
 
 var velocity := Vector2.ZERO
 var flight_left := 0.0
+var loose := false
 
 
 static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
@@ -20,6 +26,16 @@ static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
 	c.target = to
 	c.flight_left = flight_time(from, to)
 	c.velocity = launch_velocity(from, to, c.flight_left)
+	return c
+
+
+## `direction`: 1 = to the right, -1 = to the left.
+static func create_loose(from: Vector2, direction: int) -> ThrownCarrot:
+	var c := ThrownCarrot.new()
+	c.loose = true
+	c.position = from
+	c.flight_left = LOOSE_FLIGHT
+	c.velocity = Vector2(LOOSE_VELOCITY.x * direction, LOOSE_VELOCITY.y)
 	return c
 
 
@@ -38,14 +54,14 @@ var target := Vector2.ZERO
 
 ## Returns true when it has arrived. `to`: where the target is now.
 func step(dt: float, to: Vector2 = target) -> bool:
-	if to != target and flight_left > 0.0:
+	if not loose and to != target and flight_left > 0.0:
 		target = to
 		velocity = launch_velocity(position, target, flight_left)
 	var t := minf(dt, flight_left)
 	position += velocity * t + Vector2(0, GRAVITY) * t * t / 2.0
 	velocity.y += GRAVITY * t
 	flight_left -= t
-	rotation += SPIN * t
+	rotation += SPIN * t * (-1.0 if velocity.x < 0.0 else 1.0)
 	return flight_left <= 1e-4
 
 

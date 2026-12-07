@@ -157,6 +157,11 @@ func _physics_process(dt: float) -> void:
 	stepped.emit(frame, global_position)
 
 
+## 1 = facing right, -1 = facing left.
+func facing() -> int:
+	return _look.facing
+
+
 ## Is there ground just past the front of the body, no more than a 3-block drop below?
 ## (Steps down are fine to walk off; deeper drops count as pits.)
 func _ground_ahead() -> bool:

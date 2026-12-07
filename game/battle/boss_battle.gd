@@ -99,10 +99,20 @@ func _update_fighter(dt: float, p: PlayerController) -> void:
 	# The walk assist has only one button, so it throws by itself.
 	if inside and not p.frozen and f.cooldown <= 0.0 and (p.last_frame.throw_held or p.assists.walks()):
 		f.cooldown = tuning.throw_cooldown
-		var carrot := ThrownCarrot.create(p.global_position + Vector2(0, -12), boss.target())
+		var carrot := _new_carrot(p)
 		boss.get_parent().add_child(carrot)
 		carrot.reset_physics_interpolation()
 		carrots.append(carrot)
+
+
+## Toward the boss, unless her back is to him: then the way she faces. The walk assist, which
+## throws by itself, always throws at him.
+func _new_carrot(p: PlayerController) -> ThrownCarrot:
+	var from := p.global_position + Vector2(0, -12)
+	var toward := 1 if boss.target().x >= from.x else -1
+	if p.facing() != toward and not p.assists.walks():
+		return ThrownCarrot.create_loose(from, p.facing())
+	return ThrownCarrot.create(from, boss.target())
 
 
 ## Tells a flying boss how high the one it follows is.
@@ -167,7 +177,7 @@ func _move_carrots(dt: float) -> void:
 	for c: ThrownCarrot in carrots.duplicate():
 		var arrived := c.step(dt, boss.target())
 		var broke := _break_shot(c.position)
-		if arrived and not broke:
+		if arrived and not broke and not c.loose:
 			boss.take_hit()
 		if arrived or broke:
 			carrots.erase(c)

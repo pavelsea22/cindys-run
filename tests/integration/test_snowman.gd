@@ -118,3 +118,19 @@ func test_throwing_breaks_some_of_his_snowballs() -> void:
 			if shot.is_splashing() and shot.position.y < snowman.floor_y() - Snowball.SIZE:
 				broken[shot.get_instance_id()] = true
 	assert_gt(broken.size(), 0)
+
+
+func test_with_her_back_to_him_carrots_fly_the_other_way() -> void:
+	_stand(200)
+	var frames: Array[InputFrame] = [InputFrame.make(-1.0, false, false)]
+	for i in 600:
+		frames.append(InputFrame.make(0, false, false, 0.0, true))
+	cindy.input_source = ReplayInputSource.from_frames(frames)
+	await wait_physics_frames(5)
+	assert_eq(cindy.facing(), -1)
+	var carrot: ThrownCarrot = level.battle.carrots[0]
+	var start := carrot.position.x
+	await wait_physics_frames(15)
+	assert_lt(carrot.position.x, start - 50.0)
+	await wait_physics_frames(120)
+	assert_eq(snowman.health.current, snowman.health.maximum, "none reached him")
