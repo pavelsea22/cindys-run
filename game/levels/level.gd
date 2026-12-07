@@ -16,6 +16,10 @@ signal completed
 const TILE := 32
 ## Seconds a player must stay out of camera reach before becoming a bubble.
 const BUBBLE_DELAY := 0.5
+## Player 2 can drop in (press jump) only this long after a level starts, so a stray Up
+## press later on (e.g. answering Piggy with the arrow keys) doesn't bring Baby Bear in.
+## The touch 2P switch is deliberate and works any time.
+const JOIN_SECONDS := 10.0
 ## A new bubble appears this far from the leader (on screen), then floats in.
 const BUBBLE_START_DISTANCE := 420.0
 const SKY_COLOR := Color(0.62, 0.86, 0.96)
@@ -50,6 +54,9 @@ var _complete_at := 0.0
 
 var _camera: SharedCamera
 var _p2_source: InputSource
+## Player 2's input this tick while they haven't joined: lets the arrow keys answer in a
+## conversation without joining.
+var _p2_idle_frame: InputFrame = null
 var _panel: TuningPanel
 var _touch: TouchControls
 var _menu: GameMenu
@@ -224,11 +231,14 @@ func _physics_process(dt: float) -> void:
 		return
 
 	elapsed += dt
-	# Player 2 drops in when they press jump (not mid-recording: joins aren't recorded).
-	if _p2_source and players.size() < 2 and not recorder.is_active():
-		_p2_source.next_frame()
-		if _p2_source.is_active():
+	# Player 2 drops in when they press jump early in the level (see JOIN_SECONDS).
+	_p2_idle_frame = null
+	if _p2_source and players.size() < 2:
+		var f := _p2_source.next_frame()
+		if can_join() and _p2_source.is_active():
 			spawn_player(1, _p2_source).assists.set_mode(GameSettings.easy_modes[1])
+		elif not recorder.is_active():  # not recorded, so it mustn't steer a recorded talk
+			_p2_idle_frame = f
 	if recorder.is_active() and recorder.is_full():
 		_stop_recording()
 
@@ -344,7 +354,19 @@ func is_talking() -> bool:
 
 
 func _player_frames() -> Array:
-	return players.map(func(p: PlayerController) -> InputFrame: return p.last_frame)
+	var frames: Array = players.map(func(p: PlayerController) -> InputFrame: return p.last_frame)
+	if _p2_idle_frame:
+		frames.append(_p2_idle_frame)
+	return frames
+
+
+## Can player 2 join now? Early in the level (or with the touch 2P switch on), not while
+## talking, not while recording (joins aren't recorded).
+func can_join() -> bool:
+	if recorder.is_active() or is_talking() or is_complete:
+		return false
+	var touch_two_player := _touch != null and _touch.shown and TouchControls.two_player
+	return elapsed < JOIN_SECONDS or touch_two_player
 
 
 func _start_talk(p: PlayerController) -> void:
@@ -444,7 +466,7 @@ func _process(_dt: float) -> void:
 		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   N music" % level_name)
 	else:
 		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   N music" % level_name)
-	if players.size() < 2 and _p2_source:
+	if players.size() < 2 and _p2_source and can_join():
 		if touch_mode:
 			if TouchControls.two_player:
 				lines.append("Baby Bear: press your jump button to join")

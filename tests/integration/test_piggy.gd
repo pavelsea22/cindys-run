@@ -121,3 +121,37 @@ func _run_right(ticks: int) -> Array:
 	for i in ticks:
 		out.append({"x": 1.0, "jp": false, "jh": false})
 	return out
+
+
+class FakeKeys extends InputSource:
+	var jump := false
+	var x := 0.0
+	var _was := false
+	func next_frame() -> InputFrame:
+		var pressed := jump and not _was
+		_was = jump
+		return InputFrame.make(x, pressed, jump)
+	func is_active() -> bool:
+		return _was
+
+
+## Playing alone, the arrow keys (player 2's) answer Piggy without bringing Baby Bear in.
+func test_arrow_keys_answer_without_joining() -> void:
+	await _make(true)
+	var keys := FakeKeys.new()
+	level._p2_source = keys
+	cindy.input_source = ReplayInputSource.from_dicts(_run_right(100))
+	_put_near()
+	await wait_physics_frames(40)
+	assert_true(level.is_talking())
+	for i in 400:  # press Up (jump) now and then until the answers show
+		keys.jump = i % 20 == 0
+		await wait_physics_frames(1)
+		if level._talk and level._talk.dialogue.is_choice() and level._talk.is_ready():
+			break
+	keys.jump = false
+	assert_true(level._talk.dialogue.is_choice(), "Up went on through Piggy's lines")
+	keys.x = 1.0
+	await wait_physics_frames(2)
+	assert_eq(level._talk.highlight, 1, "right arrow moved the highlight")
+	assert_eq(level.players.size(), 1, "Baby Bear didn't join")

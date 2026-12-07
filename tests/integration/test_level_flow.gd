@@ -166,3 +166,39 @@ func test_walk_mode_players_stay_put_after_finishing() -> void:
 	await wait_physics_frames(90)
 	assert_almost_eq(cindy.global_position.x, cindy_x, 2.0, "Cindy shouldn't walk away from the door")
 	assert_almost_eq(bear.global_position.x, bear_x, 2.0, "Baby Bear shouldn't walk away from the door")
+
+
+## Player 2's keys, scripted: holds jump while `jump` is set, steers with `x`.
+class FakeKeys extends InputSource:
+	var jump := false
+	var x := 0.0
+	var _was := false
+	func next_frame() -> InputFrame:
+		var pressed := jump and not _was
+		_was = jump
+		return InputFrame.make(x, pressed, jump)
+	func is_active() -> bool:
+		return _was
+
+
+func _with_p2_keys() -> FakeKeys:
+	level.remove_player(bear)
+	await wait_physics_frames(1)
+	var keys := FakeKeys.new()
+	level._p2_source = keys
+	return keys
+
+
+func test_player_two_joins_early_in_the_level() -> void:
+	var keys := await _with_p2_keys()
+	keys.jump = true
+	await wait_physics_frames(3)
+	assert_eq(level.players.size(), 2, "Baby Bear joined")
+
+
+func test_player_two_cannot_join_later() -> void:
+	var keys := await _with_p2_keys()
+	level.elapsed = Level.JOIN_SECONDS + 1.0
+	keys.jump = true
+	await wait_physics_frames(5)
+	assert_eq(level.players.size(), 1, "too late to join with a key press")

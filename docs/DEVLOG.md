@@ -2,6 +2,16 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Baby Bear joined by accident mid-level
+
+**Asked:** playing alone, pressing the arrow keys while talking to Piggy brought Baby Bear in when the talk ended. He should only join when Up is pressed at or near the start.
+
+**Done:** "press jump to join" worked at any time, so Up (player 2's jump) joined him mid-talk, frozen until it ended; his arrow keys then answered Piggy. Now player 2 can join only in the first 10 s of a level (`Level.JOIN_SECONDS`), never while talking, recording or after finishing; the "press Up to join" hint shows only while joining is possible. The touch 2P switch still allows joining any time (it's deliberate). Playing alone, the arrow keys still answer in a conversation without joining.
+
+**Open:** Baby Bear still has to rejoin at the start of every level; carrying the roster across levels is on the list.
+
+**What broke:** nothing; 161 tests pass.
+
 ## 2026-12-06 — Speech bubble arrows showed as a box in the browser
 
 **Asked:** a "wrong character" next to the highlighted answer (desktop browser).
