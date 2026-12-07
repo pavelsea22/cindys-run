@@ -22,7 +22,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXELS_PER_UNIT = 4
 # Size of one art pixel in the source, in game units: the art pixel becomes one game unit.
-ART_PIXEL = {"cindy": 10.7, "baby_bear": 10.4, "piggy": 5.8}
+ART_PIXEL = {"cindy": 10.35, "baby_bear": 10.4, "piggy": 5.8}
 CELL = (32 * TEXELS_PER_UNIT, 44 * TEXELS_PER_UNIT)  # 32 x 44 game units per frame
 # Characters with another frame size (game units), and those centered on the whole body
 # rather than the head (a pig's head is at the front, so centering on it shifts the body).

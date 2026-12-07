@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — New Cindy sprites
+
+**Me:** made a new 8-frame Cindy sheet (blue dress, pink scarf, bell).
+
+**Delegated to Claude:** replaced `assets/characters/source/cindy_source.png` and rebuilt `assets/characters/cindy.png` with `tools/make_sprites.py`; adjusted Cindy's `ART_PIXEL` (10.7 → 10.35) so she's the same height on screen as before, so hitbox, camera and feel are untouched. Checked in a screenshot next to Baby Bear and Piggy. The title screen art and the app icon still show the old Cindy.
+
+**What broke:** nothing; 164 tests pass.
+
 ## 2026-12-06 — Answers picked with up / down
 
 **Asked:** pick answers with W / S and the Up / Down arrows; more intuitive.
