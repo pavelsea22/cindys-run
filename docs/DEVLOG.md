@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Home Screen icon: Cindy
+
+**Asked:** an icon for when the web page is added to the iPhone Home Screen, using Cindy.
+
+**Done:** `tools/make_icon.py` crops Cindy's head, ears and bow from the title art, scales it with sharp pixels onto the title screen's sky, and writes `assets/icon.png` (1024 x 1024, opaque, since iOS turns transparency black; a margin for the rounded corners). It's now the project icon, which the web export turns into the Home Screen icon and the browser tab icon; desktop and Android builds use it too.
+
+**What broke:** nothing; 158 tests pass.
+
 ## 2026-12-06 — Music stops when the browser is in the background
 
 **Asked:** the music kept playing with the browser minimized.
