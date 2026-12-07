@@ -14,6 +14,7 @@ var _paths: Array[PackedVector2Array] = []
 var _ticks: Array[int] = []
 var _needed: Array[int] = []
 var _done := false
+var _story_before := false
 
 
 static func create(p_replay: Dictionary) -> ReplayRunner:
@@ -24,6 +25,9 @@ static func create(p_replay: Dictionary) -> ReplayRunner:
 
 
 func _ready() -> void:
+	# Piggy is there only if she was when it was recorded.
+	_story_before = GameSettings.story
+	GameSettings.story = bool(replay.get("story", false))
 	room = load(replay.level).instantiate()
 	room.auto_spawn = false
 	add_child(room)
@@ -54,6 +58,10 @@ func _on_stepped(_frame: InputFrame, pos: Vector2, index: int) -> void:
 		if _paths[i].size() < _needed[i]:
 			return
 	_finish()
+
+
+func _exit_tree() -> void:
+	GameSettings.story = _story_before
 
 
 func _finish() -> void:

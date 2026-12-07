@@ -46,6 +46,19 @@ func test_autopilot_finishes_level_as_baby_bear(path: String = use_parameters(_l
 	await _assert_autopilot_finishes(path, "baby_bear")
 
 
+## Level 1 with the Story setting on: the bots must also talk their way past Piggy.
+func test_story_level_one_button_finishes() -> void:
+	GameSettings.story = true
+	await _assert_one_button_finishes("res://game/levels/level_01.tscn", "cindy")
+	GameSettings.story = false
+
+
+func test_story_level_autopilot_finishes() -> void:
+	GameSettings.story = true
+	await _assert_autopilot_finishes("res://game/levels/level_01.tscn", "cindy")
+	GameSettings.story = false
+
+
 func test_one_button_finishes_level_as_cindy(path: String = use_parameters(_levels())) -> void:
 	await _assert_one_button_finishes(path, "cindy")
 

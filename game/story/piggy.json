@@ -1,0 +1,26 @@
+{
+	"start": "stop",
+	"lines": {
+		"stop": {"piggy": "Stop, little one!", "next": "monster"},
+		"monster": {"piggy": "Turn back! There is a Monster ahead!", "next": "ask"},
+
+		"ask": {"choices": [
+			{"say": "A Monster? What is it like?", "next": "what", "once": true},
+			{"say": "Where is it?", "next": "where", "once": true},
+			{"say": "Why are you here, Piggy?", "next": "why", "once": true},
+			{"say": "I am not scared. Let me pass!", "next": "brave"},
+			{"say": "OK. I will go home.", "next": "home"}
+		]},
+
+		"what": {"piggy": "It is big and green, with sharp teeth.", "next": "what2"},
+		"what2": {"piggy": "And it took all my apples!", "next": "ask"},
+		"where": {"piggy": "Past this door, in the dark woods.", "next": "ask"},
+		"why": {"piggy": "I ran away from it.", "next": "why2"},
+		"why2": {"piggy": "Now I stay here and tell everyone to go back.", "next": "ask"},
+		"home": {"piggy": "Good. Home is safe.", "next": "home2"},
+		"home2": {"piggy": "But who will get my apples back?", "next": "ask"},
+
+		"brave": {"piggy": "You are very brave!", "next": "go"},
+		"go": {"piggy": "OK, you may go. Please be careful!", "next": "@pass"}
+	}
+}

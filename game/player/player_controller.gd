@@ -38,7 +38,8 @@ var show_trail := true:
 			_trail.visible = value
 			_trail.clear_points()
 
-## The most recent input frame, for debug readouts.
+## The most recent input frame as pressed (frozen or not): debug readouts, and the level
+## reads it for conversations and "press jump" after finishing.
 var last_frame := InputFrame.new()
 ## Optional: returns where to respawn (e.g. next to the partner in easy mode). Falls back to spawn_position.
 var respawn_point: Callable
@@ -49,8 +50,8 @@ var powers := PowerUps.new()
 var power_time_left := 0.0
 ## Feet position the last time the player stood on the floor.
 var last_floor_feet := Vector2.ZERO
-## Set when the level is complete: input and the walk assist are ignored, so the player
-## comes to rest (gravity still applies) instead of walking off.
+## Set when the level is complete or during a conversation: input and the walk assist don't
+## move the player, so they come to rest (gravity still applies) instead of walking off.
 var frozen := false
 
 var _walk := AutoWalk.new()
@@ -93,9 +94,9 @@ func _ready() -> void:
 
 func _physics_process(dt: float) -> void:
 	var frame := input_source.next_frame() if input_source else InputFrame.new()
+	last_frame = frame  # what the player pressed, even when frozen (conversations read it)
 	if frozen:
 		frame = InputFrame.new()
-	last_frame = frame
 
 	if bubble_target != null:
 		_float_bubble(dt)

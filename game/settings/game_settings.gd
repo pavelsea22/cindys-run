@@ -13,6 +13,8 @@ const CARROT_MAX := 15
 static var path := "user://settings.cfg"
 ## Seconds of carrot power; 0 means "use the tuning file's default".
 static var carrot_seconds: int = 0
+## Story bits (Piggy at the end of Level 1). Off by default while it's being tried out.
+static var story := false
 ## Each player's Assists.Mode (Normal / Easy / Walk).
 static var easy_modes: Array[int] = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 
@@ -28,6 +30,7 @@ static func load_once() -> void:
 	if cfg.load(path) != OK:
 		return
 	carrot_seconds = clampi(int(cfg.get_value(SECTION, "carrot_seconds", 0)), 0, CARROT_MAX)
+	story = bool(cfg.get_value(SECTION, "story", false))
 	var modes: Array = cfg.get_value(SECTION, "easy_modes", [0, 0])
 	for i in mini(modes.size(), 2):
 		easy_modes[i] = clampi(int(modes[i]), 0, Assists.Mode.size() - 1)
@@ -38,6 +41,7 @@ static func save() -> void:
 	cfg.load(path)  # keep the music setting and anything else
 	cfg.set_value(SECTION, "carrot_seconds", carrot_seconds)
 	cfg.set_value(SECTION, "easy_modes", easy_modes)
+	cfg.set_value(SECTION, "story", story)
 	cfg.save(path)
 
 
@@ -72,5 +76,6 @@ static func step_carrot(current: float, delta: int) -> int:
 static func reset(p_path: String = "user://settings.cfg", read_file: bool = false) -> void:
 	path = p_path
 	carrot_seconds = 0
+	story = false
 	easy_modes = [Assists.Mode.NORMAL, Assists.Mode.NORMAL]
 	_loaded = not read_file

@@ -2,6 +2,21 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Piggy: a first try at adventure (behind the Story switch)
+
+**Asked:** make it a bit of an adventure game: Cindy meets Piggy at the end of Level 1; speech bubbles, a choice of answers; Piggy says turn back, there's a Monster ahead; Cindy asks questions and eventually gets past. Placeholder art until Pavel's sprites. On main, behind a menu switch.
+
+**Done:**
+- Menu → Story On/Off (saved; off by default, so nothing changes until it's switched on). Toggling mid-level takes effect at once.
+- Piggy stands three blocks before Level 1's door. Walking up to her starts the talk; both players freeze and the camera keeps her in shot. An invisible wall behind her stops anyone sneaking past until she says "you may go".
+- Conversation lives in `game/story/piggy.json` (edit the words there). Left/right moves the highlight, jump picks; either player can answer; answers can be tapped. Answered questions drop out of the list, so jump alone (one-button play) gets through: questions first, then "Let me pass".
+- Driven by input frames, so replays and bots work through it; replays now remember the Story setting. The level bots play Level 1 with the story on too.
+- Placeholder pig drawn in code; drop `assets/characters/piggy.png` (feet at bottom center, facing left) and it's used instead. `P` in the layout places her, so a rebuild keeps her; `level_01.tscn` was edited by hand, not rebuilt.
+
+**Open:** design.md still lists dialogue as out of scope; there is no Monster yet. Taps on answers aren't recorded in replays (only keys/gamepad/touch buttons are).
+
+**What broke:** nothing shipped broken; a test tapped one tick too early, and the first bubble layout was too wide and covered the players (caught from screenshots). 158 tests pass.
+
 ## 2026-12-06 — Fixes from an outside code review
 
 **Asked:** check a ChatGPT review of the project and fix what holds up.

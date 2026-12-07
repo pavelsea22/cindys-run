@@ -5,12 +5,13 @@ extends CanvasLayer
 ## aren't), or Esc; the game pauses while it is open.
 ##
 ## Rows: carrot power length (− / +, GameSettings.CARROT_MIN..MAX seconds), each player's
-## Normal / Easy / Walk, music on/off, and Back to game. Level owns the actions; the menu
+## Normal / Easy / Walk, music on/off, story on/off (Piggy), and Back to game. Level owns the actions; the menu
 ## shows their state (refresh) and asks for changes through signals.
 
 signal easy_requested(player: int)
 signal music_toggled
 signal carrot_changed(seconds: int)
+signal story_toggled
 
 const BACKDROP := Color(0, 0, 0, 0.45)
 
@@ -32,6 +33,7 @@ var _carrot_plus: Button
 var _row_labels: Array[Label] = []
 var _easy_buttons: Array[Button] = []
 var _music_button: Button
+var _story_button: Button
 var _back: Button
 var _carrot_default := 6.0
 
@@ -80,6 +82,8 @@ func _ready() -> void:
 
 	var music := _row(box, "Music")
 	_music_button = _button(music, "", func() -> void: music_toggled.emit())
+	var story := _row(box, "Story")
+	_story_button = _button(story, "", func() -> void: story_toggled.emit())
 
 	_back = Button.new()
 	_back.text = "Back to game"
@@ -136,6 +140,7 @@ func refresh(easy_modes: Array[int], music_on: bool, carrot_default: float) -> v
 	for i in 2:
 		_easy_buttons[i].text = Assists.MODE_NAMES[easy_modes[i]]
 	_music_button.text = "On" if music_on else "Off"
+	_story_button.text = "On" if GameSettings.story else "Off"
 
 
 func _step_carrot(delta: int) -> void:
@@ -168,7 +173,7 @@ func _layout() -> void:
 	_carrot_value.custom_minimum_size.x = unit * 0.14
 	# One-button rows as wide as the carrot row's − value +, so the column lines up.
 	var wide := big.x * 2.0 + unit * 0.14 + unit * 0.06
-	for b in _easy_buttons + [_music_button]:
+	for b in _easy_buttons + [_music_button, _story_button]:
 		b.custom_minimum_size.x = wide
 	_back.custom_minimum_size = Vector2(0, big.y)
 	var style := _panel.get_theme_stylebox("panel") as StyleBoxFlat

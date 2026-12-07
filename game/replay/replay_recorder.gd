@@ -72,7 +72,7 @@ func stop() -> Dictionary:
 			"path": Replay.encode_path(path.slice(0, n)),
 		})
 	_active = false
-	return {"version": Replay.VERSION, "level": level_path, "tuning": tuning, "players": players_data}
+	return {"version": Replay.VERSION, "level": level_path, "tuning": tuning, "story": GameSettings.story, "players": players_data}
 
 
 func _on_stepped(_frame: InputFrame, pos: Vector2, index: int) -> void:

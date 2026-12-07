@@ -10,6 +10,7 @@ var player: PlayerController
 var ground: TileMapLayer
 var _hold := 0
 var _was_held := false
+var _talk_ticks := 0
 
 
 static func create(p_ground: TileMapLayer) -> Autopilot:
@@ -19,6 +20,13 @@ static func create(p_ground: TileMapLayer) -> Autopilot:
 
 
 func next_frame() -> InputFrame:
+	if player and player.frozen:
+		# In a conversation: keep running right (doesn't count once held) and tap jump now
+		# and then, which picks the first answer each time.
+		_talk_ticks += 1
+		var tap := _talk_ticks % 20 == 0
+		_was_held = tap
+		return InputFrame.make(1.0, tap, tap)
 	if player and player.is_on_floor():
 		var feet := player.global_position + Vector2(0, PlayerController.HITBOX.y / 2.0)
 		# Jump at the last moment, like a good player: when the ground just past the front of

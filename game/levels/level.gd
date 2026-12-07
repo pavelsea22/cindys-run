@@ -1,7 +1,8 @@
 class_name Level
 extends Node2D
 ## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
-## the exit, the pull-along bubble, HUD, tuning panel and replay recording.
+## the exit, the pull-along bubble, story conversations (Piggy), HUD, tuning panel and
+## replay recording.
 ##
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
 ## Checkpoint and Exit nodes anywhere below. Code-built rooms override _build().
@@ -49,7 +50,6 @@ var _complete_at := 0.0
 
 var _camera: SharedCamera
 var _p2_source: InputSource
-var _device_sources: Array[InputSource] = []
 var _panel: TuningPanel
 var _touch: TouchControls
 var _menu: GameMenu
@@ -62,6 +62,11 @@ var _status_until := 0.0
 var _behind_time: Dictionary = {}  # PlayerController -> seconds out of reach
 var _checkpoints: Array[Checkpoint] = []
 var _exits: Array[LevelExit] = []
+## Story: Piggy (if this level has her), the conversation going on, who is talking.
+var _piggy: Piggy = null
+var _talk: Conversation = null
+var _talker: PlayerController = null
+var _bubbles: SpeechBubbles
 
 
 func _ready() -> void:
@@ -76,6 +81,9 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group(LevelExit.GROUP):
 		if is_ancestor_of(node):
 			_exits.append(node)
+	for node in get_tree().get_nodes_in_group(Piggy.GROUP):
+		if is_ancestor_of(node):
+			_piggy = node
 
 	_camera = SharedCamera.new()
 	add_child(_camera)
@@ -99,6 +107,7 @@ func _ready() -> void:
 		_menu.easy_requested.connect(_toggle_easy)
 		_menu.music_toggled.connect(_toggle_music)
 		_menu.carrot_changed.connect(_set_carrot_seconds)
+		_menu.story_toggled.connect(_toggle_story)
 		_touch.menu_requested.connect(func() -> void:
 			_touch.state.release_all()  # a finger held when the menu opens shouldn't stick
 			_menu.open())
@@ -109,7 +118,6 @@ func _ready() -> void:
 		var p1_source := MergedInputSource.of([DeviceInputSource.for_player(0), TouchInputSource.create(_touch.state, 0)])
 		spawn_player(0, p1_source).assists.set_mode(GameSettings.easy_modes[0])
 		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
-		_device_sources = [p1_source, _p2_source]
 		_camera.snap()
 
 	var hud_layer := UnscaledLayer.new()
@@ -128,6 +136,17 @@ func _ready() -> void:
 		add_child(start)
 		process_mode = Node.PROCESS_MODE_DISABLED  # everything waits; the start screen still runs
 		start.dismissed.connect(func() -> void: process_mode = Node.PROCESS_MODE_INHERIT)
+
+	if _piggy:
+		_piggy.set_enabled(GameSettings.story)
+		_bubbles = SpeechBubbles.new()
+		add_child(_bubbles)
+		_bubbles.option_tapped.connect(func(i: int) -> void:
+			if _talk:
+				_talk.pick(i))
+		_bubbles.line_tapped.connect(func() -> void:
+			if _talk:
+				_talk.tap())
 
 	_panel = TuningPanel.new()
 	add_child(_panel)
@@ -176,6 +195,7 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 	p.assists.auto_walk = walk
 	p.respawn_point = _respawn_point_for.bind(p)
 	p.died.connect(_on_player_died.bind(p))
+	p.frozen = _talk != null  # joining mid-conversation: wait like everyone else
 	add_child(p)
 	p.reset_physics_interpolation()
 	players.append(p)
@@ -196,9 +216,8 @@ func remove_player(p: PlayerController) -> void:
 func _physics_process(dt: float) -> void:
 	if is_complete:
 		# A fresh jump press (after a short pause) goes on to the next level.
-		for src in _device_sources:
-			var f := src.next_frame()
-			if f.jump_pressed and elapsed - _complete_at > 0.8:
+		for p in players:
+			if p.last_frame.jump_pressed and elapsed - _complete_at > 0.8:
 				get_tree().change_scene_to_file(Level.after_completing(scene_file_path))
 				return
 		elapsed += dt
@@ -213,6 +232,7 @@ func _physics_process(dt: float) -> void:
 	if recorder.is_active() and recorder.is_full():
 		_stop_recording()
 
+	_update_story()
 	_update_bubbles(dt)
 	_check_exit()
 
@@ -293,6 +313,76 @@ func _complete() -> void:
 		_banner.show_message("Level complete!", "%s\n%s jump to play again" % [time, verb])
 	_banner.layout_in(_hud_layer.layer_size())
 	completed.emit()
+
+
+# --- Story: talking with Piggy ----------------------------------------------------------------
+
+## Starts the talk when someone walks up to Piggy, and plays it from the players' input
+## (each player's last frame: either player can answer).
+func _update_story() -> void:
+	if _piggy == null:
+		return
+	if _piggy.enabled != GameSettings.story:
+		_piggy.set_enabled(GameSettings.story)
+		if _talk and not GameSettings.story:
+			_end_talk()
+	if _talk:
+		_talk.step(_player_frames())
+		if _talk.is_over():
+			_end_talk()
+		else:
+			_show_talk()
+		return
+	for p in players:
+		if not p.is_bubbled() and p.is_on_floor() and _piggy.touching(p):
+			_start_talk(p)
+			return
+
+
+func is_talking() -> bool:
+	return _talk != null
+
+
+func _player_frames() -> Array:
+	return players.map(func(p: PlayerController) -> InputFrame: return p.last_frame)
+
+
+func _start_talk(p: PlayerController) -> void:
+	_talker = p
+	_talk = Conversation.create(Dialogue.load_file(Piggy.DIALOGUE_PATH))
+	_talk.begin(_player_frames())
+	for other in players:
+		other.frozen = true
+	_camera.targets.append(_piggy)  # keep her in the shot
+	_show_talk()
+
+
+func _end_talk() -> void:
+	if _talk.dialogue.outcome == Dialogue.PASS:
+		_piggy.let_pass()
+		_set_status("Piggy lets you by")
+	_talk = null
+	_talker = null
+	for p in players:
+		p.frozen = is_complete
+	_camera.targets.erase(_piggy)
+	_bubbles.hide_all()
+
+
+func _show_talk() -> void:
+	if not is_instance_valid(_talker):
+		_talker = players[0]
+	if _talk.dialogue.is_choice():
+		_bubbles.show_choices(_talker.character.display_name, _talk.dialogue.options(), _talk.highlight,
+				_talker, Vector2(0, -PlayerController.HITBOX.y), _talker.character.ear_color.darkened(0.35))
+	else:
+		_bubbles.show_line("Piggy", _talk.dialogue.text(), _piggy, Piggy.HEAD, Piggy.DARK_PINK)
+
+
+func _toggle_story() -> void:
+	GameSettings.story = not GameSettings.story
+	GameSettings.save()
+	_refresh_menu()
 
 
 # --- Pull-along bubble --------------------------------------------------------------------
@@ -409,6 +499,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_2:
 			_toggle_easy(1)
 		KEY_C:
+			if is_talking():
+				return
 			if recorder.is_active():
 				_stop_recording()
 			elif not is_complete:
@@ -428,8 +520,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_complete:
 				get_tree().reload_current_scene()
 				return
-			if recorder.is_active():
-				return  # a reset mid-recording isn't captured
+			if recorder.is_active() or is_talking():
+				return  # a reset mid-recording isn't captured; mid-talk, finish talking first
 			for p in players:
 				p.respawn()
 			_camera.snap()
