@@ -40,7 +40,8 @@ func next_frame() -> InputFrame:
 		_hold -= 1
 	var pressed := held and not _was_held
 	_was_held = held
-	return InputFrame.make(1.0, pressed, held)
+	# Always throwing: it only does anything in the dragon fight.
+	return InputFrame.make(1.0, pressed, held, 0.0, true)
 
 
 func _solid(world: Vector2) -> bool:

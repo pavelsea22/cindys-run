@@ -12,12 +12,15 @@ var direction := 1
 ## frame: the player's own input. ground_ahead: is there ground (within a safe drop) just past
 ## the front of the body. jumping: Movement's state.jumping (rising or falling from a jump).
 ## brake: falling over a platform and about to drift past its far edge (see PlayerController).
-func apply(frame: InputFrame, on_floor: bool, ground_ahead: bool, jumping: bool, brake: bool = false) -> InputFrame:
+## hold: stand still unless steered (the dragon fight); jump still gives a full jump.
+func apply(frame: InputFrame, on_floor: bool, ground_ahead: bool, jumping: bool, brake: bool = false, hold: bool = false) -> InputFrame:
 	if absf(frame.move_x) > 0.01:
 		direction = 1 if frame.move_x > 0.0 else -1
 		return _with_full_jump(frame, frame.move_x, jumping)
 	var x := float(direction)
-	if on_floor and not ground_ahead and not frame.jump_pressed:
+	if hold:
+		x = 0.0
+	elif on_floor and not ground_ahead and not frame.jump_pressed:
 		x = 0.0  # wait at the edge for a jump
 	elif brake:
 		x = 0.0  # stop drifting and land on the platform below, like a careful player

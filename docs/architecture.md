@@ -4,7 +4,7 @@ Godot 4.7, GDScript, Compatibility renderer, physics at a fixed 60 ticks per sec
 
 ## The core idea: players never read devices
 
-Every physics tick, each player receives one `InputFrame` (horizontal direction, jump pressed this tick, jump held). Where frames come from is swappable:
+Every physics tick, each player receives one `InputFrame` (direction, jump pressed this tick, jump held, throw held). Where frames come from is swappable:
 
 ```
 Keyboard half / gamepad ─┐
@@ -39,6 +39,8 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `Dialogue` / `Conversation` | `game/story/dialogue.gd`, `conversation.gd` | A conversation script (JSON in `game/story/`, e.g. `piggy.json`: Piggy's lines and the player's answers; answered questions drop out, `@pass` ends it) and where we are in it / plays it from the players' input frames (left/right highlight, jump picks or goes on, a short delay per line), so controllers, touch, replays and bots all work. Both pure and unit-tested |
 | `Piggy` | `game/objects/piggy.gd` | Story character at the end of Level 1 (`P` in the layout): starts a conversation when a player walks up, and an invisible wall behind her blocks the way until it ends with "let me pass". Only there with the Story setting on. Draws `assets/characters/piggy.png` if present, else placeholder shapes |
 | `SpeechBubbles` | `game/ui/speech_bubbles.gd` | On-screen comic bubbles pointing at the speaker, sized to their text; answers can be tapped |
+| `Dragon` / `DragonBattle` | `game/objects/dragon.gd`, `game/battle/dragon_battle.gd` | The boss at the end of Level 2 (`D` in the layout): his animation and the wall in front of him / the fight, stepped by `Level` each physics tick: who is in the arena, life meters, carrot throws, fireballs, defeat. No physics bodies for projectiles |
+| `Health`, `ThrownCarrot`, `Fireball`, `BattleTuning` | `game/battle/` | Pure life meter / the arc that always reaches the dragon / the rolling fire to jump over / every fight number, in `game/tuning/dragon_battle.tres` |
 | `Clouds` | `game/levels/clouds.gd` | Two parallax layers of procedurally drawn pixel-art clouds drifting left; added to every tile level's sky |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |

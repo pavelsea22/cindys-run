@@ -1,7 +1,7 @@
 class_name Level
 extends Node2D
 ## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
-## the exit, the pull-along bubble, story conversations (Piggy), HUD, tuning panel and
+## the exit, the pull-along bubble, story conversations (Piggy), the dragon fight, HUD, tuning panel and
 ## replay recording.
 ##
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
@@ -9,7 +9,8 @@ extends Node2D
 ##
 ## Keys: Esc menu · F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
 ## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room)
-## · M show/hide touch controls (they show by themselves on touch screens) · N music on/off.
+## · M show/hide touch controls (they show by themselves on touch screens) · N music on/off
+## · B straight to the dragon.
 
 signal completed
 
@@ -22,6 +23,8 @@ const BUBBLE_DELAY := 0.5
 const JOIN_SECONDS := 10.0
 ## A new bubble appears this far from the leader (on screen), then floats in.
 const BUBBLE_START_DISTANCE := 420.0
+## Where the B shortcut goes.
+const DRAGON_LEVEL := "res://game/levels/level_02.tscn"
 const SKY_COLOR := Color(0.62, 0.86, 0.96)
 ## Camera zoom while touch controls are showing: phones are small, so show less, bigger.
 const TOUCH_ZOOM := 1.6
@@ -50,6 +53,8 @@ var debug_readout := false
 ## Show "Tap to play" before the level starts. On by default in the browser, once per visit.
 var show_start_screen := OS.has_feature("web") and not _start_screen_seen
 static var _start_screen_seen := false
+## Set by the dragon shortcut, so the level it loads starts at the fight.
+static var start_at_dragon := false
 var _complete_at := 0.0
 
 var _camera: SharedCamera
@@ -74,6 +79,8 @@ var _piggy: Piggy = null
 var _talk: Conversation = null
 var _talker: PlayerController = null
 var _bubbles: SpeechBubbles
+## The dragon fight, in a level that has a Dragon.
+var battle: DragonBattle = null
 
 
 func _ready() -> void:
@@ -91,6 +98,12 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group(Piggy.GROUP):
 		if is_ancestor_of(node):
 			_piggy = node
+
+	for node in get_tree().get_nodes_in_group(Dragon.GROUP):
+		if is_ancestor_of(node):
+			battle = DragonBattle.create(node)
+			add_child(battle)
+			battle.won.connect(func() -> void: _set_status("The dragon flies away!"))
 
 	_camera = SharedCamera.new()
 	add_child(_camera)
@@ -115,6 +128,7 @@ func _ready() -> void:
 		_menu.music_toggled.connect(_toggle_music)
 		_menu.carrot_changed.connect(_set_carrot_seconds)
 		_menu.story_toggled.connect(_toggle_story)
+		_menu.dragon_requested.connect(go_to_dragon)
 		_touch.menu_requested.connect(func() -> void:
 			_touch.state.release_all()  # a finger held when the menu opens shouldn't stick
 			_menu.open())
@@ -126,6 +140,10 @@ func _ready() -> void:
 		spawn_player(0, p1_source).assists.set_mode(GameSettings.easy_modes[0])
 		_p2_source = MergedInputSource.of([DeviceInputSource.for_player(1), TouchInputSource.create(_touch.state, 1)])
 		_camera.snap()
+
+	if start_at_dragon and scene_file_path == DRAGON_LEVEL:
+		start_at_dragon = false
+		skip_to_dragon()
 
 	var hud_layer := UnscaledLayer.new()
 	_hud_layer = hud_layer
@@ -202,6 +220,8 @@ func spawn_player(index: int, source: InputSource, def: CharacterDef = null, at:
 	p.assists.auto_walk = walk
 	p.respawn_point = _respawn_point_for.bind(p)
 	p.died.connect(_on_player_died.bind(p))
+	if battle:
+		p.respawned.connect(battle.reset_player.bind(p))
 	p.frozen = _talk != null  # joining mid-conversation: wait like everyone else
 	add_child(p)
 	p.reset_physics_interpolation()
@@ -243,6 +263,7 @@ func _physics_process(dt: float) -> void:
 		_stop_recording()
 
 	_update_story()
+	_update_battle(dt)
 	_update_bubbles(dt)
 	_check_exit()
 
@@ -407,6 +428,46 @@ func _toggle_story() -> void:
 	_refresh_menu()
 
 
+# --- The dragon ---------------------------------------------------------------------------
+
+func _update_battle(dt: float) -> void:
+	if battle == null:
+		return
+	battle.step(dt, players)
+	var fighting := battle.anyone_fighting()
+	# Keep him in the shot while anyone is fighting.
+	if fighting and not _camera.targets.has(battle.dragon):
+		_camera.targets.append(battle.dragon)
+	elif not fighting:
+		_camera.targets.erase(battle.dragon)
+	if _touch:
+		_touch.show_throw(fighting)
+
+
+## The shortcut (B, or the menu's Dragon button): load the dragon's level afresh, at the fight.
+func go_to_dragon() -> void:
+	if recorder.is_active():
+		return
+	start_at_dragon = true
+	get_tree().change_scene_to_file(DRAGON_LEVEL)
+
+
+## Moves everyone to the last checkpoint before the dragon.
+func skip_to_dragon() -> void:
+	if battle == null:
+		return
+	var before: Checkpoint = null
+	for cp in _checkpoints:
+		if cp.global_position.x < battle.dragon.global_position.x and (before == null or cp.global_position.x > before.global_position.x):
+			before = cp
+	if before == null:
+		return
+	_on_checkpoint_reached(before, null)
+	for p in players:
+		p.respawn()
+	_camera.snap()
+
+
 # --- Pull-along bubble --------------------------------------------------------------------
 
 ## When two players are too far apart to fit on screen at full zoom-out, the one further
@@ -463,15 +524,17 @@ func _process(_dt: float) -> void:
 		lines.append(level_name)
 	elif OS.has_feature("web"):
 		# Browser build: tuning and recording can't save there, so only show the play keys.
-		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   N music" % level_name)
+		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   B dragon   N music" % level_name)
 	else:
-		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   N music" % level_name)
+		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   B dragon   N music" % level_name)
 	if players.size() < 2 and _p2_source and can_join():
 		if touch_mode:
 			if TouchControls.two_player:
 				lines.append("Baby Bear: press your jump button to join")
 		else:
 			lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
+	if battle and battle.anyone_fighting() and not touch_mode:
+		lines.append("Hold F to throw carrots (Baby Bear: /, gamepad: X)")
 	for p in players:
 		var line := p.character.display_name
 		if debug_readout:
@@ -529,6 +592,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				recorder.start(players, scene_file_path)
 		KEY_L:
 			_next_scene()
+		KEY_B:
+			go_to_dragon()
 		KEY_M:
 			if _touch:
 				_touch.toggle_forced()

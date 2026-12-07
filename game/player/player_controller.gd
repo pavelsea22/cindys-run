@@ -3,7 +3,7 @@ extends CharacterBody2D
 ## Glue between input, the pure Movement rules and Godot's collision.
 
 signal respawned
-## Emitted when the player falls out of the level, just before respawning, with the feet
+## Emitted when the player dies (falls out of the level, or loses the dragon fight), just before respawning, with the feet
 ## position of the last floor they stood on (where a tombstone goes).
 signal died(last_floor_feet: Vector2)
 ## Emitted at the end of every physics tick, after collision, with the frame that was used.
@@ -53,6 +53,8 @@ var last_floor_feet := Vector2.ZERO
 ## Set when the level is complete or during a conversation: input and the walk assist don't
 ## move the player, so they come to rest (gravity still applies) instead of walking off.
 var frozen := false
+## Set during the dragon fight: the walk assist stands its ground instead of walking on.
+var hold_ground := false
 
 var _walk := AutoWalk.new()
 var _look: CharacterLook
@@ -114,7 +116,7 @@ func _physics_process(dt: float) -> void:
 		var brake := not is_on_floor() and velocity.y > 0.0 \
 				and _ground_below(0.0, AIR_PROBE_DEPTH) \
 				and not _ground_below(HITBOX.x / 2.0 + AIR_BRAKE_LOOKAHEAD, AIR_PROBE_DEPTH)
-		frame = _walk.apply(frame, is_on_floor(), _ground_ahead(), state.jumping, brake)
+		frame = _walk.apply(frame, is_on_floor(), _ground_ahead(), state.jumping, brake, hold_ground)
 		velocity.x = AutoWalk.launch_speed(frame, is_on_floor(), velocity.x, character.tuning.run_speed)
 
 	state.velocity = velocity
@@ -138,8 +140,7 @@ func _physics_process(dt: float) -> void:
 		last_floor_feet = global_position + Vector2(0, HITBOX.y / 2.0)
 
 	if global_position.y > kill_y:
-		died.emit(last_floor_feet)
-		respawn()
+		die()
 
 	stepped.emit(frame, global_position)
 
@@ -160,6 +161,12 @@ func _ground_below(ahead: float, depth: float) -> bool:
 	params.collision_mask = WORLD_LAYER
 	params.transform = Transform2D(0.0, global_position + Vector2(_walk.direction * ahead, HITBOX.y / 2.0 + depth / 2.0))
 	return not get_world_2d().direct_space_state.intersect_shape(params, 1).is_empty()
+
+
+## Fell out of the level, or ran out of life in the dragon fight.
+func die() -> void:
+	died.emit(last_floor_feet)
+	respawn()
 
 
 func respawn() -> void:

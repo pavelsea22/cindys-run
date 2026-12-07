@@ -1,0 +1,65 @@
+extends GutTest
+## The dragon fight in the real Level 2.
+
+var level: Level
+var cindy: PlayerController
+var dragon: Dragon
+
+
+func before_each() -> void:
+	level = load(Level.DRAGON_LEVEL).instantiate()
+	level.auto_spawn = false
+	add_child_autofree(level)
+	dragon = level.get_node("Dragon")
+	cindy = level.spawn_player(0, InputSource.new())
+	level.skip_to_dragon()
+	await wait_physics_frames(5)
+
+
+## Puts Cindy in the arena, this far in front of the dragon, with this input held.
+func _fight(distance: float, throwing: bool = false, x: float = 0.0) -> void:
+	var frames: Array[InputFrame] = []
+	for i in 3000:
+		frames.append(InputFrame.make(x, false, false, 0.0, throwing))
+	cindy.input_source = ReplayInputSource.from_frames(frames)
+	cindy.global_position = dragon.global_position + Vector2(Dragon.FRONT_X - distance, -PlayerController.HITBOX.y / 2.0)
+	cindy.reset_physics_interpolation()
+
+
+func test_shortcut_starts_just_before_the_fight() -> void:
+	assert_lt(cindy.global_position.x, dragon.global_position.x + Dragon.FRONT_X - dragon.arena_length)
+	assert_gt(cindy.global_position.x, dragon.global_position.x - 700.0)
+	assert_false(level.battle.is_fighting(cindy))
+	assert_null(level.battle.health_of(cindy), "no life meter outside the fight")
+
+
+func test_dragon_blocks_the_way() -> void:
+	_fight(100, false, 1.0)
+	await wait_physics_frames(90)
+	assert_lt(cindy.global_position.x, dragon.global_position.x + Dragon.FRONT_X)
+
+
+func test_carrots_beat_the_dragon_and_open_the_way() -> void:
+	level.battle.tuning = level.battle.tuning.duplicate()
+	level.battle.tuning.player_health = 99
+	_fight(200, true)
+	await wait_for_signal(level.battle.won, 30)
+	assert_true(dragon.defeated)
+	assert_false(level.battle.is_fighting(cindy))
+	_fight(40, false, 1.0)
+	await wait_physics_frames(200)
+	assert_true(level.is_complete, "walked past him to the door")
+
+
+func test_fire_takes_life_until_she_dies_and_respawns() -> void:
+	watch_signals(level.battle)
+	var deaths := [0]
+	cindy.died.connect(func(_at: Vector2) -> void: deaths[0] += 1)
+	_fight(200)
+	await wait_for_signal(level.battle.player_defeated, 40)
+	assert_signal_emitted(level.battle, "player_defeated")
+	assert_eq(deaths[0], 1)
+	assert_almost_eq(cindy.global_position.x, level.checkpoint.respawn_position().x, 4.0)
+	await wait_physics_frames(2)
+	assert_false(level.battle.is_fighting(cindy))
+	assert_eq(level.battle.health_of(cindy).current, level.battle.tuning.player_health)

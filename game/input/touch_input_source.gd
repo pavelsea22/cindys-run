@@ -18,7 +18,7 @@ func next_frame() -> InputFrame:
 	var held := touch.is_held(player, TouchState.Kind.JUMP)
 	var pressed := held and not _jump_was_held
 	_jump_was_held = held
-	return InputFrame.make(touch.move_x(player), pressed, held)
+	return InputFrame.make(touch.move_x(player), pressed, held, 0.0, touch.is_held(player, TouchState.Kind.THROW))
 
 
 func is_active() -> bool:

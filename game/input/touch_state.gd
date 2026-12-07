@@ -7,7 +7,7 @@ extends RefCounted
 ## side of the screen also jumps (easy for small hands).
 ## Two players: each player gets ◀ ▶ and jump on their own edge (player 1 left, player 2 right).
 
-enum Kind { LEFT, RIGHT, JUMP }
+enum Kind { LEFT, RIGHT, JUMP, THROW }
 
 
 class TouchButton:
@@ -25,6 +25,8 @@ const JUMP_ZONE_X := 0.55
 const TOP_BAR_Y := 0.2
 
 var two_player := false
+## The throw buttons are only there during the dragon fight (set_throw).
+var throw_shown := false
 var view_size := Vector2(960, 540)
 var buttons: Array[TouchButton] = []
 var _fingers: Dictionary = {}  # finger index -> TouchButton (or null: touching nothing)
@@ -50,6 +52,35 @@ func layout(size: Vector2, p_two_player: bool) -> void:
 		_add(1, Kind.LEFT, Vector2(size.x - r * 3.5, y), r)
 		_add(1, Kind.RIGHT, Vector2(size.x - r * 1.3, y), r)
 		_add(1, Kind.JUMP, Vector2(size.x - r * 2.4, y - r * 2.3), r)
+	if throw_shown:
+		_add_throw_buttons()
+
+
+## Shows or hides the throw buttons without lifting fingers from the others, so a player
+## running into the fight keeps running.
+func set_throw(on: bool) -> void:
+	if on == throw_shown:
+		return
+	throw_shown = on
+	if on:
+		_add_throw_buttons()
+		return
+	for b in buttons.duplicate():
+		if b.kind == Kind.THROW:
+			buttons.erase(b)
+			for finger in _fingers.keys():
+				if _fingers[finger] == b:
+					_fingers[finger] = null
+
+
+func _add_throw_buttons() -> void:
+	var r := minf(view_size.y * 0.11, view_size.x * 0.07)
+	var y := view_size.y - r * 1.35
+	if not two_player:
+		_add(0, Kind.THROW, Vector2(view_size.x - r * 4.5, y), r)
+	else:
+		_add(0, Kind.THROW, Vector2(r * 4.7, y - r * 2.3), r)
+		_add(1, Kind.THROW, Vector2(view_size.x - r * 4.7, y - r * 2.3), r)
 
 
 func _add(player: int, kind: Kind, center: Vector2, radius: float) -> void:

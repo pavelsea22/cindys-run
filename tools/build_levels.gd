@@ -8,7 +8,7 @@ extends SceneTree
 ##
 ## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
 ## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door,
-## 'c' carrot, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
+## 'c' carrot, 'D' the dragon, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
 
@@ -149,6 +149,7 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	var carrot_scene: PackedScene = load("res://game/objects/carrot.tscn")
 	var piggy_scene: PackedScene = load("res://game/objects/piggy.tscn")
 	var checkpoints := 0
+	var dragon_scene: PackedScene = load("res://game/objects/dragon.tscn")
 	var carrots := 0
 	const T := 32.0
 
@@ -190,6 +191,12 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 					ex.position = floor_point
 					root.add_child(ex)
 					ex.owner = root
+				"D":
+					var dragon := dragon_scene.instantiate()
+					dragon.name = "Dragon"
+					dragon.position = floor_point
+					root.add_child(dragon)
+					dragon.owner = root
 				"P":
 					var piggy := piggy_scene.instantiate()
 					piggy.name = "Piggy"

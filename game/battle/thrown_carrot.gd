@@ -1,0 +1,48 @@
+class_name ThrownCarrot
+extends Node2D
+## A carrot lobbed at the dragon. It always arrives (aiming is not the skill here; dodging
+## is), so it is a fixed arc from the thrower to the target. Moved by DragonBattle.
+
+const GRAVITY := 900.0
+## Roughly how fast it travels across, and the shortest and longest it may take.
+const SPEED := 420.0
+const MIN_FLIGHT := 0.35
+const MAX_FLIGHT := 0.8
+const SPIN := 14.0
+
+var velocity := Vector2.ZERO
+var flight_left := 0.0
+
+
+static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
+	var c := ThrownCarrot.new()
+	c.position = from
+	c.flight_left = flight_time(from, to)
+	c.velocity = launch_velocity(from, to, c.flight_left)
+	return c
+
+
+static func flight_time(from: Vector2, to: Vector2) -> float:
+	return clampf(from.distance_to(to) / SPEED, MIN_FLIGHT, MAX_FLIGHT)
+
+
+## The velocity that goes from `from` to `to` in `time` seconds under GRAVITY. Pure.
+static func launch_velocity(from: Vector2, to: Vector2, time: float) -> Vector2:
+	return (to - from) / time - Vector2(0, GRAVITY) * time / 2.0
+
+
+## Returns true when it has arrived.
+func step(dt: float) -> bool:
+	var t := minf(dt, flight_left)
+	position += velocity * t + Vector2(0, GRAVITY) * t * t / 2.0
+	velocity.y += GRAVITY * t
+	flight_left -= t
+	rotation += SPIN * t
+	return flight_left <= 1e-4
+
+
+func _draw() -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(-8, -4), Vector2(-8, 4), Vector2(9, 0)]), Color(1.0, 0.55, 0.1))
+	draw_polyline(PackedVector2Array([Vector2(-8, -4), Vector2(9, 0), Vector2(-8, 4), Vector2(-8, -4)]), Color(0.55, 0.25, 0.05), 1.2)
+	for y in [-3.0, 0.0, 3.0]:
+		draw_line(Vector2(-8, y * 0.5), Vector2(-14, y * 1.5), Color(0.25, 0.65, 0.25), 2.0)

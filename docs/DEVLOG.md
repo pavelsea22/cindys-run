@@ -2,6 +2,16 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — The dragon boss
+
+**Me:** supplied a dragon sprite sheet. Put him at the end of Level 2, with a shortcut to get there; Cindy must beat him to go on, throwing carrots; both have a life meter (Cindy only during the fight); at zero she dies and respawns.
+
+**Delegated to Claude:** cutting the sheet (`tools/make_dragon.py`), a flat arena added to Level 2 with a flag before it, the fight itself, a throw input (F, /, gamepad X, a touch button), and the shortcut (B, or Menu → Dragon!).
+
+**Choices Claude made, to revisit:** Baby Bear fights too; carrots are unlimited and always hit; the dragon stays hurt after a death; 5 player hits, 20 dragon hits; Walk mode stands its ground and throws by itself; Easy mode takes the same damage as Normal.
+
+**What broke:** the sheet's last fire frame has the flame fused with the jaws, so the dragon repeats the third frame and only the flame is cut from the fourth.
+
 ## 2026-12-07 — Cindy's run: legs that alternate
 
 **Asked:** Cindy's legs didn't cross when running.

@@ -17,15 +17,17 @@ func next_frame() -> InputFrame:
 	var x := 0.0
 	var y := 0.0
 	var held := false
+	var throwing := false
 	for s in sources:
 		var f := s.next_frame()
 		x += f.move_x
 		y += f.move_y
 		held = held or f.jump_held
+		throwing = throwing or f.throw_held
 	# The jump edge is recomputed from the merged hold, so two sources can't double-press.
 	var pressed := held and not _jump_was_held
 	_jump_was_held = held
-	return InputFrame.make(x, pressed, held, y)
+	return InputFrame.make(x, pressed, held, y, throwing)
 
 
 func is_active() -> bool:

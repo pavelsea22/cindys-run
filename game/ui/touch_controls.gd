@@ -165,7 +165,13 @@ func _draw_pad() -> void:
 				arrow = [c + Vector2(s, 0), c + Vector2(-s * 0.7, -s), c + Vector2(-s * 0.7, s)]
 			TouchState.Kind.JUMP:
 				arrow = [c + Vector2(0, -s), c + Vector2(-s, s * 0.7), c + Vector2(s, s * 0.7)]
-		_pad.draw_colored_polygon(arrow, Color(1, 1, 1, 0.85))
+			TouchState.Kind.THROW:
+				# A carrot.
+				_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
+				for tip in [Vector2(0.5, -1.2), Vector2(1.0, -1.0), Vector2(1.2, -0.5)]:
+					_pad.draw_line(c + Vector2(s * 0.3, -s * 0.3), c + tip * s, Color(0.25, 0.65, 0.25), 4.0)
+		if not arrow.is_empty():
+			_pad.draw_colored_polygon(arrow, Color(1, 1, 1, 0.85))
 		if two_player:
 			# Small player label above each cluster's jump button.
 			if b.kind == TouchState.Kind.JUMP:
@@ -174,6 +180,13 @@ func _draw_pad() -> void:
 				var size := int(b.radius * 0.35)
 				var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 				_pad.draw_string(font, c + Vector2(-w / 2.0, -b.radius - size * 0.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 1, 1, 0.8))
+
+
+## The throw button comes and goes with the dragon fight.
+func show_throw(on: bool) -> void:
+	if state.throw_shown != on:
+		state.set_throw(on)
+		_pad.queue_redraw()
 
 
 ## Shows the hint, then fades it out; playing in portrait is allowed, just not ideal.

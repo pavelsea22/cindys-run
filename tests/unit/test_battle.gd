@@ -1,0 +1,48 @@
+extends GutTest
+## The pure parts of the dragon fight: life meters, the carrot's arc, the throw input and button.
+
+
+func test_health_counts_down_and_is_safe_for_a_moment_after_a_hit() -> void:
+	var h := Health.create(2)
+	assert_true(h.hit(1.0))
+	assert_false(h.hit(1.0), "still safe")
+	h.step(1.0)
+	assert_true(h.hit(1.0))
+	assert_true(h.is_empty())
+	h.refill()
+	assert_eq(h.current, 2)
+
+
+func test_carrot_arc_arrives_on_target() -> void:
+	var c: ThrownCarrot = autofree(ThrownCarrot.create(Vector2(0, 0), Vector2(250, -40)))
+	var ticks := 0
+	while not c.step(1.0 / 60.0) and ticks < 200:
+		ticks += 1
+	assert_almost_eq(c.position, Vector2(250, -40), Vector2(0.5, 0.5))
+
+
+func test_throw_survives_the_replay_format() -> void:
+	assert_true(InputFrame.from_dict(InputFrame.make(0, false, false, 0, true).to_dict()).throw_held)
+	assert_false(InputFrame.make(0, false, false).to_dict().has("t"), "old replay files stay as they were")
+
+
+func test_throw_button_comes_and_goes_without_lifting_fingers() -> void:
+	for two in [false, true]:
+		var t := TouchState.new()
+		t.layout(Vector2(960, 540), two)
+		t.touch_down(0, t.find(0, TouchState.Kind.RIGHT).center)
+		t.set_throw(true)
+		assert_true(t.is_held(0, TouchState.Kind.RIGHT))
+		t.touch_down(1, t.find(0, TouchState.Kind.THROW).center)
+		assert_true(t.is_held(0, TouchState.Kind.THROW))
+		assert_false(t.is_held(0, TouchState.Kind.JUMP))
+		t.set_throw(false)
+		assert_null(t.find(0, TouchState.Kind.THROW))
+		assert_false(t.is_held(0, TouchState.Kind.THROW))
+
+
+func test_walk_assist_stands_its_ground_but_still_jumps_fully() -> void:
+	var walk := AutoWalk.new()
+	var out := walk.apply(InputFrame.make(0, true, false), true, true, false, false, true)
+	assert_eq(out.move_x, 0.0)
+	assert_true(out.jump_held)
