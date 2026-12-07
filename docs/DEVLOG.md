@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Loading screen fits phones held upright
+
+**Asked:** the splash was cut off on a phone browser (portrait).
+
+**Done:** the browser's loading screen showed the 16:9 splash in Cover mode, so a tall phone kept only the middle. `web/title_loader.js` now lays out the three title layers (scenery, characters, banner) with the same rules as the in-game start screen, for any window shape; `scripts/export_web.sh` copies it and the layers into the build. On the web, Godot's own boot splash after loading is off (`show_image.web=false`), so there's no cropped flash before "Tap to play". Checked with screenshots in Chromium at iPhone, iPad and desktop sizes (Safari's engine wasn't available here).
+
+**What broke:** nothing; 158 tests pass.
+
 ## 2026-12-06 — Piggy: a first try at adventure (behind the Story switch)
 
 **Asked:** make it a bit of an adventure game: Cindy meets Piggy at the end of Level 1; speech bubbles, a choice of answers; Piggy says turn back, there's a Monster ahead; Cindy asks questions and eventually gets past. Placeholder art until Pavel's sprites. On main, behind a menu switch.
