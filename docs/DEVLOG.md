@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Speech bubble arrows showed as a box in the browser
+
+**Asked:** a "wrong character" next to the highlighted answer (desktop browser).
+
+**Done:** the highlight marker and Piggy's "more" arrow were the characters ▶ and ▼, which the web build's font doesn't have (the Linux screenshots hid it: a system font filled in). Both are now small triangles drawn as textures, so they look the same everywhere. Checked the rest of the UI text for other characters outside plain ASCII: none besides the menu's "−", which the font has.
+
+**What broke:** nothing; 158 tests pass. Lesson: check UI text in the real web build, not only desktop screenshots.
+
 ## 2026-12-06 — Piggy's real sprites
 
 **Me:** made an 8-frame Piggy sheet (idle, idle, run x4, hop, idle) in ChatGPT.
