@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-06 — Music stops when the browser is in the background
+
+**Asked:** the music kept playing with the browser minimized.
+
+**Done:** the web page's audio setup (`html/head_include` in `export_presets.cfg`) asks iOS for "playback" audio so music plays with the silent switch on, which also lets it play in the background. It now suspends the game's audio when the page is hidden (switching apps, minimizing, locking the phone) and resumes it on return; if the browser wants a tap first, the existing first-tap unlock does it. Checked in Chromium by hiding and showing the page: running → suspended → running.
+
+**What broke:** nothing; 158 tests pass.
+
 ## 2026-12-06 — Loading screen fits phones held upright
 
 **Asked:** the splash was cut off on a phone browser (portrait).
