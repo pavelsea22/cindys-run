@@ -29,7 +29,7 @@ Statuses: `todo`, `done`, `failed`, `blocked`, `hold` (skip).
 - **Notes:**
 
 ### 2. Thrown carrot
-- **Status:** todo
+- **Status:** done
 - **Why:** code shapes in `game/battle/thrown_carrot.gd`.
 - **Prompt:** the same carrot as item 1, lying flat, pointed tip to the right, leaves trailing left.
 - **Layout:** single object.
