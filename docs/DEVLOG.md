@@ -2,6 +2,12 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Art pipeline: style guide and queue
+
+**Me:** want art generated and put into the game without carrying files between ChatGPT and Claude.
+
+**Delegated to Claude:** `art/STYLE.md` (written from the current sprites) and `art/queue.md` (rules for the agent and five first items), on the `art` branch. No art generated and no code changed yet; tests not run.
+
 ## 2026-12-07 — Level 4: the jungle
 
 **Me:** a fourth level, a jungle, with monkeys here and there throwing coconuts at Cindy and Baby Bear. Supplied a sprite sheet.
