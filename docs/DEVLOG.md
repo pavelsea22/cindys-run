@@ -2,6 +2,26 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Art queue: items 1–5
+
+**Asked:** work through `art/queue.md`.
+
+**Done:**
+
+1. **Carrot in the ground** — Generated `carrot_source.png` (upright carrot, tip down, pixel-art style matching Cindy). Wrote `tools/make_carrot.py` (64×128 px). Switched `carrot.gd` from code drawing to `draw_texture_rect`; kept the sprout fallback for the regrow state. See it in any level with a carrot pickup.
+
+2. **Thrown carrot** — Generated `thrown_carrot_source.png` (carrot flat, tip right, leaves left). Wrote `tools/make_thrown_carrot.py` (96×48 px). Added sprite drawing to `thrown_carrot.gd`. See it in the dragon or gorilla boss fight.
+
+3. **Honey pot** — Generated `honey_pot_source.png` (clay pot, golden honey dripping). Wrote `tools/make_honey_pot.py` (72×72 px). Updated `thrown_carrot.gd` and `touch_controls.gd` to use `draw_texture_rect` instead of `draw_honey` code. See it in any boss fight as Baby Bear (the touch throw button also updates).
+
+4. **Title screen heroes** — Replaced `title_heroes_source.png` with new art showing Cindy in her current outfit (blue dress, pink scarf, gold bell) instead of the old bow-and-yellow-scarf design. Ran `make_title_art.py` to rebuild `heroes.png` and `splash.png`. See it on the start screen.
+
+5. **App icon** — Ran `make_icon.py`; existing crop values frame the new Cindy cleanly.
+
+**Tests:** 210/211 passing; the 1 failure is a pre-existing untracked replay drift, unrelated to these changes.
+
+**Export:** `scripts/export_web.sh` could not run — web export templates not installed at the expected path.
+
 ## 2026-12-07 — Art pipeline: style guide and queue
 
 **Me:** want art generated and put into the game without carrying files between ChatGPT and Claude.
