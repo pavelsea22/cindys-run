@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ThrowTuning" format=3]
+
+[ext_resource type="Script" path="res://game/battle/throw_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+range_x = 240.0
+range_up = 208.0
+range_down = 96.0
+cooldown = 0.6
+min_flight = 0.5
+max_flight = 0.8

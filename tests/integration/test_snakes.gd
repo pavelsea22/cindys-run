@@ -56,7 +56,13 @@ func test_baby_bear_is_bitten_too() -> void:
 	assert_signal_emitted(bear, "died")
 
 
+## Walk mode throws at snakes by itself; here that is held off, to check the walking.
+func _no_throwing() -> void:
+	level._throws.enemies.clear()
+
+
 func test_walk_mode_waits_in_front_of_a_snake() -> void:
+	_no_throwing()
 	watch_signals(cindy)
 	cindy.assists.set_mode(Assists.Mode.WALK)
 	_stand(-70)
@@ -67,6 +73,7 @@ func test_walk_mode_waits_in_front_of_a_snake() -> void:
 
 
 func test_walk_mode_clears_it_with_one_jump() -> void:
+	_no_throwing()
 	watch_signals(cindy)
 	cindy.assists.set_mode(Assists.Mode.WALK)
 	_stand(-70)

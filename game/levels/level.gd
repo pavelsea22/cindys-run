@@ -1,7 +1,7 @@
 class_name Level
 extends Node2D
 ## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
-## the exit, the pull-along bubble, story conversations (Piggy), snakes, monkeys, boss fights, HUD, tuning panel and
+## the exit, the pull-along bubble, story conversations (Piggy), snakes, monkeys, throwing at them, boss fights, HUD, tuning panel and
 ## replay recording.
 ##
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
@@ -84,6 +84,7 @@ var _checkpoints: Array[Checkpoint] = []
 var _snakes: Array[Snake] = []
 var _monkeys: Array[Monkey] = []
 var _coconuts: Array[Coconut] = []
+var _throws: EnemyThrows
 var _exits: Array[LevelExit] = []
 ## Story: Piggy (if this level has her), the conversation going on, who is talking.
 var _piggy: Piggy = null
@@ -109,6 +110,10 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group(Monkey.GROUP):
 		if is_ancestor_of(node):
 			_monkeys.append(node)
+	_throws = EnemyThrows.new()
+	_throws.enemies.append_array(_snakes)
+	_throws.enemies.append_array(_monkeys)
+	add_child(_throws)
 	for node in get_tree().get_nodes_in_group(LevelExit.GROUP):
 		if is_ancestor_of(node):
 			_exits.append(node)
@@ -289,7 +294,10 @@ func _physics_process(dt: float) -> void:
 	_update_story()
 	_update_snakes(dt)
 	_update_monkeys(dt)
+	_throws.step(dt, players, battle)
 	_update_battle(dt)
+	if _touch:
+		_touch.show_throw(_throws.anyone_in_range(players) or (battle != null and battle.anyone_fighting()))
 	_update_bubbles(dt)
 	_check_exit()
 
@@ -528,8 +536,6 @@ func _update_battle(dt: float) -> void:
 	elif not fighting:
 		_camera.targets.erase(battle.boss)
 	_frame_grand_door()
-	if _touch:
-		_touch.show_throw(fighting)
 
 
 func _on_boss_beaten() -> void:
@@ -642,7 +648,7 @@ func _process(_dt: float) -> void:
 				lines.append("Baby Bear: press your jump button to join")
 		else:
 			lines.append("Player 2: press Up or gamepad 2 jump to join as Baby Bear")
-	if battle and battle.anyone_fighting() and not touch_mode:
+	if not touch_mode and ((battle and battle.anyone_fighting()) or _throws.anyone_in_range(players)):
 		lines.append("Hold F to throw carrots (Baby Bear throws honey with /, gamepad: X)")
 	for p in players:
 		var line := p.character.display_name

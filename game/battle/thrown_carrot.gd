@@ -1,9 +1,9 @@
 class_name ThrownCarrot
 extends Node2D
-## A carrot lobbed at a boss (Baby Bear's is a pot of `honey`; it behaves the same). It always arrives (aiming is not the skill here; dodging
+## A carrot lobbed at a boss, snake or monkey (Baby Bear's is a pot of `honey`; it behaves the same). It always arrives (aiming is not the skill here; dodging
 ## is), so it is an arc from the thrower to the target, bending to follow if the target moves.
 ## Thrown with her back to the boss it is `loose`: it flies the way she faces and misses him.
-## Moved by BossBattle.
+## Moved by BossBattle or EnemyThrows.
 
 const GRAVITY := 900.0
 ## Roughly how fast it travels across, and the shortest and longest it may take.
@@ -21,11 +21,12 @@ var loose := false
 var honey := false
 
 
-static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
+## `seconds`: how long to take; 0 = by distance (flight_time).
+static func create(from: Vector2, to: Vector2, seconds: float = 0.0) -> ThrownCarrot:
 	var c := ThrownCarrot.new()
 	c.position = from
 	c.target = to
-	c.flight_left = flight_time(from, to)
+	c.flight_left = seconds if seconds > 0.0 else flight_time(from, to)
 	c.velocity = launch_velocity(from, to, c.flight_left)
 	return c
 

@@ -12,7 +12,7 @@ var jump_held: bool = false
 ## to pick an answer (W / S, Up / Down, D-pad). W and Up are also jump keys, so a jump
 ## pressed together with up/down is a step, not a pick.
 var move_y: float = 0.0
-## True while the throw button is down (carrots, in the dragon fight). Movement ignores it.
+## True while the throw button is down (carrots and honey). Movement ignores it.
 var throw_held: bool = false
 
 

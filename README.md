@@ -24,17 +24,21 @@ In a browser: **https://pavelsea22.github.io/cindys-run/** (rebuilt by CI on eve
 | Move | A / D, or gamepad 1 | ← / →, or gamepad 2 |
 | Jump | W or Space, or gamepad A | ↑, or gamepad A |
 | Join | always in | press jump |
-| Throw in boss fights (Cindy carrots, Baby Bear honey) | F, or gamepad X (hold) | /, or gamepad X (hold) |
+| Throw at enemies and bosses (Cindy carrots, Baby Bear honey) | F, or gamepad X (hold) | /, or gamepad X (hold) |
 
 The game opens maximized; resize the window and everything scales. Esc (or the small Menu button top-right) opens the menu: carrot power length (3–15 s), each player's Normal / Easy / Walk, music, story and jump trail; settings are saved on the device. F1 (fn + F1 on a Mac) shows the tuning panel, T (or the menu) turns jump trails on and off; they are off by default, 1 / 2 step through each player's easy mode (off → easy → easy + walk → off; with walk, the character walks by itself and stops at pits, so jump is the only button needed), R resets positions, − / = shrink or grow the debug text, and C starts or stops recording a replay.
 
 ## Snakes
 
-Level 2 has four snakes on the ground. Touch one and it bites: you float up as an angel and come back at the last flag. Jump over them, or **land on one to kill it** (you bounce off). With Walk on, your character stops in front of one and waits for a jump.
+Level 2 has four snakes on the ground. Touch one and it bites: you float up as an angel and come back at the last flag. Jump over them, or **land on one to kill it** (you bounce off), or throw at it from a distance (see below). With Walk on, your character throws by itself.
+
+## Throwing at enemies
+
+With a snake or monkey nearby, hold the throw button: Cindy lobs a carrot (Baby Bear a pot of honey) in an arc at the nearest one in front of you, and a hit kills it. With your back turned it flies the way you face. On touch screens the throw button appears when something is in range. With Walk on, throws happen by themselves. The range and arc are in `game/tuning/throw.tres`.
 
 ## Monkeys (Level 4, the jungle)
 
-Level 4 is a jungle with monkeys up in the palm trees. When you come close, one lifts a coconut and lobs it at where you are standing: **keep moving**. A hit sends you up as an angel, back to the last flag. Monkeys can't be hit back. At the end waits the **Gorilla** (press **G**, or Menu → Gorilla). It is a boss fight like the others: he beats his chest, then takes turns between a high lobbed coconut (step aside) and a low rolling one (jump). Carrots and honey break his coconuts. Twenty-four hits and he leaps away. With Walk on he only rolls them. His numbers are in `game/tuning/gorilla_battle.tres`. With Walk on, they leave a player alone while it waits to jump. Their numbers are in `game/tuning/monkey.tres`.
+Level 4 is a jungle with monkeys up in the palm trees. When you come close, one lifts a coconut and lobs it at where you are standing: **keep moving**. A hit sends you up as an angel, back to the last flag. Throw back to knock them out of their trees. At the end waits the **Gorilla** (press **G**, or Menu → Gorilla). It is a boss fight like the others: he beats his chest, then takes turns between a high lobbed coconut (step aside) and a low rolling one (jump). Carrots and honey break his coconuts. Twenty-four hits and he leaps away. With Walk on he only rolls them. His numbers are in `game/tuning/gorilla_battle.tres`. With Walk on, they leave a player alone while it waits to jump. Their numbers are in `game/tuning/monkey.tres`.
 
 ## The dragon
 

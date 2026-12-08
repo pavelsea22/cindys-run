@@ -25,7 +25,7 @@ const JUMP_ZONE_X := 0.55
 const TOP_BAR_Y := 0.2
 
 var two_player := false
-## The throw buttons are only there during the dragon fight (set_throw).
+## The throw buttons are only there in a boss fight or near a snake or monkey (set_throw).
 var throw_shown := false
 var view_size := Vector2(960, 540)
 var buttons: Array[TouchButton] = []

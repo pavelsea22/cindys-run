@@ -3,7 +3,8 @@ class_name Snake
 extends Node2D
 ## A snake coiled on the ground. Touch it and it bites: the player floats up as an angel
 ## and respawns at the checkpoint. Land on it from above and it is killed instead (stars, then
-## gone for the rest of the level). It turns to face whoever is nearest and hisses when they are close.
+## gone for the rest of the level). A thrown carrot or honey pot
+## kills it too. It turns to face whoever is nearest and hisses when they are close.
 ## The walk assist stops in front of one, as at a pit. Place with origin on the floor.
 ##
 ## Art: assets/characters/snake.png, made by tools/make_snake.py.
@@ -55,6 +56,16 @@ func stomped_by(player_center: Vector2, velocity: Vector2, on_floor: bool) -> bo
 		return false
 	var top := Rect2(global_position + Vector2(-STOMP_SIZE.x / 2.0, -STOMP_SIZE.y), STOMP_SIZE)
 	return top.intersects(Rect2(player_center - PlayerController.HITBOX / 2.0, PlayerController.HITBOX))
+
+
+## Where throws are aimed.
+func aim_point() -> Vector2:
+	return global_position + Vector2(0, -10)
+
+
+## What a thrown carrot has to touch.
+func hit_rect() -> Rect2:
+	return Rect2(global_position + Vector2(-STOMP_SIZE.x / 2.0, -STOMP_SIZE.y), STOMP_SIZE)
 
 
 func kill() -> void:

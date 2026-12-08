@@ -184,7 +184,7 @@ func _draw_pad() -> void:
 				_pad.draw_string(font, c + Vector2(-w / 2.0, -b.radius - size * 0.5), label, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(1, 1, 1, 0.8))
 
 
-## The throw button comes and goes with the dragon fight.
+## The throw button comes and goes with boss fights and with enemies in range.
 func show_throw(on: bool) -> void:
 	if state.throw_shown != on:
 		state.set_throw(on)

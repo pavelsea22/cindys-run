@@ -1,8 +1,9 @@
 @tool
 class_name Monkey
 extends Node2D
-## A monkey on a branch, throwing coconuts at whoever comes into range. It can't be touched or
-## beaten. Place with origin at the bottom middle of the branch, up in the air; `perch_height`
+## A monkey on a branch, throwing coconuts at whoever comes into range. Touching it does nothing, but a
+## thrown carrot or honey pot knocks it off: it tumbles down and is gone for the rest of the level.
+## Place with origin at the bottom middle of the branch, up in the air; `perch_height`
 ## is how far below the floor is (its palm tree reaches down to it).
 ##
 ## Art: assets/characters/monkey.png, made by tools/make_monkey.py; the palm is from the jungle
@@ -23,12 +24,21 @@ const PALM_CROWN_X := 0.04
 ## Where the coconut leaves from, facing right.
 const HAND := Vector2(30, -34)
 const FOLLOW_THROUGH_SECONDS := 0.45
+## What a thrown carrot has to touch (generous), from the origin.
+const HIT_RECT := Rect2(-22, -56, 44, 52)
+## Knocked off: how long the tumble shows, the last part fading, and how it falls.
+const DEATH_SECONDS := 0.9
+const FADE_SECONDS := 0.3
+const FALL_GRAVITY := 600.0
+const FALL_HOP := 120.0
 
 @export var perch_height := 128.0
 
 var tuning: MonkeyTuning
 ## -1 = facing left, 1 = facing right.
 var facing := -1
+var dead := false
+var _dead_for := 0.0
 var _sprite: Texture2D
 var _time := 0.0
 ## Time until the next throw (counts down only with someone in range).
@@ -50,15 +60,37 @@ func _ready() -> void:
 	_time = fmod(position.x * 0.017, 1.0)
 
 
+## Where throws are aimed.
+func aim_point() -> Vector2:
+	return global_position + HIT_RECT.get_center()
+
+
+func hit_rect() -> Rect2:
+	return Rect2(global_position + HIT_RECT.position, HIT_RECT.size)
+
+
+func kill() -> void:
+	dead = true
+	_dead_for = 0.0
+	_aiming = false
+	_thrown = 0.0
+	queue_redraw()
+
+
 ## Can it throw at a player centered here?
 func can_reach(player_center: Vector2) -> bool:
 	var to := player_center - global_position
-	return absf(to.x) <= tuning.throw_range and to.y > -64.0 and to.y < perch_height + 96.0
+	return not dead and absf(to.x) <= tuning.throw_range and to.y > -64.0 and to.y < perch_height + 96.0
 
 
 ## One physics tick. `target`: who to throw at, or null. Returns the coconut, on the tick it is thrown.
 func step(dt: float, target: PlayerController) -> Coconut:
 	_time += dt
+	if dead:
+		if _dead_for < DEATH_SECONDS:
+			_dead_for += dt
+			queue_redraw()
+		return null
 	_thrown = maxf(_thrown - dt, 0.0)
 	var shows := Vector3i(frame().x, frame().y, facing)
 	if shows != _drawn:
@@ -98,7 +130,16 @@ func _draw() -> void:
 	var tree_height := (perch_height + 40.0) / (1.0 - PALM_CROWN)
 	LevelArt.stand(self, "jungle", "palm_small",
 			Vector2(22.0 - PALM_CROWN_X * tree_height, perch_height + 4.0), tree_height)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))  # the sheet faces right
-	draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE, CELL * SPRITE_SCALE),
-			Rect2(Vector2(frame()) * CELL, CELL))
+	if not dead:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))  # the sheet faces right
+		draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE, CELL * SPRITE_SCALE),
+				Rect2(Vector2(frame()) * CELL, CELL))
+	elif _dead_for < DEATH_SECONDS:
+		# A little hop, then a spinning fall, branch and all.
+		var middle := Vector2(0, -FOOT.y * SPRITE_SCALE / 2.0)
+		var drop := Vector2(0, -FALL_HOP * _dead_for + FALL_GRAVITY * _dead_for * _dead_for / 2.0)
+		var alpha := clampf((DEATH_SECONDS - _dead_for) / FADE_SECONDS, 0.0, 1.0)
+		draw_set_transform(middle + drop, -facing * 5.0 * _dead_for, Vector2(facing, 1))
+		draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE - middle, CELL * SPRITE_SCALE),
+				Rect2(Vector2(frame()) * CELL, CELL), Color(1, 1, 1, alpha))
 	draw_set_transform(Vector2.ZERO)

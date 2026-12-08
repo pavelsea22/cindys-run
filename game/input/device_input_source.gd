@@ -4,7 +4,7 @@ extends InputSource
 ## Player 1: A/D to move, W or Space to jump, gamepad 0.
 ## Player 2: arrow keys to move, Up (or Enter) to jump, gamepad 1.
 ## W/S and Up/Down also give move_y, for picking answers in conversations.
-## Throw (dragon fight): F for player 1, / for player 2, or gamepad X.
+## Throw: F for player 1, / for player 2, or gamepad X.
 
 const STICK_DEADZONE := 0.3
 
