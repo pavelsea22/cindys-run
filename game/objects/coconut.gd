@@ -1,7 +1,8 @@
 class_name Coconut
 extends BossShot
-## A monkey's coconut: lobbed at where a player is standing, cracks open where it lands.
-## Step out from under it.
+## A coconut, thrown by a monkey or the gorilla. Normally lobbed at where a player is standing:
+## step out from under it. The gorilla also rolls them in low, to be jumped over. Either way it
+## cracks open. In a boss fight, a thrown carrot or honey pot breaks it in mid-air.
 
 const NUT_PATH := "res://assets/characters/coconut.png"
 const SPLAT_PATH := "res://assets/characters/coconut_splat.png"
@@ -13,10 +14,16 @@ const SIZE := 20.0
 ## What hurts (smaller than the picture, to be forgiving).
 const HIT_SIZE := Vector2(16, 16)
 const GRAVITY := 500.0
+## A carrot this close breaks it (generous).
+const BREAK_DISTANCE := 20.0
+## A low one's height above the floor, and how fast it gets down to it.
+const ROLL_HEIGHT := 12.0
+const DROP_SPEED := 180.0
 
 var velocity := Vector2.ZERO
 ## World y of the floor, where it cracks.
 var floor_y := 0.0
+var low := false
 var _splatting := -1.0
 var _nut: Texture2D
 var _splat: Texture2D
@@ -28,6 +35,15 @@ static func lob(from: Vector2, to: Vector2, seconds: float, p_floor_y: float) ->
 	c.position = from
 	c.floor_y = p_floor_y
 	c.velocity = (to - from) / seconds - Vector2(0, GRAVITY) * seconds / 2.0
+	return c
+
+
+static func roll(from: Vector2, speed: float, p_floor_y: float) -> Coconut:
+	var c := Coconut.new()
+	c.position = from
+	c.floor_y = p_floor_y
+	c.velocity = Vector2(-speed, 0)
+	c.low = true
 	return c
 
 
@@ -46,6 +62,11 @@ func step(dt: float) -> void:
 	if is_splatting():
 		_splatting += dt
 		return
+	if low:
+		position.x += velocity.x * dt
+		position.y = move_toward(position.y, floor_y - ROLL_HEIGHT, DROP_SPEED * dt)
+		rotation -= 10.0 * dt
+		return
 	position += velocity * dt + Vector2(0, GRAVITY) * dt * dt / 2.0
 	velocity.y += GRAVITY * dt
 	rotation += 6.0 * dt * signf(velocity.x)
@@ -56,6 +77,10 @@ func step(dt: float) -> void:
 
 func hits(player_center: Vector2) -> bool:
 	return not is_splatting() and _overlaps(HIT_SIZE, player_center)
+
+
+func broken_by(thrown_at: Vector2) -> bool:
+	return not is_splatting() and position.distance_to(thrown_at) < BREAK_DISTANCE
 
 
 func burst() -> bool:

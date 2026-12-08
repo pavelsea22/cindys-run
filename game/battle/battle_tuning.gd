@@ -1,6 +1,7 @@
 class_name BattleTuning
 extends Resource
-## Every number that shapes a boss fight: game/tuning/dragon_battle.tres and snowman_battle.tres.
+## Every number that shapes a boss fight: game/tuning/dragon_battle.tres, snowman_battle.tres
+## and gorilla_battle.tres.
 ## Distances are in pixels (one block = 32 px), times in seconds.
 
 @export_group("Life")
@@ -24,7 +25,7 @@ extends Resource
 @export_range(0.2, 3.0, 0.1) var attack_windup: float = 0.8
 @export_range(50.0, 500.0, 5.0) var shot_speed: float = 170.0
 
-## Snowballs only: how long a lob is in the air.
+## Snowman and gorilla: how long a lob is in the air.
 @export_range(0.5, 3.0, 0.1) var lob_seconds: float = 1.1
 
 @export_group("Flying")

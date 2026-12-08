@@ -6,7 +6,7 @@ extends CanvasLayer
 ##
 ## Rows: carrot power length (− / +, GameSettings.CARROT_MIN..MAX seconds), each player's
 ## Normal / Easy / Walk, music on/off, story on/off (Piggy), jump trail on/off, and a last row with Back to game
-## and Dragon / Snowman (shortcuts straight to a fight). Level owns the actions; the menu
+## and Dragon / Snowman / Gorilla (shortcuts straight to a fight). Level owns the actions; the menu
 ## shows their state (refresh) and asks for changes through signals.
 
 signal easy_requested(player: int)
@@ -94,9 +94,9 @@ func _ready() -> void:
 
 	var last := HBoxContainer.new()
 	box.add_child(last)
-	_back = _button(last, "Back to game", close)
+	_back = _button(last, "Back", close)
 	_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for boss: Array in [["Dragon!", Level.DRAGON_LEVEL], ["Snowman!", Level.SNOWMAN_LEVEL]]:
+	for boss: Array in [["Dragon", Level.DRAGON_LEVEL], ["Snowman", Level.SNOWMAN_LEVEL], ["Gorilla", Level.GORILLA_LEVEL]]:
 		_bosses.append(_button(last, boss[0], func() -> void:
 			close()
 			boss_requested.emit(boss[1])))

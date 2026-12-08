@@ -8,7 +8,9 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Delegated to Claude:** cutting the sheet (`tools/make_monkey.py`), the level layout (`tools/levels/level_04.txt`), a jungle backdrop drawn in code, seven monkeys and their coconuts.
 
-**Choices Claude made, to revisit:** one coconut hit is a death (angel); monkeys can't be defeated; they don't throw at a Walk-mode player who is standing still; no boss in this level.
+**Choices Claude made, to revisit:** one coconut hit is a death (angel); monkeys can't be defeated; they don't throw at a Walk-mode player who is standing still.
+
+**Later:** I supplied a gorilla sheet: a boss at the end of the jungle who throws coconuts. Claude added the arena, alternating high lobs and low rolls, the G shortcut, and let carrots and honey break his coconuts; he takes 24 hits.
 
 ## 2026-12-07 — Snakes in Level 2
 

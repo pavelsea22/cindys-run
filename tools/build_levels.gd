@@ -8,7 +8,7 @@ extends SceneTree
 ##
 ## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
 ## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door (the grand one, if the level has a boss),
-## 'c' carrot, 'D' the dragon, 'S' the snowman, 'z' a snake, 'm' a monkey (up in the air), 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
+## 'c' carrot, 'D' the dragon, 'S' the snowman, 'G' the gorilla, 'z' a snake, 'm' a monkey (up in the air), 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
 
@@ -151,7 +151,7 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	var carrot_scene: PackedScene = load("res://game/objects/carrot.tscn")
 	var piggy_scene: PackedScene = load("res://game/objects/piggy.tscn")
 	var checkpoints := 0
-	var boss_scenes := {"D": "Dragon", "S": "Snowman"}
+	var boss_scenes := {"D": "Dragon", "S": "Snowman", "G": "Gorilla"}
 	var carrots := 0
 	var snakes := 0
 	var monkeys := 0
@@ -194,11 +194,11 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 				"E":
 					var ex := exit_scene.instantiate()
 					ex.name = "Exit"
-					ex.set("grand", LAYOUT.any(func(l: String) -> bool: return "D" in l or "S" in l))  # behind a boss
+					ex.set("grand", LAYOUT.any(func(l: String) -> bool: return "D" in l or "S" in l or "G" in l))  # behind a boss
 					ex.position = floor_point
 					root.add_child(ex)
 					ex.owner = root
-				"D", "S":
+				"D", "S", "G":
 					var boss_name: String = boss_scenes[ch]
 					var boss: Node2D = load("res://game/objects/%s.tscn" % boss_name.to_lower()).instantiate()
 					boss.name = boss_name

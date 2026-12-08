@@ -10,7 +10,7 @@ extends Node2D
 ## Keys: Esc menu · F1 tuning panel · T trails · 1 / 2 easy mode · R reset (or replay after the exit)
 ## · - / = debug text size · C start/stop recording a replay · L next scene (levels and test room)
 ## · M show/hide touch controls (they show by themselves on touch screens) · N music on/off
-## · B straight to the dragon · V straight to the snowman.
+## · B / V / G straight to the dragon / snowman / gorilla.
 
 signal completed
 
@@ -23,9 +23,10 @@ const BUBBLE_DELAY := 0.5
 const JOIN_SECONDS := 10.0
 ## A new bubble appears this far from the leader (on screen), then floats in.
 const BUBBLE_START_DISTANCE := 420.0
-## Where the B and V shortcuts go.
+## Where the B, V and G shortcuts go.
 const DRAGON_LEVEL := "res://game/levels/level_02.tscn"
 const SNOWMAN_LEVEL := "res://game/levels/level_03.tscn"
+const GORILLA_LEVEL := "res://game/levels/level_04.tscn"
 const SKY_COLOR := Color(0.62, 0.86, 0.96)
 ## Camera zoom while touch controls are showing: phones are small, so show less, bigger.
 const TOUCH_ZOOM := 1.6
@@ -546,7 +547,7 @@ func _frame_grand_door() -> void:
 			_camera.targets.erase(exit)
 
 
-## A shortcut (B or V, or the menu's boss buttons): load the boss's level afresh, at the fight.
+## A shortcut (B, V or G, or the menu's boss buttons): load the boss's level afresh, at the fight.
 func go_to_boss(scene_path: String) -> void:
 	if recorder.is_active():
 		return
@@ -626,9 +627,9 @@ func _process(_dt: float) -> void:
 		lines.append(level_name)
 	elif OS.has_feature("web"):
 		# Browser build: tuning and recording can't save there, so only show the play keys.
-		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   B dragon   V snowman   N music" % level_name)
+		lines.append("%s   Esc menu   1/2 easy mode   R reset   L next level   B/V/G bosses   N music" % level_name)
 	else:
-		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   B dragon   V snowman   N music" % level_name)
+		lines.append("%s   Esc menu   F1 tuning   T trails   1/2 easy   R reset   -/= text   C record   L next   B/V/G bosses   N music" % level_name)
 	if players.size() < 2 and _p2_source and can_join():
 		if touch_mode:
 			if TouchControls.two_player:
@@ -697,6 +698,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			go_to_boss(DRAGON_LEVEL)
 		KEY_V:
 			go_to_boss(SNOWMAN_LEVEL)
+		KEY_G:
+			go_to_boss(GORILLA_LEVEL)
 		KEY_M:
 			if _touch:
 				_touch.toggle_forced()

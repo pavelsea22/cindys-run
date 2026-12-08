@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BattleTuning" format=3]
+
+[ext_resource type="Script" path="res://game/battle/battle_tuning.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+player_health = 5
+boss_health = 24
+boss_keeps_damage = true
+safe_time = 1.5
+throw_cooldown = 0.6
+attack_interval = 2.4
+attack_windup = 0.9
+shot_speed = 200.0
+lob_seconds = 1.1
+fly_chance = 0.0
