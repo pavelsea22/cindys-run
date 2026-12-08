@@ -19,7 +19,7 @@ Statuses: `todo`, `done`, `failed`, `blocked`, `hold` (skip).
 ## Items
 
 ### 1. Carrot in the ground
-- **Status:** todo
+- **Status:** done
 - **Why:** drawn with code shapes in `game/objects/carrot.gd`. Small and static, so it is the test run for the pipeline.
 - **Prompt:** one plump orange carrot planted upright, tip in the ground, leafy green top.
 - **Layout:** single object.

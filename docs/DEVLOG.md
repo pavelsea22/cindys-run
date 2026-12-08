@@ -366,3 +366,11 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 **Later in session 1:** on a Mac, Godot 4.7 runs the game embedded in the editor at a fixed size, and stretch scaling made the tuning panel huge once the game was enlarged. Added `UnscaledLayer` so debug UI stays at normal size while the world scales; the game now opens maximized; adopted the editor's formatting of `project.godot`.
 
 **Next:** tune the feel by hand; then record replay tests that lock it.
+
+## 2026-12-07 — Thrown carrot source art
+
+Created the requested transparent PNG of the carrot lying horizontally, with the leaves on the left and the tip on the right. Verified the PNG has an alpha channel. `scripts/test.sh` reported 201 passing and 10 failing tests, with Godot user-data write errors and drift at tick zero in `rec_20261205_170352.json`.
+
+## 2026-12-07 — Honey pot source art
+
+Created the requested clay honey pot sprite with golden honey dripping over the rim, using Cindy and Baby Bear as style references. Saved and verified the transparent source PNG. `scripts/test.sh` reported 201 passing and 10 failing tests, with Godot user-data write errors and replay drift at tick zero in `rec_20261205_170352.json`.
