@@ -1,7 +1,7 @@
 class_name Autopilot
 extends InputSource
 ## Test helper: a very simple player that runs right and does a full jump whenever there is
-## a wall or a gap just ahead. If it can finish a level, the level's main route is beatable
+## a wall, a gap or a snake just ahead. If it can finish a level, the level's main route is beatable
 ## with the current tuning. (A crude, cheap stand-in for the shelved beatability bot.)
 
 const JUMP_TICKS := 26
@@ -33,7 +33,9 @@ func next_frame() -> InputFrame:
 		# the body ends.
 		var gap_ahead := not _solid(feet + Vector2(PlayerController.HITBOX.x / 2.0 + 2, 8))
 		var wall_ahead := _solid(player.global_position + Vector2(30, 0))
-		if gap_ahead or wall_ahead:
+		var snake_ahead := player.get_tree().get_nodes_in_group(Snake.GROUP).any(
+				func(s: Snake) -> bool: return s.is_ahead(player.global_position, 1, 24.0))
+		if gap_ahead or wall_ahead or snake_ahead:
 			_hold = JUMP_TICKS
 	var held := _hold > 0
 	if _hold > 0:

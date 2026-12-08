@@ -8,7 +8,7 @@ extends SceneTree
 ##
 ## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
 ## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door (the grand one, if the level has a boss),
-## 'c' carrot, 'D' the dragon, 'S' the snowman, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
+## 'c' carrot, 'D' the dragon, 'S' the snowman, 'z' a snake, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
 
@@ -151,6 +151,8 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	var checkpoints := 0
 	var boss_scenes := {"D": "Dragon", "S": "Snowman"}
 	var carrots := 0
+	var snakes := 0
+	var snake_scene: PackedScene = load("res://game/objects/snake.tscn")
 	const T := 32.0
 
 	for row in LAYOUT.size():
@@ -199,6 +201,13 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 					boss.position = floor_point
 					root.add_child(boss)
 					boss.owner = root
+				"z":
+					snakes += 1
+					var snake := snake_scene.instantiate()
+					snake.name = "Snake%d" % snakes
+					snake.position = floor_point
+					root.add_child(snake)
+					snake.owner = root
 				"P":
 					var piggy := piggy_scene.instantiate()
 					piggy.name = "Piggy"

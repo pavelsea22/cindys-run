@@ -126,7 +126,7 @@ func _physics_process(dt: float) -> void:
 		var brake := not is_on_floor() and velocity.y > 0.0 \
 				and _ground_below(0.0, AIR_PROBE_DEPTH) \
 				and not _ground_below(HITBOX.x / 2.0 + AIR_BRAKE_LOOKAHEAD, AIR_PROBE_DEPTH)
-		frame = _walk.apply(frame, is_on_floor(), _ground_ahead(), state.jumping, brake, hold_ground)
+		frame = _walk.apply(frame, is_on_floor(), _ground_ahead() and not _snake_ahead(), state.jumping, brake, hold_ground)
 		velocity.x = AutoWalk.launch_speed(frame, is_on_floor(), velocity.x, character.tuning.run_speed)
 
 	state.velocity = velocity
@@ -166,6 +166,12 @@ func facing() -> int:
 ## (Steps down are fine to walk off; deeper drops count as pits.)
 func _ground_ahead() -> bool:
 	return _ground_below(HITBOX.x / 2.0 + 6.0, PROBE_DEPTH)
+
+
+## A snake just ahead on the floor: the walk assist waits there for a jump, as at a pit.
+func _snake_ahead() -> bool:
+	return get_tree().get_nodes_in_group(Snake.GROUP).any(
+			func(s: Snake) -> bool: return s.is_ahead(global_position, _walk.direction, 28.0))
 
 
 ## Is there anything solid in a thin column starting at the feet, `ahead` px in the walking

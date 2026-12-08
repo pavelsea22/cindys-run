@@ -1,7 +1,7 @@
 class_name AutoWalk
 extends RefCounted
 ## Easy-mode "walk" assist: turns one button into enough to play. The character walks on its
-## own, stops at the edge of a pit, and a tap of jump gives a full jump that carries forward.
+## own, stops at the edge of a pit (or in front of a snake), and a tap of jump gives a full jump that carries forward.
 ## Arrow keys still steer (and set the walking direction). Pure, so it is unit tested;
 ## PlayerController supplies whether there is ground ahead.
 

@@ -1,0 +1,73 @@
+extends GutTest
+## Snakes in the real Level 2. (That the level can still be finished, normally and with one
+## button, is covered by tests/levels.)
+
+var level: Level
+var cindy: PlayerController
+var snake: Snake
+
+
+func before_each() -> void:
+	level = load("res://game/levels/level_02.tscn").instantiate()
+	level.auto_spawn = false
+	add_child_autofree(level)
+	snake = level.get_node("Snake2")
+	cindy = level.spawn_player(0, InputSource.new())
+	await wait_physics_frames(3)
+
+
+func _stand(offset: float) -> void:
+	cindy.global_position = snake.global_position + Vector2(offset, -PlayerController.HITBOX.y / 2.0)
+	cindy.reset_physics_interpolation()
+
+
+func test_level_two_has_snakes() -> void:
+	assert_eq(level._snakes.size(), 4)
+
+
+func test_stepping_on_a_snake_kills_and_respawns() -> void:
+	watch_signals(cindy)
+	var start := cindy.spawn_position
+	_stand(0)
+	await wait_physics_frames(3)
+	assert_signal_emitted(cindy, "died")
+	assert_almost_eq(cindy.global_position.x, start.x, 4.0)
+	assert_not_null(level.get_node_or_null("Tombstone_cindy"))
+
+
+func test_standing_next_to_one_is_safe() -> void:
+	watch_signals(cindy)
+	_stand(-40)
+	await wait_physics_frames(30)
+	assert_signal_not_emitted(cindy, "died")
+	assert_eq(snake.facing, -1)
+
+
+func test_baby_bear_is_bitten_too() -> void:
+	var bear := level.spawn_player(1, InputSource.new(), CharacterDef.baby_bear())
+	watch_signals(bear)
+	bear.global_position = snake.global_position + Vector2(0, -PlayerController.HITBOX.y / 2.0)
+	await wait_physics_frames(3)
+	assert_signal_emitted(bear, "died")
+
+
+func test_walk_mode_waits_in_front_of_a_snake() -> void:
+	watch_signals(cindy)
+	cindy.assists.set_mode(Assists.Mode.WALK)
+	_stand(-70)
+	await wait_physics_frames(90)
+	assert_signal_not_emitted(cindy, "died")
+	assert_lt(cindy.global_position.x, snake.global_position.x - 20.0)
+	assert_almost_eq(cindy.velocity.x, 0.0, 1.0)
+
+
+func test_walk_mode_clears_it_with_one_jump() -> void:
+	watch_signals(cindy)
+	cindy.assists.set_mode(Assists.Mode.WALK)
+	_stand(-70)
+	await wait_physics_frames(60)
+	var frames: Array[InputFrame] = [InputFrame.make(0, true, true)]
+	cindy.input_source = ReplayInputSource.from_frames(frames)
+	await wait_physics_frames(90)
+	assert_signal_not_emitted(cindy, "died")
+	assert_gt(cindy.global_position.x, snake.global_position.x + 30.0)

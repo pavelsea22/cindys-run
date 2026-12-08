@@ -8,6 +8,7 @@ for a 7-year-old, so the main route (the lowest walkable surface) must keep to:
   - a 2-block (or shorter) gap at most 1 block up
   - after stepping down, at least 5 blocks of ground before the next gap (players, and the
     test autopilot, tend to jump off the higher step and overshoot short landings)
+a snake (z) needs 4 blocks of flat ground on each side to jump from and land on
 plus one spawn per player, at least one checkpoint and exactly one exit.
 
     python3 tools/check_layouts.py            # all layouts; exit code 1 on problems
@@ -31,6 +32,13 @@ def problems_in(rows):
                 break
         surf.append(s)
     out, prev, gap = [], None, 0
+    for r, row in enumerate(rows):
+        for c, ch in enumerate(row):
+            if ch != 'z':
+                continue
+            flat = all(0 <= x < w and rows[r + 1][x] in '#=' and rows[r][x] not in '#=' for x in range(c - 4, c + 5))
+            if not flat:
+                out.append(f"block {c + 1}: snake without 4 blocks of flat ground each side")
     for i, s in enumerate(surf):
         if s is None:
             gap += 1

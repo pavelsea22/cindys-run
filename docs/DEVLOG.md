@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Snakes in Level 2
+
+**Me:** snakes on the ground in Level 2; stepping on one means a bite and death, for either character. Supplied a snake sprite sheet.
+
+**Delegated to Claude:** cutting the sheet (`tools/make_snake.py`), placing four snakes (it widened three short flats of Level 2 to make room to jump them), and making Walk mode stop in front of them.
+
+**Choices Claude made, to revisit:** a bite leaves a tombstone like a fall (not the battle angel); Easy mode dies too; snakes don't move; the sheet's "stunned" frames are unused.
+
 ## 2026-12-07 — The Evil Snowman
 
 **Me:** supplied a snowman sprite sheet. A new boss at the end of Level 3 who throws snowballs at Cindy.

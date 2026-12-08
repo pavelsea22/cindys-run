@@ -1,7 +1,7 @@
 class_name Level
 extends Node2D
 ## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
-## the exit, the pull-along bubble, story conversations (Piggy), boss fights, HUD, tuning panel and
+## the exit, the pull-along bubble, story conversations (Piggy), snakes, boss fights, HUD, tuning panel and
 ## replay recording.
 ##
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
@@ -74,6 +74,7 @@ var _status := ""
 var _status_until := 0.0
 var _behind_time: Dictionary = {}  # PlayerController -> seconds out of reach
 var _checkpoints: Array[Checkpoint] = []
+var _snakes: Array[Snake] = []
 var _exits: Array[LevelExit] = []
 ## Story: Piggy (if this level has her), the conversation going on, who is talking.
 var _piggy: Piggy = null
@@ -93,6 +94,9 @@ func _ready() -> void:
 		if is_ancestor_of(node):
 			_checkpoints.append(node)
 			node.reached.connect(_on_checkpoint_reached)
+	for node in get_tree().get_nodes_in_group(Snake.GROUP):
+		if is_ancestor_of(node):
+			_snakes.append(node)
 	for node in get_tree().get_nodes_in_group(LevelExit.GROUP):
 		if is_ancestor_of(node):
 			_exits.append(node)
@@ -266,6 +270,7 @@ func _physics_process(dt: float) -> void:
 		_stop_recording()
 
 	_update_story()
+	_update_snakes(dt)
 	_update_battle(dt)
 	_update_bubbles(dt)
 	_check_exit()
@@ -353,6 +358,19 @@ func _complete() -> void:
 		_banner.show_message("Level complete!", "%s\n%s jump to play again" % [time, verb])
 	_banner.layout_in(_hud_layer.layer_size())
 	completed.emit()
+
+
+# --- Snakes -----------------------------------------------------------------------------------
+
+## Anyone who touches a snake is bitten: they die (tombstone) and respawn.
+func _update_snakes(dt: float) -> void:
+	for snake in _snakes:
+		snake.step(dt, players)
+		for p in players:
+			if not p.is_bubbled() and not p.is_dying() and snake.bites(p.global_position):
+				snake.strike()
+				p.die()
+				_set_status("%s was bitten!" % p.character.display_name)
 
 
 # --- Story: talking with Piggy ----------------------------------------------------------------
