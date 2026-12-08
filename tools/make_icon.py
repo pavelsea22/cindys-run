@@ -15,8 +15,9 @@ SIZE = 1024
 CROP = (118, 0, 708, 590)
 SKY_TOP = (33, 152, 253)
 SKY_BOTTOM = (120, 200, 255)
-# A sparkle of Baby Bear's that pokes into the crop (heroes.png coordinates): erased.
-ERASE = (640, 130, 708, 270)
+# Sparkles that poke into the crop (heroes.png coordinates): erased.
+# Two clusters: x 604–707 y 151–272 (large star) and x 680–707 y 287–341 (lower sliver).
+ERASE = (600, 148, 708, 345)
 # Leave room at the edges: iOS rounds the corners off.
 MARGIN = 0.07
 

@@ -29,12 +29,14 @@ static var two_player := false
 static var forced_visible := false
 
 const HONEY_SPRITE_PATH := "res://assets/objects/honey_pot.png"
+const CARROT_SPRITE_PATH := "res://assets/objects/thrown_carrot.png"
 
 var state := TouchState.new()
 var shown := false
 
 var _pad: Control
 var _honey_sprite: Texture2D
+var _carrot_sprite: Texture2D
 var _bar: HBoxContainer
 var _two_p_button: Button
 var _music_button: Button
@@ -47,6 +49,7 @@ var _hint_tween: Tween
 
 func _ready() -> void:
 	_honey_sprite = load(HONEY_SPRITE_PATH) as Texture2D
+	_carrot_sprite = load(CARROT_SPRITE_PATH) as Texture2D
 	layer = 20
 	_pad = Control.new()
 	_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -178,10 +181,16 @@ func _draw_pad() -> void:
 				else:
 					ThrownCarrot.draw_honey(_pad, c, s / 9.0)
 			TouchState.Kind.THROW:
-				# A carrot.
-				_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
-				for tip in [Vector2(0.5, -1.2), Vector2(1.0, -1.0), Vector2(1.2, -0.5)]:
-					_pad.draw_line(c + Vector2(s * 0.3, -s * 0.3), c + tip * s, Color(0.25, 0.65, 0.25), 4.0)
+				# Cindy's carrot: thrown_carrot sprite (24×12 game units, horizontal).
+				if _carrot_sprite != null:
+					var cw := s * 2.0
+					var ch := s * 1.0
+					_pad.draw_texture_rect(_carrot_sprite,
+							Rect2(c - Vector2(cw, ch) / 2.0, Vector2(cw, ch)), false)
+				else:
+					_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
+					for tip in [Vector2(0.5, -1.2), Vector2(1.0, -1.0), Vector2(1.2, -0.5)]:
+						_pad.draw_line(c + Vector2(s * 0.3, -s * 0.3), c + tip * s, Color(0.25, 0.65, 0.25), 4.0)
 		if not arrow.is_empty():
 			_pad.draw_colored_polygon(arrow, Color(1, 1, 1, 0.85))
 		if two_player:

@@ -7,8 +7,8 @@ To run it, tell Claude Code on the Mac: **"Work through art/queue.md."**
 1. Work on the `art` branch. Take `todo` items from the top. Don't wait for approval.
 2. Read `art/STYLE.md`. Generate with Codex's built-in image tool on the ChatGPT sign-in, never with an API key. Check `codex exec --help` for current options. A starting point:
    `codex exec -C . -s workspace-write "<prompt>. Save the image to <path>." -i <reference.png>`
-3. Save the original as the item's **Source** file. Keep rejected attempts outside the repo.
-4. Check each result: real transparency, frame count, no frames touching, size and baseline consistent, matches the references. Then view it in the running game next to Cindy, with a screenshot.
+3. Save the original as the item's **Source** file. **Scratch images** (rejected attempts, intermediate generations) must stay outside the repo — save them to a path outside the working directory, never to `assets/` or any tracked folder. `generated_images/` is gitignored and can be used as scratch space.
+4. Check each result: open it in the Read tool and look for clipped edges, stray pixels, partial frames, or transparent areas that should be opaque. Also verify: real transparency, frame count, no frames touching, size and baseline consistent, matches the references. Then view it in the running game next to Cindy, with a screenshot.
 5. At most 3 attempts per item. On an edit, attach the last attempt and say only what to change. If it still fails, or Codex hits a usage limit, keep the old art, set the status to `failed` or `blocked`, and say why under **Notes**.
 6. Cut sheets with a script in `tools/`, as the other assets are. Change only how things look: no changes to hitboxes, tuning, level layouts or replays.
 7. Run `scripts/test.sh`. Commit each asset on its own, with its status set to `done`.
