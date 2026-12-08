@@ -14,6 +14,7 @@
 [node name="Level1" type="Node2D" unique_id=1782275484]
 script = ExtResource("1_1qevn")
 level_name = "Level 1"
+meadow = true
 
 [node name="Decor" type="TileMapLayer" parent="." unique_id=489343514]
 scale = Vector2(1.7777778, 1.7777778)

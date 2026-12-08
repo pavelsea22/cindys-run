@@ -15,7 +15,7 @@ static func create(bounds: Rect2) -> JungleBackdrop:
 	var j := JungleBackdrop.new()
 	j.name = "JungleBackdrop"
 	j.z_index = -50
-	var picture := JungleArt.texture("backdrop")
+	var picture := LevelArt.texture("jungle", "backdrop")
 	var layer := Parallax2D.new()
 	layer.repeat_size = Vector2(picture.get_width(), 0)
 	layer.repeat_times = 3

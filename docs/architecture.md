@@ -43,7 +43,7 @@ This one rule gives us three things: player 2 is a second instance with a differ
 | `Health`, `ThrownCarrot`, `Fireball`, `BattleTuning` | `game/battle/` | Pure life meter / the arc that always reaches the dragon / the rolling fire to jump over / every fight number, in `game/tuning/dragon_battle.tres` |
 | `Ascension` | `game/objects/ascension.gd` | Losing the dragon fight: collapse, angel, float up. Visual only; `PlayerController.die(linger)` hides the player and delays the respawn to match |
 | `Clouds` | `game/levels/clouds.gd` | Two parallax layers of procedurally drawn pixel-art clouds drifting left; added to every tile level's sky |
-| `JungleBackdrop`, `JungleSkin`, `JungleArt` | `game/levels/jungle_*.gd` | Level 4's look, from `tools/make_jungle.py`: a baked forest picture behind, and grass, stones and plants drawn over the hidden tilemaps. Kept to a few textures and draw calls for tablets |
+| `GroundSkin`, `LevelArt`, `JungleBackdrop` | `game/levels/` | The painted look of Levels 1 (meadow, `tools/make_meadow.py`) and 4 (jungle, `tools/make_jungle.py`): grass, stones, platforms and plants drawn over the hidden tilemaps; the jungle also has a baked forest picture behind. Kept to a few textures and draw calls for tablets |
 | `AsciiLevel` | `game/levels/ascii_level.gd` | Builds the test room's placeholder blocks from text (the test room is a `Level` too) |
 | `TuningPanel` | `game/ui/tuning_panel.gd` | In-game sliders for every tuning value, with save back to the `.tres` file |
 | `Replay` | `game/replay/replay.gd` | Replay file format (inputs + expected path per player), path comparison, tuning snapshots |

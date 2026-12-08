@@ -14,7 +14,7 @@ const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
 
 ## Per level: name, top tile family (0 = grass, 40 = sand, 80 = snow), sky, decorations.
 const LEVELS := {
-	1: {"name": "Level 1", "top": 0, "sky": Color(0.62, 0.86, 0.96), "decor": {"b": 124, "f": 125, "t": 126}},
+	1: {"name": "Level 1", "top": 0, "sky": Color(0.62, 0.86, 0.96), "decor": {"b": 124, "f": 125, "t": 126}, "meadow": true},
 	2: {"name": "Level 2", "top": 40, "sky": Color(0.98, 0.86, 0.68), "decor": {"b": 127, "f": 124, "t": 127}},
 	3: {"name": "Level 3", "top": 80, "sky": Color(0.78, 0.87, 0.96), "decor": {"b": 145, "f": 125, "t": 126}},
 	4: {"name": "Level 4", "top": 0, "sky": Color(0.66, 0.86, 0.72), "decor": {"b": 124, "f": 125, "t": 126}, "jungle": true},
@@ -131,6 +131,7 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	root.set("level_name", cfg.name)
 	root.set("sky_color", cfg.sky)
 	root.set("jungle", cfg.get("jungle", false))
+	root.set("meadow", cfg.get("meadow", false))
 
 	var decor := TileMapLayer.new()
 	decor.name = "Decor"

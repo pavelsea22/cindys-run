@@ -20,6 +20,8 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **What broke:** the first version of the new art showed white boxes (textures freed before drawing).
 
+**Later:** I had ChatGPT generate meadow ground to a spec, and asked for it in Level 1. Grass, stone fill, floating platform, tufts, flowers and mushrooms (`tools/make_meadow.py`), drawn over the tilemaps as in the jungle; the jungle uses the new stones too. The stone fill as generated was not quite seamless, so the tool trims it to wrap. Level 1's scene got one line (`meadow = true`), no rebuild.
+
 ## 2026-12-07 — Snakes in Level 2
 
 **Me:** snakes on the ground in Level 2; stepping on one means a bite and death, for either character. Supplied a snake sprite sheet.

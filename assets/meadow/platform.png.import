@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dv4s8c2tqpcu"
-path="res://.godot/imported/rocks.png-64d068150ac5ee05c0a3bbef6333ec3b.ctex"
+uid="uid://ck5p01b7biccp"
+path="res://.godot/imported/platform.png-95be3f9746aa800a1b9d05ed219d59b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/jungle/rocks.png"
-dest_files=["res://.godot/imported/rocks.png-64d068150ac5ee05c0a3bbef6333ec3b.ctex"]
+source_file="res://assets/meadow/platform.png"
+dest_files=["res://.godot/imported/platform.png-95be3f9746aa800a1b9d05ed219d59b4.ctex"]
 
 [params]
 

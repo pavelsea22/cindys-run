@@ -5,7 +5,6 @@ tablet in a browser.
   - atlas.png + atlas.json: every tree, plant and rock the game places, in one texture
   - backdrop.png: the whole forest behind the level, baked into one picture that repeats sideways
   - grass.png: a strip of grass that repeats sideways, with grass_left.png / grass_right.png ends
-  - rocks.png: a rock fill that repeats both ways, put together from the sheet's own stones
 and assets/characters/coconut.png, the coconut the monkeys and the gorilla throw.
 """
 import json
@@ -32,11 +31,9 @@ BACKDROP = (1536, 330)
 # In the backdrop, how far above its bottom edge the trees stand.
 FOOT_UP = 30
 COCONUT = (1832, 603, 1920, 688)
-# The ground blocks: the wide one's grass, and whole stones from their rock faces.
+# The wide ground block, for its grass. (The stones under it are from make_meadow.py.)
 BLOCK = (11, 572, 382, 710)
 GRASS_BOTTOM = 625
-STONES = [(25, 674, 75, 707), (27, 640, 74, 672), (192, 674, 243, 707), (181, 640, 228, 672),
-          (317, 649, 366, 685), (574, 638, 626, 680)]
 
 
 def trimmed(img: Image.Image) -> Image.Image:
@@ -67,41 +64,6 @@ def grass_strip(src: Image.Image) -> None:
     top.crop((x0, 0, x0 + w, top.height)).save(os.path.join(OUT, "grass.png"), optimize=True)
     top.crop((BLOCK[0], 0, BLOCK[0] + 30, top.height)).save(os.path.join(OUT, "grass_left.png"))
     top.crop((BLOCK[2] - 30, 0, BLOCK[2], top.height)).save(os.path.join(OUT, "grass_right.png"))
-
-
-def stone(src: Image.Image, box: tuple) -> Image.Image:
-    """One stone, rounded off, with the dark outline the sheet draws around them."""
-    w, h = box[2] - box[0], box[3] - box[1]
-    y, x = np.mgrid[0:h * 4, 0:w * 4]
-    d = np.abs((x + 0.5) / (w * 2) - 1) ** 2.4 + np.abs((y + 0.5) / (h * 2) - 1) ** 2.4
-
-    def mask(limit: float) -> Image.Image:
-        return Image.fromarray(((d <= limit) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)
-
-    out = Image.new("RGBA", (w, h), (45, 24, 16, 255))
-    out.paste(src.crop(box), (0, 0), mask(0.82))
-    out.putalpha(mask(1.0))
-    return out
-
-
-def rock_fill(src: Image.Image, size: int = 240) -> None:
-    rng = random.Random(7)
-    parts = [stone(src, box) for box in STONES]
-    tile = Image.new("RGBA", (size, size), (84, 50, 31, 255))
-    step_x, step_y = 48, 34
-    cols, rows = size // step_x, 7
-    last = -1
-    for row in range(rows):
-        for col in range(cols):
-            last = rng.choice([i for i in range(len(parts)) if i != last])
-            part = parts[last]
-            part = part.resize((rng.randint(50, 58), rng.randint(38, 43)), Image.LANCZOS)
-            x = col * step_x + (step_x // 2 if row % 2 else 0) + rng.randint(-3, 3)
-            y = row * size // rows + rng.randint(-2, 2)
-            for dx in (-size, 0, size):
-                for dy in (-size, 0, size):
-                    tile.paste(part, (x + dx, y + dy), part)
-    tile.save(os.path.join(OUT, "rocks.png"), optimize=True)
 
 
 def pack(pictures: dict, width: int = 1024, gap: int = 4) -> None:
@@ -162,7 +124,6 @@ def main() -> None:
     forest(pictures)
     trimmed(src.crop(COCONUT)).save(os.path.join(ROOT, "assets/characters/coconut.png"), optimize=True)
     grass_strip(src)
-    rock_fill(src)
 
 
 if __name__ == "__main__":

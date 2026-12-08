@@ -97,7 +97,7 @@ func _draw() -> void:
 	# The palm it sits in, its crown behind the tail end of the branch.
 	var tree_height := (perch_height + 40.0) / (1.0 - PALM_CROWN)
 	var behind := -facing * 22.0
-	JungleArt.stand(self, "palm_small",
+	LevelArt.stand(self, "jungle", "palm_small",
 			Vector2(behind + facing * PALM_CROWN_X * tree_height, perch_height + 4.0), tree_height, facing > 0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))  # the sheet faces right
 	draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE, CELL * SPRITE_SCALE),

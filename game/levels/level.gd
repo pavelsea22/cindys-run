@@ -41,6 +41,8 @@ const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.
 @export var sky_color := SKY_COLOR
 ## Trees behind the level instead of clouds.
 @export var jungle := false
+## Painted meadow ground, platforms and plants over the tilemaps.
+@export var meadow := false
 
 ## Set false before adding to the tree to spawn players yourself (replays, tests).
 var auto_spawn := true
@@ -220,8 +222,9 @@ func _build() -> void:
 			else Clouds.create(bounds, hash(scene_file_path))
 	add_child(backdrop)
 	move_child(backdrop, 1)
-	if jungle and ground and ground.tile_set:
-		for node in JungleSkin.create(ground, get_node_or_null("Decor") as TileMapLayer, hash(scene_file_path)):
+	var art := "jungle" if jungle else ("meadow" if meadow else "")
+	if art != "" and ground and ground.tile_set:
+		for node in GroundSkin.create(ground, get_node_or_null("Decor") as TileMapLayer, art, hash(scene_file_path)):
 			add_child(node)
 
 
