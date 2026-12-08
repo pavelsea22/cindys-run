@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Cuts the monkey sheet (assets/characters/source/monkey_source.png) into what the game uses:
   - assets/characters/monkey.png: 7 columns x 2 rows (idle, throw), branch included
-  - assets/characters/coconut.png: one coconut
   - assets/characters/coconut_splat.png: 4 impact frames in a row
+(The thrown coconut itself is from the jungle sheet, see make_jungle.py.)
 
 The source has row labels and is not a regular grid, so the frame boxes are listed here. Monkey
 frames are lined up by the left leaves of the branch, which sit on the cell's bottom edge. One
@@ -24,7 +24,6 @@ ROWS = {
     "throw": [(182, 255, 420, 450), (426, 255, 662, 450), (674, 245, 906, 450), (912, 208, 1142, 450),
               (1154, 250, 1394, 450), (1662, 250, 1908, 450), (1912, 250, 2154, 450)],
 }
-BALL = (289, 595, 363, 665)
 SPLASH = [(1098, 590, 1236, 690), (1250, 590, 1392, 690), (1404, 570, 1542, 690), (1552, 595, 1694, 690)]
 
 
@@ -44,7 +43,6 @@ def main() -> None:
             sheet.alpha_composite(frame, (col * CELL[0] + 4, (row + 1) * CELL[1] - frame.height))
     sheet.save(os.path.join(ROOT, "assets/characters/monkey.png"), optimize=True)
 
-    trimmed(src, BALL).save(os.path.join(ROOT, "assets/characters/coconut.png"), optimize=True)
 
     splash = Image.new("RGBA", (SPLASH_CELL[0] * len(SPLASH), SPLASH_CELL[1]))
     for i, box in enumerate(SPLASH):

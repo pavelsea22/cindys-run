@@ -216,10 +216,13 @@ func _build() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
 	move_child(sky, 0)
-	var backdrop: Node2D = JungleBackdrop.create(bounds, hash(scene_file_path)) if jungle \
+	var backdrop: Node2D = JungleBackdrop.create(bounds) if jungle \
 			else Clouds.create(bounds, hash(scene_file_path))
 	add_child(backdrop)
 	move_child(backdrop, 1)
+	if jungle and ground and ground.tile_set:
+		for node in JungleSkin.create(ground, get_node_or_null("Decor") as TileMapLayer, hash(scene_file_path)):
+			add_child(node)
 
 
 ## Adds a player. Defaults: Cindy for index 0, Baby Bear for 1, at that index's spawn point

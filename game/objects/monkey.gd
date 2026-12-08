@@ -3,9 +3,10 @@ class_name Monkey
 extends Node2D
 ## A monkey on a branch, throwing coconuts at whoever comes into range. It can't be touched or
 ## beaten. Place with origin at the bottom middle of the branch, up in the air; `perch_height`
-## is how far below the floor is (the trunk reaches down to it).
+## is how far below the floor is (its palm tree reaches down to it).
 ##
-## Art: assets/characters/monkey.png, made by tools/make_monkey.py.
+## Art: assets/characters/monkey.png, made by tools/make_monkey.py; the palm is from the jungle
+## sheet (tools/make_jungle.py).
 
 const GROUP := "monkeys"
 const SPRITE_PATH := "res://assets/characters/monkey.png"
@@ -15,6 +16,10 @@ const CELL := Vector2(260, 250)
 const FOOT := Vector2(118, 250)
 const SPRITE_SCALE := 0.33
 enum Row { IDLE, THROW }
+## In the palm picture: how far down the coconuts are (0 = top, 1 = bottom), and how far right
+## of the middle (as a share of its height).
+const PALM_CROWN := 0.4
+const PALM_CROWN_X := 0.04
 ## Where the coconut leaves from, facing right.
 const HAND := Vector2(30, -34)
 const FOLLOW_THROUGH_SECONDS := 0.45
@@ -30,6 +35,8 @@ var _time := 0.0
 var _throw_in := 0.0
 var _thrown := 0.0
 var _aiming := false
+## What was last drawn, so it is only drawn again when it changes.
+var _drawn := Vector3i(-1, -1, 0)
 
 
 func _enter_tree() -> void:
@@ -53,7 +60,10 @@ func can_reach(player_center: Vector2) -> bool:
 func step(dt: float, target: PlayerController) -> Coconut:
 	_time += dt
 	_thrown = maxf(_thrown - dt, 0.0)
-	queue_redraw()
+	var shows := Vector3i(frame().x, frame().y, facing)
+	if shows != _drawn:
+		_drawn = shows
+		queue_redraw()
 	if target == null:
 		_aiming = false
 		return null
@@ -84,10 +94,11 @@ func frame() -> Vector2i:
 func _draw() -> void:
 	if _sprite == null:
 		return
-	# The tree it sits in: a trunk behind the tail end of the branch, down to the floor.
-	var x := -facing * 22.0
-	draw_rect(Rect2(x - 7, -14, 14, perch_height + 14), Color(0.42, 0.27, 0.16))
-	draw_rect(Rect2(x - 7, -14, 4, perch_height + 14), Color(0.33, 0.2, 0.12))
+	# The palm it sits in, its crown behind the tail end of the branch.
+	var tree_height := (perch_height + 40.0) / (1.0 - PALM_CROWN)
+	var behind := -facing * 22.0
+	JungleArt.stand(self, "palm_small",
+			Vector2(behind + facing * PALM_CROWN_X * tree_height, perch_height + 4.0), tree_height, facing > 0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))  # the sheet faces right
 	draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE, CELL * SPRITE_SCALE),
 			Rect2(Vector2(frame()) * CELL, CELL))

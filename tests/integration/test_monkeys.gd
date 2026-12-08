@@ -34,6 +34,14 @@ func test_level_four_has_monkeys() -> void:
 	assert_true(level.jungle)
 
 
+func test_the_jungle_art_replaces_the_tiles_and_the_ground_stays_solid() -> void:
+	assert_eq((level.get_node("Ground") as TileMapLayer).modulate.a, 0.0)
+	assert_not_null(level.get_node_or_null("JungleBackdrop"))
+	assert_gt(level.get_children().filter(func(n: Node) -> bool: return n is JungleSkin.Ground).size(), 0)
+	await wait_physics_frames(30)
+	assert_true(cindy.is_on_floor())
+
+
 func test_a_coconut_bonks_someone_who_stands_still() -> void:
 	watch_signals(cindy)
 	_stand(-150)

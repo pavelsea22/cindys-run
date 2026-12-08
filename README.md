@@ -34,7 +34,7 @@ Level 2 has four snakes on the ground. Touch one and it bites: you float up as a
 
 ## Monkeys (Level 4, the jungle)
 
-Level 4 is a jungle with monkeys up in the trees. When you come close, one lifts a coconut and lobs it at where you are standing: **keep moving**. A hit sends you up as an angel, back to the last flag. Monkeys can't be hit back. At the end waits the **Gorilla** (press **G**, or Menu → Gorilla). It is a boss fight like the others: he beats his chest, then takes turns between a high lobbed coconut (step aside) and a low rolling one (jump). Carrots and honey break his coconuts. Twenty-four hits and he leaps away. With Walk on he only rolls them. His numbers are in `game/tuning/gorilla_battle.tres`. With Walk on, they leave a player alone while it waits to jump. Their numbers are in `game/tuning/monkey.tres`.
+Level 4 is a jungle with monkeys up in the palm trees. When you come close, one lifts a coconut and lobs it at where you are standing: **keep moving**. A hit sends you up as an angel, back to the last flag. Monkeys can't be hit back. At the end waits the **Gorilla** (press **G**, or Menu → Gorilla). It is a boss fight like the others: he beats his chest, then takes turns between a high lobbed coconut (step aside) and a low rolling one (jump). Carrots and honey break his coconuts. Twenty-four hits and he leaps away. With Walk on he only rolls them. His numbers are in `game/tuning/gorilla_battle.tres`. With Walk on, they leave a player alone while it waits to jump. Their numbers are in `game/tuning/monkey.tres`.
 
 ## The dragon
 

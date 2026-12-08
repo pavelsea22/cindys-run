@@ -12,6 +12,14 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I supplied a gorilla sheet: a boss at the end of the jungle who throws coconuts. Claude added the arena, alternating high lobs and low rolls, the G shortcut, and let carrots and honey break his coconuts; he takes 24 hits.
 
+**Later:** I sent a jungle sprite sheet, and my son reported the jungle level felt slow on his Fire tablet.
+
+- The slowness was the first jungle background: trees and vines drawn in code as many little shapes, about 2,100 draw calls a frame (other levels: about 25).
+- Level 4 now uses the sheet: grass-and-stone ground, plants, palms for the monkeys, a baked forest picture behind, and its coconut. About 17 draw calls. The level scene was not rebuilt; the tilemaps are hidden and drawn over (`JungleSkin`).
+- Not measured on the tablet itself. In a software renderer Level 4 still takes about 1.5x the frame time of the other levels (more pixels painted).
+
+**What broke:** the first version of the new art showed white boxes (textures freed before drawing).
+
 ## 2026-12-07 — Snakes in Level 2
 
 **Me:** snakes on the ground in Level 2; stepping on one means a bite and death, for either character. Supplied a snake sprite sheet.
