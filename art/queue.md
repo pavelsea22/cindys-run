@@ -49,7 +49,7 @@ Statuses: `todo`, `done`, `failed`, `blocked`, `hold` (skip).
 - **Notes:**
 
 ### 4. Title screen heroes
-- **Status:** todo
+- **Status:** done
 - **Why:** the title art still shows the old Cindy (bow, yellow scarf, satchel).
 - **Prompt:** Cindy and Baby Bear running happily side by side to the right, Cindy on the left, a few yellow sparkles. Cindy and Baby Bear wear exactly what they wear in their sprite sheets.
 - **Layout:** single picture, about 1536x1024.
