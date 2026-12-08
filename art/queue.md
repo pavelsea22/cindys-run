@@ -59,7 +59,7 @@ Statuses: `todo`, `done`, `failed`, `blocked`, `hold` (skip).
 - **Notes:**
 
 ### 5. App icon
-- **Status:** todo
+- **Status:** done
 - **Why:** cut from the title art, so it follows item 4. No image generation needed.
 - **Do:** only if item 4 is `done`, update `CROP` and `ERASE` in `tools/make_icon.py` and run it.
 - **Game file:** `assets/icon.png`
