@@ -76,3 +76,35 @@ func test_walk_mode_clears_it_with_one_jump() -> void:
 	await wait_physics_frames(90)
 	assert_signal_not_emitted(cindy, "died")
 	assert_gt(cindy.global_position.x, snake.global_position.x + 30.0)
+
+
+## Drops her onto the snake from above, this far to one side of its middle.
+func _drop(offset: float) -> void:
+	_stand(offset)
+	cindy.global_position.y -= 60.0
+	cindy.reset_physics_interpolation()
+
+
+func test_landing_on_a_snake_kills_it_and_bounces() -> void:
+	watch_signals(cindy)
+	_drop(0)
+	var rose := false
+	for i in 60:
+		await wait_physics_frames(1)
+		rose = rose or (snake.dead and cindy.velocity.y < 0.0)
+	assert_true(snake.dead)
+	assert_true(rose, "bounced")
+	assert_signal_not_emitted(cindy, "died")
+	await wait_physics_frames(60)
+	assert_false(snake.visible)
+	_stand(0)
+	await wait_physics_frames(5)
+	assert_signal_not_emitted(cindy, "died", "a dead snake can't bite")
+
+
+func test_landing_on_its_edge_counts_too() -> void:
+	watch_signals(cindy)
+	_drop(-22)
+	await wait_physics_frames(60)
+	assert_true(snake.dead)
+	assert_signal_not_emitted(cindy, "died")

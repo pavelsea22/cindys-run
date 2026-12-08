@@ -362,12 +362,18 @@ func _complete() -> void:
 
 # --- Snakes -----------------------------------------------------------------------------------
 
-## Anyone who touches a snake is bitten: they float up as an angel, as in a boss fight, and respawn.
+## Landing on a snake kills it, with a little bounce. Anyone who touches one otherwise is bitten: they float up as an angel, as in a boss fight, and respawn.
 func _update_snakes(dt: float) -> void:
 	for snake in _snakes:
 		snake.step(dt, players)
 		for p in players:
-			if not p.is_bubbled() and not p.is_dying() and snake.bites(p.global_position):
+			if p.is_bubbled() or p.is_dying():
+				continue
+			if snake.stomped_by(p.global_position, p.velocity, p.is_on_floor()):
+				snake.kill()
+				var t := p.character.tuning
+				p.velocity.y = -sqrt(2.0 * t.gravity() * t.stomp_bounce_height)
+			elif snake.bites(p.global_position):
 				snake.strike()
 				p.die(Ascension.DURATION if p.character.angel_sheet else 0.0)
 				_set_status("%s was bitten!" % p.character.display_name)

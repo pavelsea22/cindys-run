@@ -30,7 +30,7 @@ The game opens maximized; resize the window and everything scales. Esc (or the s
 
 ## Snakes
 
-Level 2 has four snakes on the ground. Touch one and it bites: you float up as an angel and come back at the last flag. Jump over them. With Walk on, your character stops in front of one and waits for a jump.
+Level 2 has four snakes on the ground. Touch one and it bites: you float up as an angel and come back at the last flag. Jump over them, or **land on one to kill it** (you bounce off). With Walk on, your character stops in front of one and waits for a jump.
 
 ## The dragon
 

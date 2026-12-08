@@ -32,6 +32,10 @@ extends Resource
 ## Seconds a jump press is remembered before landing.
 @export_range(0.0, 0.3, 0.01) var jump_buffer_time: float = 0.12
 
+@export_group("Snakes")
+## How high a player bounces off a snake they have just jumped on.
+@export_range(0.0, 96.0, 2.0) var stomp_bounce_height: float = 32.0
+
 
 ## Gravity that makes a full jump peak at jump_height after time_to_apex.
 func gravity() -> float:

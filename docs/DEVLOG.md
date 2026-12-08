@@ -10,7 +10,9 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Later:** I asked for a bite to use the angel from the boss fights instead of a tombstone.
 
-**Choices Claude made, to revisit:** Easy mode dies too; snakes don't move; the sheet's "stunned" frames are unused.
+**Later:** I asked to be able to kill a snake by jumping on it. Landing from above kills it (the "stunned" frames, then gone) with a small bounce, `stomp_bounce_height` in the movement tuning.
+
+**Choices Claude made, to revisit:** Easy mode dies too; snakes don't move; a killed snake stays gone until the level restarts.
 
 ## 2026-12-07 — The Evil Snowman
 

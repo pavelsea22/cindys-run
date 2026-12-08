@@ -2,10 +2,11 @@
 class_name Snake
 extends Node2D
 ## A snake coiled on the ground. Touch it and it bites: the player floats up as an angel
-## and respawns at the checkpoint. Jump over it. It turns to face whoever is nearest and hisses when they are close.
+## and respawns at the checkpoint. Land on it from above and it is killed instead (stars, then
+## gone for the rest of the level). It turns to face whoever is nearest and hisses when they are close.
 ## The walk assist stops in front of one, as at a pit. Place with origin on the floor.
 ##
-## Art: assets/characters/snake.png, made by tools/make_snake.py (the "stunned" row is unused).
+## Art: assets/characters/snake.png, made by tools/make_snake.py.
 
 const GROUP := "snakes"
 const SPRITE_PATH := "res://assets/characters/snake.png"
@@ -18,9 +19,16 @@ enum Row { IDLE, ATTACK, STUNNED }
 const BITE_SIZE := Vector2(20, 12)
 const HISS_DISTANCE := 90.0
 const STRIKE_SECONDS := 0.6
+## Landing anywhere in here kills it: wider and taller than the bite, to be forgiving.
+const STOMP_SIZE := Vector2(38, 22)
+## How long it lies there seeing stars, the last part fading out.
+const DEATH_SECONDS := 1.2
+const FADE_SECONDS := 0.4
 
 ## -1 = facing left, 1 = facing right.
 var facing := -1
+var dead := false
+var _dead_for := 0.0
 var _sprite: Texture2D
 var _time := 0.0
 var _strike := 0.0
@@ -41,9 +49,23 @@ func bite_rect() -> Rect2:
 	return Rect2(global_position + Vector2(-BITE_SIZE.x / 2.0, -BITE_SIZE.y), BITE_SIZE)
 
 
+## Would a player centered here, moving at `velocity`, be landing on it?
+func stomped_by(player_center: Vector2, velocity: Vector2, on_floor: bool) -> bool:
+	if dead or on_floor or velocity.y <= 0.0:
+		return false
+	var top := Rect2(global_position + Vector2(-STOMP_SIZE.x / 2.0, -STOMP_SIZE.y), STOMP_SIZE)
+	return top.intersects(Rect2(player_center - PlayerController.HITBOX / 2.0, PlayerController.HITBOX))
+
+
+func kill() -> void:
+	dead = true
+	_dead_for = 0.0
+	_strike = 0.0
+
+
 ## Is a player centered here touching it?
 func bites(player_center: Vector2) -> bool:
-	return bite_rect().intersects(Rect2(player_center - PlayerController.HITBOX / 2.0, PlayerController.HITBOX))
+	return not dead and bite_rect().intersects(Rect2(player_center - PlayerController.HITBOX / 2.0, PlayerController.HITBOX))
 
 
 ## Is it just ahead of a player centered here, walking in `direction`, within `reach` of their front?
@@ -52,7 +74,7 @@ func is_ahead(player_center: Vector2, direction: int, reach: float) -> bool:
 	var near := bite_rect().position.x if direction > 0 else bite_rect().end.x
 	var gap := (near - front) * direction
 	var level_with := absf(player_center.y + PlayerController.HITBOX.y / 2.0 - global_position.y) < 8.0
-	return level_with and gap >= 0.0 and gap <= reach
+	return not dead and level_with and gap >= 0.0 and gap <= reach
 
 
 ## Plays the lunge (it just bit someone).
@@ -64,6 +86,12 @@ func strike() -> void:
 func step(dt: float, players: Array[PlayerController]) -> void:
 	_time += dt
 	_strike = maxf(_strike - dt, 0.0)
+	if dead:
+		_dead_for += dt
+		modulate.a = clampf((DEATH_SECONDS - _dead_for) / FADE_SECONDS, 0.0, 1.0)
+		visible = _dead_for < DEATH_SECONDS
+		queue_redraw()
+		return
 	var nearest := INF
 	for p in players:
 		var to := p.global_position - global_position
@@ -77,6 +105,8 @@ func step(dt: float, players: Array[PlayerController]) -> void:
 
 ## Which frame of the sheet to show: (column, Row).
 func frame() -> Vector2i:
+	if dead:
+		return Vector2i(int(_dead_for * 8.0) % 4, Row.STUNNED)
 	if _strike > 0.0:
 		return Vector2i(3 + mini(int((1.0 - _strike / STRIKE_SECONDS) * 4.0), 3), Row.ATTACK)
 	if _hissing:
