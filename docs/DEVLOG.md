@@ -8,7 +8,9 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 
 **Delegated to Claude:** cutting the sheet (`tools/make_snake.py`), placing four snakes (it widened three short flats of Level 2 to make room to jump them), and making Walk mode stop in front of them.
 
-**Choices Claude made, to revisit:** a bite leaves a tombstone like a fall (not the battle angel); Easy mode dies too; snakes don't move; the sheet's "stunned" frames are unused.
+**Later:** I asked for a bite to use the angel from the boss fights instead of a tombstone.
+
+**Choices Claude made, to revisit:** Easy mode dies too; snakes don't move; the sheet's "stunned" frames are unused.
 
 ## 2026-12-07 — The Evil Snowman
 

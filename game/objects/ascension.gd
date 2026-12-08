@@ -1,6 +1,6 @@
 class_name Ascension
 extends Node2D
-## Losing the dragon fight: the character sinks to the floor, becomes an angel with a harp,
+## A snake bite or a lost boss fight: the character sinks to the floor, becomes an angel with a harp,
 ## floats up and fades away. Purely visual (the player itself waits, hidden, and respawns
 ## when this ends). Place with origin on the floor.
 ##

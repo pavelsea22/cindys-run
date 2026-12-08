@@ -31,8 +31,13 @@ func test_stepping_on_a_snake_kills_and_respawns() -> void:
 	_stand(0)
 	await wait_physics_frames(3)
 	assert_signal_emitted(cindy, "died")
+	assert_true(cindy.is_dying())
+	var angels := level.get_children().filter(func(n: Node) -> bool: return n is Ascension)
+	assert_eq(angels.size(), 1, "one angel, however long she lies on the snake")
+	assert_null(level.get_node_or_null("Tombstone_cindy"))
+	await wait_physics_frames(int(Ascension.DURATION * 60) + 5)
+	assert_false(cindy.is_dying())
 	assert_almost_eq(cindy.global_position.x, start.x, 4.0)
-	assert_not_null(level.get_node_or_null("Tombstone_cindy"))
 
 
 func test_standing_next_to_one_is_safe() -> void:

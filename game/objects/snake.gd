@@ -1,8 +1,8 @@
 @tool
 class_name Snake
 extends Node2D
-## A snake coiled on the ground. Touch it and it bites: the player dies and respawns at the
-## checkpoint. Jump over it. It turns to face whoever is nearest and hisses when they are close.
+## A snake coiled on the ground. Touch it and it bites: the player floats up as an angel
+## and respawns at the checkpoint. Jump over it. It turns to face whoever is nearest and hisses when they are close.
 ## The walk assist stops in front of one, as at a pit. Place with origin on the floor.
 ##
 ## Art: assets/characters/snake.png, made by tools/make_snake.py (the "stunned" row is unused).

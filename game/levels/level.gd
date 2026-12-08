@@ -291,7 +291,7 @@ func _on_checkpoint_reached(cp: Checkpoint, _player: PlayerController) -> void:
 
 
 ## A death: the funeral march plays, and either a tombstone pops up where they last stood (a
-## fall) or, after losing the dragon fight, they turn into an angel and float up.
+## fall) or, after a snake bite or a lost boss fight, they turn into an angel and float up.
 ## A player gets one tombstone at a time; falling again moves it.
 func _on_player_died(at: Vector2, p: PlayerController) -> void:
 	var music := get_node_or_null("/root/Music")
@@ -362,14 +362,14 @@ func _complete() -> void:
 
 # --- Snakes -----------------------------------------------------------------------------------
 
-## Anyone who touches a snake is bitten: they die (tombstone) and respawn.
+## Anyone who touches a snake is bitten: they float up as an angel, as in a boss fight, and respawn.
 func _update_snakes(dt: float) -> void:
 	for snake in _snakes:
 		snake.step(dt, players)
 		for p in players:
 			if not p.is_bubbled() and not p.is_dying() and snake.bites(p.global_position):
 				snake.strike()
-				p.die()
+				p.die(Ascension.DURATION if p.character.angel_sheet else 0.0)
 				_set_status("%s was bitten!" % p.character.display_name)
 
 
