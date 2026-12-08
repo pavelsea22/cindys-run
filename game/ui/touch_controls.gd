@@ -28,10 +28,13 @@ const PORTRAIT_HINT_FADE := 0.6
 static var two_player := false
 static var forced_visible := false
 
+const HONEY_SPRITE_PATH := "res://assets/objects/honey_pot.png"
+
 var state := TouchState.new()
 var shown := false
 
 var _pad: Control
+var _honey_sprite: Texture2D
 var _bar: HBoxContainer
 var _two_p_button: Button
 var _music_button: Button
@@ -43,6 +46,7 @@ var _hint_tween: Tween
 
 
 func _ready() -> void:
+	_honey_sprite = load(HONEY_SPRITE_PATH) as Texture2D
 	layer = 20
 	_pad = Control.new()
 	_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -166,7 +170,13 @@ func _draw_pad() -> void:
 			TouchState.Kind.JUMP:
 				arrow = [c + Vector2(0, -s), c + Vector2(-s, s * 0.7), c + Vector2(s, s * 0.7)]
 			TouchState.Kind.THROW when b.player == 1:
-				ThrownCarrot.draw_honey(_pad, c, s / 9.0)  # Baby Bear's
+				# Baby Bear's: honey pot sprite, sized to roughly match the original icon.
+				if _honey_sprite != null:
+					var pot := s * 2.0
+					_pad.draw_texture_rect(_honey_sprite,
+							Rect2(c - Vector2(pot, pot) / 2.0, Vector2(pot, pot)), false)
+				else:
+					ThrownCarrot.draw_honey(_pad, c, s / 9.0)
 			TouchState.Kind.THROW:
 				# A carrot.
 				_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))

@@ -4,6 +4,14 @@ extends Node2D
 ## is), so it is an arc from the thrower to the target, bending to follow if the target moves.
 ## Thrown with her back to the boss it is `loose`: it flies the way she faces and misses him.
 ## Moved by BossBattle.
+##
+## Art: assets/objects/thrown_carrot.png (24 × 12 game units, centred).
+
+const SPRITE_PATH := "res://assets/objects/thrown_carrot.png"
+const HONEY_SPRITE_PATH := "res://assets/objects/honey_pot.png"
+## Display sizes in game units.
+const SPRITE_SIZE := Vector2(24.0, 12.0)
+const HONEY_SPRITE_SIZE := Vector2(18.0, 18.0)
 
 const GRAVITY := 900.0
 ## Roughly how fast it travels across, and the shortest and longest it may take.
@@ -19,6 +27,13 @@ var velocity := Vector2.ZERO
 var flight_left := 0.0
 var loose := false
 var honey := false
+var _sprite: Texture2D
+var _honey_sprite: Texture2D
+
+
+func _ready() -> void:
+	_sprite = load(SPRITE_PATH) as Texture2D
+	_honey_sprite = load(HONEY_SPRITE_PATH) as Texture2D
 
 
 static func create(from: Vector2, to: Vector2) -> ThrownCarrot:
@@ -87,9 +102,20 @@ static func draw_honey(canvas: CanvasItem, at: Vector2, scale: float = 1.0) -> v
 
 func _draw() -> void:
 	if honey:
-		draw_honey(self, Vector2.ZERO)
+		if _honey_sprite != null:
+			draw_texture_rect(_honey_sprite,
+					Rect2(-HONEY_SPRITE_SIZE.x / 2.0, -HONEY_SPRITE_SIZE.y / 2.0,
+					HONEY_SPRITE_SIZE.x, HONEY_SPRITE_SIZE.y), false)
+		else:
+			draw_honey(self, Vector2.ZERO)
 		return
-	draw_colored_polygon(PackedVector2Array([Vector2(-8, -4), Vector2(-8, 4), Vector2(9, 0)]), Color(1.0, 0.55, 0.1))
-	draw_polyline(PackedVector2Array([Vector2(-8, -4), Vector2(9, 0), Vector2(-8, 4), Vector2(-8, -4)]), Color(0.55, 0.25, 0.05), 1.2)
-	for y in [-3.0, 0.0, 3.0]:
-		draw_line(Vector2(-8, y * 0.5), Vector2(-14, y * 1.5), Color(0.25, 0.65, 0.25), 2.0)
+	if _sprite != null:
+		draw_texture_rect(_sprite,
+				Rect2(-SPRITE_SIZE.x / 2.0, -SPRITE_SIZE.y / 2.0, SPRITE_SIZE.x, SPRITE_SIZE.y),
+				false)
+	else:
+		# Fallback code drawing.
+		draw_colored_polygon(PackedVector2Array([Vector2(-8, -4), Vector2(-8, 4), Vector2(9, 0)]), Color(1.0, 0.55, 0.1))
+		draw_polyline(PackedVector2Array([Vector2(-8, -4), Vector2(9, 0), Vector2(-8, 4), Vector2(-8, -4)]), Color(0.55, 0.25, 0.05), 1.2)
+		for y in [-3.0, 0.0, 3.0]:
+			draw_line(Vector2(-8, y * 0.5), Vector2(-14, y * 1.5), Color(0.25, 0.65, 0.25), 2.0)

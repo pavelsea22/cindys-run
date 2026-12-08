@@ -39,7 +39,7 @@ Statuses: `todo`, `done`, `failed`, `blocked`, `hold` (skip).
 - **Notes:**
 
 ### 3. Honey pot
-- **Status:** todo
+- **Status:** done
 - **Why:** code shapes (`draw_honey` in `game/battle/thrown_carrot.gd`).
 - **Prompt:** a small round clay pot of honey with golden honey dripping over the rim, no lettering.
 - **Layout:** single object.
