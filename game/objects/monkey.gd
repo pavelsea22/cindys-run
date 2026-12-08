@@ -94,11 +94,10 @@ func frame() -> Vector2i:
 func _draw() -> void:
 	if _sprite == null:
 		return
-	# The palm it sits in, its crown behind the tail end of the branch.
+	# The palm it sits in. It stays put when the monkey turns around.
 	var tree_height := (perch_height + 40.0) / (1.0 - PALM_CROWN)
-	var behind := -facing * 22.0
 	LevelArt.stand(self, "jungle", "palm_small",
-			Vector2(behind + facing * PALM_CROWN_X * tree_height, perch_height + 4.0), tree_height, facing > 0)
+			Vector2(22.0 - PALM_CROWN_X * tree_height, perch_height + 4.0), tree_height)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(facing, 1))  # the sheet faces right
 	draw_texture_rect_region(_sprite, Rect2(-FOOT * SPRITE_SCALE, CELL * SPRITE_SCALE),
 			Rect2(Vector2(frame()) * CELL, CELL))

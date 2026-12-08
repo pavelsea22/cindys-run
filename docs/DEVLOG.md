@@ -2,6 +2,12 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Palms turning with the monkeys
+
+**Me:** in the jungle, the monkeys' palm trees face the other way after Cindy passes.
+
+**Done:** the palm's mirroring and position followed the monkey's `facing`. The palm is now fixed; only the monkey and its branch turn. Checked with a render of both directions.
+
 ## 2026-12-07 — Level 4: the jungle
 
 **Me:** a fourth level, a jungle, with monkeys here and there throwing coconuts at Cindy and Baby Bear. Supplied a sprite sheet.
