@@ -2,6 +2,14 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-07 — Level 4: the jungle
+
+**Me:** a fourth level, a jungle, with monkeys here and there throwing coconuts at Cindy and Baby Bear. Supplied a sprite sheet.
+
+**Delegated to Claude:** cutting the sheet (`tools/make_monkey.py`), the level layout (`tools/levels/level_04.txt`), a jungle backdrop drawn in code, seven monkeys and their coconuts.
+
+**Choices Claude made, to revisit:** one coconut hit is a death (angel); monkeys can't be defeated; they don't throw at a Walk-mode player who is standing still; no boss in this level.
+
 ## 2026-12-07 — Snakes in Level 2
 
 **Me:** snakes on the ground in Level 2; stepping on one means a bite and death, for either character. Supplied a snake sprite sheet.

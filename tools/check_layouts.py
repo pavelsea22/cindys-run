@@ -9,6 +9,7 @@ for a 7-year-old, so the main route (the lowest walkable surface) must keep to:
   - after stepping down, at least 5 blocks of ground before the next gap (players, and the
     test autopilot, tend to jump off the higher step and overshoot short landings)
 a snake (z) needs 4 blocks of flat ground on each side to jump from and land on
+a monkey (m) is at least 10 blocks (sideways) from every spawn and checkpoint
 plus one spawn per player, at least one checkpoint and exactly one exit.
 
     python3 tools/check_layouts.py            # all layouts; exit code 1 on problems
@@ -32,6 +33,11 @@ def problems_in(rows):
                 break
         surf.append(s)
     out, prev, gap = [], None, 0
+    safe = [c for row in rows for c, ch in enumerate(row) if ch in 'C12']
+    for row in rows:
+        for c, ch in enumerate(row):
+            if ch == 'm' and any(abs(c - s) < 10 for s in safe):
+                out.append(f"block {c + 1}: monkey within 10 blocks of a spawn or checkpoint")
     for r, row in enumerate(rows):
         for c, ch in enumerate(row):
             if ch != 'z':

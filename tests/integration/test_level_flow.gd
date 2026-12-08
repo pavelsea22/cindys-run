@@ -131,7 +131,8 @@ func test_completion_card_stays_inside_narrow_and_wide_screens() -> void:
 func test_finishing_a_level_leads_to_the_next() -> void:
 	assert_eq(Level.after_completing("res://game/levels/level_01.tscn"), "res://game/levels/level_02.tscn")
 	assert_eq(Level.after_completing("res://game/levels/level_02.tscn"), "res://game/levels/level_03.tscn")
-	assert_eq(Level.after_completing("res://game/levels/level_03.tscn"), "res://game/levels/level_01.tscn")
+	assert_eq(Level.after_completing("res://game/levels/level_03.tscn"), "res://game/levels/level_04.tscn")
+	assert_eq(Level.after_completing("res://game/levels/level_04.tscn"), "res://game/levels/level_01.tscn")
 	assert_eq(Level.after_completing("res://game/levels/carrot_lab.tscn"), "res://game/levels/carrot_lab.tscn")
 
 
@@ -143,13 +144,11 @@ func test_level_one_card_points_to_level_two() -> void:
 
 
 func test_last_level_card_celebrates() -> void:
-	var last: Level = load("res://game/levels/level_03.tscn").instantiate()
+	var last: Level = load(Level.LEVELS[-1]).instantiate()
 	last.auto_spawn = false
 	add_child_autofree(last)
 	var p := last.spawn_player(0, InputSource.new())
 	await wait_physics_frames(3)
-	last.get_node("Exit").reveal()  # the door behind the snowman
-	await wait_physics_frames(100)
 	p.global_position = last.get_node("Exit").global_position + Vector2(0, -14)
 	await wait_physics_frames(10)
 	assert_eq(last._banner._title.text, "You did it!")

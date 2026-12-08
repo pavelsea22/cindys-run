@@ -1,7 +1,7 @@
 class_name Level
 extends Node2D
 ## Shared gameplay for every level: players and joining, the shared camera, checkpoints,
-## the exit, the pull-along bubble, story conversations (Piggy), snakes, boss fights, HUD, tuning panel and
+## the exit, the pull-along bubble, story conversations (Piggy), snakes, monkeys, boss fights, HUD, tuning panel and
 ## replay recording.
 ##
 ## Tile levels: a TileMapLayer named "Ground", Marker2D nodes "Spawn1"/"Spawn2",
@@ -30,12 +30,16 @@ const SKY_COLOR := Color(0.62, 0.86, 0.96)
 ## Camera zoom while touch controls are showing: phones are small, so show less, bigger.
 const TOUCH_ZOOM := 1.6
 ## Scenes the L key cycles through.
-const LEVELS := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.tscn", "res://game/levels/level_03.tscn"]
+const LEVELS := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.tscn", "res://game/levels/level_03.tscn",
+	"res://game/levels/level_04.tscn"]
 const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.tscn", "res://game/levels/level_03.tscn",
+	"res://game/levels/level_04.tscn",
 	"res://game/levels/test_room.tscn", "res://game/levels/carrot_lab.tscn"]
 
 @export var level_name := "Level"
 @export var sky_color := SKY_COLOR
+## Trees behind the level instead of clouds.
+@export var jungle := false
 
 ## Set false before adding to the tree to spawn players yourself (replays, tests).
 var auto_spawn := true
@@ -75,6 +79,8 @@ var _status_until := 0.0
 var _behind_time: Dictionary = {}  # PlayerController -> seconds out of reach
 var _checkpoints: Array[Checkpoint] = []
 var _snakes: Array[Snake] = []
+var _monkeys: Array[Monkey] = []
+var _coconuts: Array[Coconut] = []
 var _exits: Array[LevelExit] = []
 ## Story: Piggy (if this level has her), the conversation going on, who is talking.
 var _piggy: Piggy = null
@@ -97,6 +103,9 @@ func _ready() -> void:
 	for node in get_tree().get_nodes_in_group(Snake.GROUP):
 		if is_ancestor_of(node):
 			_snakes.append(node)
+	for node in get_tree().get_nodes_in_group(Monkey.GROUP):
+		if is_ancestor_of(node):
+			_monkeys.append(node)
 	for node in get_tree().get_nodes_in_group(LevelExit.GROUP):
 		if is_ancestor_of(node):
 			_exits.append(node)
@@ -206,9 +215,10 @@ func _build() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
 	move_child(sky, 0)
-	var clouds := Clouds.create(bounds, hash(scene_file_path))
-	add_child(clouds)
-	move_child(clouds, 1)
+	var backdrop: Node2D = JungleBackdrop.create(bounds, hash(scene_file_path)) if jungle \
+			else Clouds.create(bounds, hash(scene_file_path))
+	add_child(backdrop)
+	move_child(backdrop, 1)
 
 
 ## Adds a player. Defaults: Cindy for index 0, Baby Bear for 1, at that index's spawn point
@@ -271,6 +281,7 @@ func _physics_process(dt: float) -> void:
 
 	_update_story()
 	_update_snakes(dt)
+	_update_monkeys(dt)
 	_update_battle(dt)
 	_update_bubbles(dt)
 	_check_exit()
@@ -377,6 +388,42 @@ func _update_snakes(dt: float) -> void:
 				snake.strike()
 				p.die(Ascension.DURATION if p.character.angel_sheet else 0.0)
 				_set_status("%s was bitten!" % p.character.display_name)
+
+
+# --- Monkeys ----------------------------------------------------------------------------------
+
+## Monkeys throw at the nearest player in range; a coconut on the head sends them up as an angel.
+func _update_monkeys(dt: float) -> void:
+	for monkey in _monkeys:
+		var nut := monkey.step(dt, _monkey_target(monkey))
+		if nut:
+			add_child(nut)
+			nut.reset_physics_interpolation()
+			_coconuts.append(nut)
+	for nut: Coconut in _coconuts.duplicate():
+		nut.step(dt)
+		for p in players:
+			if not p.is_bubbled() and not p.is_dying() and nut.hits(p.global_position):
+				nut.burst()
+				p.die(Ascension.DURATION if p.character.angel_sheet else 0.0)
+				_set_status("%s was bonked!" % p.character.display_name)
+		if nut.is_spent():
+			_coconuts.erase(nut)
+			nut.queue_free()
+
+
+## Not at someone in a bubble, dying or talking, nor at a walk-assist player who has stopped
+## to wait for a jump (one button leaves no way to step aside).
+func _monkey_target(monkey: Monkey) -> PlayerController:
+	var best: PlayerController = null
+	for p in players:
+		if p.is_bubbled() or p.is_dying() or p.frozen or not monkey.can_reach(p.global_position):
+			continue
+		if p.assists.walks() and absf(p.velocity.x) < 20.0:
+			continue
+		if best == null or monkey.global_position.distance_to(p.global_position) < monkey.global_position.distance_to(best.global_position):
+			best = p
+	return best
 
 
 # --- Story: talking with Piggy ----------------------------------------------------------------

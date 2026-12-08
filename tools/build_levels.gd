@@ -8,7 +8,7 @@ extends SceneTree
 ##
 ## Layout legend: '#' ground (grass/sand/snow top, edge and fill tiles picked from its
 ## neighbours), '=' one-way plank, '1' '2' spawns, 'C' checkpoint, 'E' exit door (the grand one, if the level has a boss),
-## 'c' carrot, 'D' the dragon, 'S' the snowman, 'z' a snake, 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
+## 'c' carrot, 'D' the dragon, 'S' the snowman, 'z' a snake, 'm' a monkey (up in the air), 'P' Piggy (story; only shown with the Story setting on), 'b' 'f' 't' decorations (which tile depends on the level).
 
 const TILESET_PATH := "res://game/levels/pixel_platformer_tileset.tres"
 
@@ -17,6 +17,7 @@ const LEVELS := {
 	1: {"name": "Level 1", "top": 0, "sky": Color(0.62, 0.86, 0.96), "decor": {"b": 124, "f": 125, "t": 126}},
 	2: {"name": "Level 2", "top": 40, "sky": Color(0.98, 0.86, 0.68), "decor": {"b": 127, "f": 124, "t": 127}},
 	3: {"name": "Level 3", "top": 80, "sky": Color(0.78, 0.87, 0.96), "decor": {"b": 145, "f": 125, "t": 126}},
+	4: {"name": "Level 4", "top": 0, "sky": Color(0.66, 0.86, 0.72), "decor": {"b": 124, "f": 125, "t": 126}, "jungle": true},
 }
 
 ## Ground tiles: the full ground family (grass/dirt/snow sets), crates and blocks are solid.
@@ -129,6 +130,7 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	root.set_script(load("res://game/levels/level.gd"))
 	root.set("level_name", cfg.name)
 	root.set("sky_color", cfg.sky)
+	root.set("jungle", cfg.get("jungle", false))
 
 	var decor := TileMapLayer.new()
 	decor.name = "Decor"
@@ -152,6 +154,8 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 	var boss_scenes := {"D": "Dragon", "S": "Snowman"}
 	var carrots := 0
 	var snakes := 0
+	var monkeys := 0
+	var monkey_scene: PackedScene = load("res://game/objects/monkey.tscn")
 	var snake_scene: PackedScene = load("res://game/objects/snake.tscn")
 	const T := 32.0
 
@@ -201,6 +205,17 @@ func _build_level(tileset: TileSet, cfg: Dictionary) -> PackedScene:
 					boss.position = floor_point
 					root.add_child(boss)
 					boss.owner = root
+				"m":
+					monkeys += 1
+					var monkey := monkey_scene.instantiate()
+					monkey.name = "Monkey%d" % monkeys
+					monkey.position = floor_point
+					var below := row + 1
+					while below < LAYOUT.size() and LAYOUT[below][col] != "#":
+						below += 1
+					monkey.set("perch_height", (below - row - 1) * T)
+					root.add_child(monkey)
+					monkey.owner = root
 				"z":
 					snakes += 1
 					var snake := snake_scene.instantiate()
