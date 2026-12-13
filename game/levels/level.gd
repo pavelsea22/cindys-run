@@ -43,6 +43,7 @@ const SCENES := ["res://game/levels/level_01.tscn", "res://game/levels/level_02.
 @export var jungle := false
 ## Painted meadow ground, platforms and plants over the tilemaps.
 @export var meadow := false
+@export_enum("None", "Canyon", "Alpine") var landscape: int = 0
 
 ## Set false before adding to the tree to spawn players yourself (replays, tests).
 var auto_spawn := true
@@ -228,8 +229,20 @@ func _build() -> void:
 	add_child(backdrop)
 	move_child(backdrop, 1)
 	var art := "jungle" if jungle else ("meadow" if meadow else "")
+	if landscape != 0:
+		art = "meadow"
+		add_child(Landscape.create(bounds, landscape == 2))
+	if jungle:
+		add_child(Landscape.canopy(bounds))
 	if art != "" and ground and ground.tile_set:
+		var palette: ShaderMaterial
+		if landscape != 0:
+			palette = ShaderMaterial.new()
+			palette.shader = preload("res://game/levels/terrain.gdshader")
+			palette.set_shader_parameter("winter", landscape == 2)
 		for node in GroundSkin.create(ground, get_node_or_null("Decor") as TileMapLayer, art, hash(scene_file_path)):
+			if palette:
+				node.material = palette
 			add_child(node)
 
 

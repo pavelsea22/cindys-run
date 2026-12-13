@@ -1,5 +1,32 @@
 # Character art
 
+## The graphics pipeline
+
+Claude Code (running on the Mac) asks OpenAI's Codex CLI to draw, then puts the result into the game, with no files carried between apps by hand.
+
+| File | What it holds |
+| --- | --- |
+| `art/queue.md` | What to draw, one item per asset with a status, and the rules the agent follows |
+| `art/STYLE.md` | The look, character descriptions, sheet layouts and a prompt template |
+
+**Setup, once:** `brew install --cask codex`, then `codex login` with "Sign in with ChatGPT". Images count against the ChatGPT plan's limits; no API key is used. Claude Code's allowed commands (`.claude/settings.local.json`) include `codex exec`, so it doesn't stop to ask.
+
+**To run it:** add items to `art/queue.md`, switch to the `art` branch, start Claude Code and say "Work through art/queue.md."
+
+**What happens for each `todo` item:**
+
+1. Claude writes the prompt and runs `codex exec`, attaching existing sprites as references.
+2. The original is saved as the item's source file.
+3. Claude checks it (transparency, frames, size, match with the references, how it looks in the game), with at most 3 attempts. If it still fails, the old art stays and the item is marked `failed` or `blocked`.
+4. A script in `tools/` cuts it into the game file, and the code is pointed at it. Looks only: hitboxes, tuning, levels and replays don't change.
+5. Claude runs the tests and commits that asset on its own.
+
+At the end it exports a web build, adds a DEVLOG entry and lists what changed. It does not merge into `main`.
+
+**Review:** play the game on the `art` branch (⌘B in Godot), then merge what you like. The agent's own visual check is not reliable enough to skip this: on the first run it passed an app icon with clipped sparkles on one edge.
+
+The sections below describe the individual assets. For style and prompts, `art/STYLE.md` replaces the older prompt below.
+
 Cindy and Baby Bear were drawn by ChatGPT's image generator (Dec 5) from the prompt below, then turned into game sprite sheets by `tools/make_sprites.py`.
 
 ## The prompt

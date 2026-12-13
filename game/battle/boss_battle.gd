@@ -138,7 +138,7 @@ func _add_fighter(p: PlayerController) -> void:
 	var health := Health.create(tuning.player_health)
 	var meter := LifeMeter.new()
 	meter.health = health
-	meter.position = Vector2(0, -46)
+	meter.position = Vector2(0, -52)
 	p.add_child(meter)
 	_fighters[p] = {"health": health, "meter": meter, "cooldown": 0.0, "fighting": false, "airborne": false}
 

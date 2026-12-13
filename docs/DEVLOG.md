@@ -2,6 +2,64 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-13 — Prepare Pages release
+
+Merged the art branch with the last fetched main in a separate clone. Kept both enemy targeting and the new throw sprites, and preserved both devlogs. The workspace blocked Git metadata writes and GitHub access, so publication needs a push from outside the sandbox.
+
+## 2026-12-13 — Life bar clipping
+
+Fixed player and boss meter placement at viewport edges, gave player markers more clearance and sized the touch toolbar after changing its labels. Added corner, zoom and two-player layout tests. The first pass used a transform method unavailable in 2D. Switched to the parent’s canvas transform after physics movement. The screenshot could not be retrieved for visual comparison.
+
+## 2026-12-13 — Levels 2–4
+
+**Asked** to bring the later levels up to Level 1’s standard. Added canyon and alpine parallax scenery, painted terrain palettes, a closer jungle canopy, and optional ledges with 11 extra carrots. Patched the existing scenes and matching layouts directly, preserving the lower routes.
+
+**What broke** — The jungle lacked a platform texture, so the ledges share the meadow artwork. Moved several platforms after the bots overshot landings. All layouts and level tests pass. The untracked Level 1 replay still fails at tick zero, also reproduced on HEAD. The macOS display connection blocked visual verification.
+
+## 2026-12-08 — SNES-style Cindy
+
+**Asked:** switch the art guide to the selected 16-bit SNES look, make only Cindy's sheet, compare Level 1 screenshots, identify Godot rendering changes, and commit/push `snes-style` without merging.
+
+**Done:** updated `art/STYLE.md`; generated the 8-frame Cindy source and 4-frame run source; rebuilt `assets/characters/cindy.png`. No other game art changed.
+
+**Verified:** `python tools/make_sprites.py cindy` builds a 1024×176 sheet. `scripts/test.sh`: 200/211 passing. Eleven persistence/replay failures include user-data writes blocked in this environment, a 1.1 px replay-roundtrip drift, and the pre-existing untracked `rec_20261205_170352.json` drifting 992 px; replay fixtures were not edited.
+
+**What broke:** Godot's CLI headless screenshot crashed on the dummy renderer, and the app launcher did not open a visible window, so Level 1 screenshots could not be captured. The checkout's `.git` is read-only, preventing a local branch/ref update. Prepared a commit in an isolated `snes-style` clone; push to GitHub failed because `github.com` could not be resolved in this environment.
+
+## 2026-12-08 — SNES art style example
+
+**Asked:** save the SNES-style Cindy example and generation instructions.
+
+**Done:** added `art/snes/cindy_example.png` and `art/snes/instructions.md`.
+
+**What broke:** downloading the earlier comparison sheet from Library failed due to DNS; generated a standalone SNES example from the comparison instead.
+
+## 2026-12-07 — Art queue: items 1–5
+
+**Asked:** work through `art/queue.md`.
+
+**Done:**
+
+1. **Carrot in the ground** — Generated `carrot_source.png` (upright carrot, tip down, pixel-art style matching Cindy). Wrote `tools/make_carrot.py` (64×128 px). Switched `carrot.gd` from code drawing to `draw_texture_rect`; kept the sprout fallback for the regrow state. See it in any level with a carrot pickup.
+
+2. **Thrown carrot** — Generated `thrown_carrot_source.png` (carrot flat, tip right, leaves left). Wrote `tools/make_thrown_carrot.py` (96×48 px). Added sprite drawing to `thrown_carrot.gd`. See it in the dragon or gorilla boss fight.
+
+3. **Honey pot** — Generated `honey_pot_source.png` (clay pot, golden honey dripping). Wrote `tools/make_honey_pot.py` (72×72 px). Updated `thrown_carrot.gd` and `touch_controls.gd` to use `draw_texture_rect` instead of `draw_honey` code. See it in any boss fight as Baby Bear (the touch throw button also updates).
+
+4. **Title screen heroes** — Replaced `title_heroes_source.png` with new art showing Cindy in her current outfit (blue dress, pink scarf, gold bell) instead of the old bow-and-yellow-scarf design. Ran `make_title_art.py` to rebuild `heroes.png` and `splash.png`. See it on the start screen.
+
+5. **App icon** — Ran `make_icon.py`; existing crop values frame the new Cindy cleanly.
+
+**Tests:** 210/211 passing; the 1 failure is a pre-existing untracked replay drift, unrelated to these changes.
+
+**Export:** `scripts/export_web.sh` could not run — web export templates not installed at the expected path.
+
+## 2026-12-07 — Art pipeline: style guide and queue
+
+**Me:** want art generated and put into the game without carrying files between ChatGPT and Claude.
+
+**Delegated to Claude:** `art/STYLE.md` (written from the current sprites) and `art/queue.md` (rules for the agent and five first items), on the `art` branch. No art generated and no code changed yet; tests not run.
+
 ## 2026-12-08 — Throwing at snakes and monkeys
 
 **Me:** with a snake or monkey nearby, Cindy / Baby Bear should be able to throw a carrot / honey pot at it, on a ballistic arc, and kill it.
@@ -374,3 +432,4 @@ One entry per session: what I asked agents for, what they produced, what broke, 
 **Later in session 1:** on a Mac, Godot 4.7 runs the game embedded in the editor at a fixed size, and stretch scaling made the tuning panel huge once the game was enlarged. Added `UnscaledLayer` so debug UI stays at normal size while the world scales; the game now opens maximized; adopted the editor's formatting of `project.godot`.
 
 **Next:** tune the feel by hand; then record replay tests that lock it.
+

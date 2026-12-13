@@ -28,10 +28,15 @@ const PORTRAIT_HINT_FADE := 0.6
 static var two_player := false
 static var forced_visible := false
 
+const HONEY_SPRITE_PATH := "res://assets/objects/honey_pot.png"
+const CARROT_SPRITE_PATH := "res://assets/objects/thrown_carrot.png"
+
 var state := TouchState.new()
 var shown := false
 
 var _pad: Control
+var _honey_sprite: Texture2D
+var _carrot_sprite: Texture2D
 var _bar: HBoxContainer
 var _two_p_button: Button
 var _music_button: Button
@@ -43,6 +48,8 @@ var _hint_tween: Tween
 
 
 func _ready() -> void:
+	_honey_sprite = load(HONEY_SPRITE_PATH) as Texture2D
+	_carrot_sprite = load(CARROT_SPRITE_PATH) as Texture2D
 	layer = 20
 	_pad = Control.new()
 	_pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -113,11 +120,15 @@ func _apply_layout(size: Vector2) -> void:
 	for b in _bar.get_children():
 		(b as Button).add_theme_font_size_override("font_size", font)
 		(b as Button).custom_minimum_size = Vector2(r * 0.9, r * 0.85)
-	_bar.reset_size()
-	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
 	_two_p_button.text = "1P" if two_player else "2P"
 	_update_easy_buttons()
 	update_music_button()
+	# Measure after updating both player labels and the second button's visibility.
+	_bar.reset_size()
+	var inset: float = r * 0.3
+	var fit: float = minf(1.0, (size.x - 2.0 * inset) / maxf(1.0, _bar.size.x))
+	_bar.scale = Vector2.ONE * fit
+	_bar.position = Vector2(size.x - _bar.size.x * fit - inset, inset)
 	_portrait_hint.layout_in(size)
 	var portrait := size.y > size.x
 	if portrait and not _was_portrait:
@@ -166,12 +177,24 @@ func _draw_pad() -> void:
 			TouchState.Kind.JUMP:
 				arrow = [c + Vector2(0, -s), c + Vector2(-s, s * 0.7), c + Vector2(s, s * 0.7)]
 			TouchState.Kind.THROW when b.player == 1:
-				ThrownCarrot.draw_honey(_pad, c, s / 9.0)  # Baby Bear's
+				# Baby Bear's: honey pot sprite, sized to roughly match the original icon.
+				if _honey_sprite != null:
+					var pot := s * 2.0
+					_pad.draw_texture_rect(_honey_sprite,
+							Rect2(c - Vector2(pot, pot) / 2.0, Vector2(pot, pot)), false)
+				else:
+					ThrownCarrot.draw_honey(_pad, c, s / 9.0)
 			TouchState.Kind.THROW:
-				# A carrot.
-				_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
-				for tip in [Vector2(0.5, -1.2), Vector2(1.0, -1.0), Vector2(1.2, -0.5)]:
-					_pad.draw_line(c + Vector2(s * 0.3, -s * 0.3), c + tip * s, Color(0.25, 0.65, 0.25), 4.0)
+				# Cindy's carrot: thrown_carrot sprite (24×12 game units, horizontal).
+				if _carrot_sprite != null:
+					var cw := s * 2.0
+					var ch := s * 1.0
+					_pad.draw_texture_rect(_carrot_sprite,
+							Rect2(c - Vector2(cw, ch) / 2.0, Vector2(cw, ch)), false)
+				else:
+					_pad.draw_colored_polygon(PackedVector2Array([c + Vector2(-s, s), c + Vector2(-s * 0.1, -s * 0.7), c + Vector2(s * 0.7, s * 0.1)]), Color(1.0, 0.55, 0.1))
+					for tip in [Vector2(0.5, -1.2), Vector2(1.0, -1.0), Vector2(1.2, -0.5)]:
+						_pad.draw_line(c + Vector2(s * 0.3, -s * 0.3), c + tip * s, Color(0.25, 0.65, 0.25), 4.0)
 		if not arrow.is_empty():
 			_pad.draw_colored_polygon(arrow, Color(1, 1, 1, 0.85))
 		if two_player:
@@ -226,7 +249,6 @@ func _update_easy_buttons() -> void:
 		b.visible = i == 0 or two_player
 		b.text = easy_button_text(i, _easy_modes[i], two_player)
 		b.modulate.a = 0.6 if _easy_modes[i] == Assists.Mode.NORMAL else 1.0
-	_bar.reset_size()
 
 
 ## "Easy", "Walk" or "Normal"; with two players, prefixed by whose it is. Pure, unit-tested.

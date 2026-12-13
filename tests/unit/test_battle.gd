@@ -85,3 +85,15 @@ func test_walk_assist_stands_its_ground_but_still_jumps_fully() -> void:
 	var out := walk.apply(InputFrame.make(0, true, false), true, true, false, false, true)
 	assert_eq(out.move_x, 0.0)
 	assert_true(out.jump_held)
+
+
+func test_life_meter_outline_stays_inside_view_at_every_corner() -> void:
+	var view: Rect2 = Rect2(0, 0, 480, 270)
+	for zoom: float in [0.6, 1.0, 1.6]:
+		for width: float in [32.0, 100.0]:
+			var half: Vector2 = Vector2(width / 2.0 + 2.0, 5.0) * zoom
+			for x: float in [-80.0, 560.0]:
+				for y: float in [-70.0, 330.0]:
+					var at: Vector2 = LifeMeter.fit_center(Vector2(x, y), Vector2.ONE * zoom, width, view)
+					assert_true(view.grow(-5.0).encloses(Rect2(at - half, half * 2.0)))
+	assert_eq(LifeMeter.fit_center(view.get_center(), Vector2.ONE, 100.0, view), view.get_center())

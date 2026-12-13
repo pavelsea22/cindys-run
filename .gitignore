@@ -10,3 +10,6 @@ export_credentials.cfg
 
 # Python
 __pycache__/
+
+# Codex scratch images (rejected art attempts; keep outside the repo)
+generated_images/

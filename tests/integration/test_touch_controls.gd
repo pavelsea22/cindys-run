@@ -133,3 +133,13 @@ func test_easy_setting_carries_into_the_next_level() -> void:
 	await wait_physics_frames(3)
 	assert_true(next.players[0].assists.walks(), "walk mode stays on in the next level")
 	assert_eq(next._touch._easy_buttons[0].text, "Walk")
+
+
+func test_two_player_toolbar_fits_after_labels_change() -> void:
+	TouchControls.two_player = true
+	touch.show_easy_modes([Assists.Mode.NORMAL, Assists.Mode.NORMAL])
+	for size: Vector2 in [Vector2(480, 800), Vector2(960, 540), Vector2(720, 540)]:
+		touch._apply_layout(size)
+		var bar: HBoxContainer = touch._bar
+		assert_gt(bar.position.x, 0.0)
+		assert_lt(bar.position.x + bar.size.x * bar.scale.x, size.x)
