@@ -2,6 +2,34 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-13 — Life bar clipping
+
+Fixed player and boss meter placement at viewport edges, gave player markers more clearance and sized the touch toolbar after changing its labels. Added corner, zoom and two-player layout tests. The first pass used a transform method unavailable in 2D. Switched to the parent’s canvas transform after physics movement. The screenshot could not be retrieved for visual comparison.
+
+## 2026-12-13 — Levels 2–4
+
+**Asked** to bring the later levels up to Level 1’s standard. Added canyon and alpine parallax scenery, painted terrain palettes, a closer jungle canopy, and optional ledges with 11 extra carrots. Patched the existing scenes and matching layouts directly, preserving the lower routes.
+
+**What broke** — The jungle lacked a platform texture, so the ledges share the meadow artwork. Moved several platforms after the bots overshot landings. All layouts and level tests pass. The untracked Level 1 replay still fails at tick zero, also reproduced on HEAD. The macOS display connection blocked visual verification.
+
+## 2026-12-08 — SNES-style Cindy
+
+**Asked:** switch the art guide to the selected 16-bit SNES look, make only Cindy's sheet, compare Level 1 screenshots, identify Godot rendering changes, and commit/push `snes-style` without merging.
+
+**Done:** updated `art/STYLE.md`; generated the 8-frame Cindy source and 4-frame run source; rebuilt `assets/characters/cindy.png`. No other game art changed.
+
+**Verified:** `python tools/make_sprites.py cindy` builds a 1024×176 sheet. `scripts/test.sh`: 200/211 passing. Eleven persistence/replay failures include user-data writes blocked in this environment, a 1.1 px replay-roundtrip drift, and the pre-existing untracked `rec_20261205_170352.json` drifting 992 px; replay fixtures were not edited.
+
+**What broke:** Godot's CLI headless screenshot crashed on the dummy renderer, and the app launcher did not open a visible window, so Level 1 screenshots could not be captured. The checkout's `.git` is read-only, preventing a local branch/ref update. Prepared a commit in an isolated `snes-style` clone; push to GitHub failed because `github.com` could not be resolved in this environment.
+
+## 2026-12-08 — SNES art style example
+
+**Asked:** save the SNES-style Cindy example and generation instructions.
+
+**Done:** added `art/snes/cindy_example.png` and `art/snes/instructions.md`.
+
+**What broke:** downloading the earlier comparison sheet from Library failed due to DNS; generated a standalone SNES example from the comparison instead.
+
 ## 2026-12-07 — Art queue: items 1–5
 
 **Asked:** work through `art/queue.md`.

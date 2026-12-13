@@ -85,7 +85,7 @@ class Ground:
 				draw_texture_rect(right_end, Rect2(at, end_size), false)
 		for c: Vector2i in planks:
 			# The platform picture's grass is about a third of the way down, under its flowers.
-			var platform := LevelArt.texture(art, "platform")
+			var platform: Texture2D = LevelArt.texture("meadow", "platform")
 			var width: float = int(planks[c]) * cell_size + 6.0
 			var size := Vector2(width, platform.get_height() * width / platform.get_width())
 			draw_texture_rect(platform, Rect2(origin + Vector2(c) * cell_size - Vector2(3, size.y * 0.35), size), false)

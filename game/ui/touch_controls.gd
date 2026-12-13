@@ -120,11 +120,15 @@ func _apply_layout(size: Vector2) -> void:
 	for b in _bar.get_children():
 		(b as Button).add_theme_font_size_override("font_size", font)
 		(b as Button).custom_minimum_size = Vector2(r * 0.9, r * 0.85)
-	_bar.reset_size()
-	_bar.position = Vector2(size.x - _bar.size.x - r * 0.3, r * 0.3)
 	_two_p_button.text = "1P" if two_player else "2P"
 	_update_easy_buttons()
 	update_music_button()
+	# Measure after updating both player labels and the second button's visibility.
+	_bar.reset_size()
+	var inset: float = r * 0.3
+	var fit: float = minf(1.0, (size.x - 2.0 * inset) / maxf(1.0, _bar.size.x))
+	_bar.scale = Vector2.ONE * fit
+	_bar.position = Vector2(size.x - _bar.size.x * fit - inset, inset)
 	_portrait_hint.layout_in(size)
 	var portrait := size.y > size.x
 	if portrait and not _was_portrait:
@@ -245,7 +249,6 @@ func _update_easy_buttons() -> void:
 		b.visible = i == 0 or two_player
 		b.text = easy_button_text(i, _easy_modes[i], two_player)
 		b.modulate.a = 0.6 if _easy_modes[i] == Assists.Mode.NORMAL else 1.0
-	_bar.reset_size()
 
 
 ## "Easy", "Walk" or "Normal"; with two players, prefixed by whose it is. Pure, unit-tested.
