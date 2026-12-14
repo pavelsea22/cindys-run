@@ -2,6 +2,10 @@
 
 One entry per session: what I asked agents for, what they produced, what broke, what I changed. Newest first.
 
+## 2026-12-13 — Pages graphics investigation
+
+Pages run 77 deployed successfully. The release bundle contained the new Cindy sprite but omitted the gameplay pixel shader and its Level hookup. Restored both in a test checkout while preserving enemy throws. Headless tests cannot check the final GPU image.
+
 ## 2026-12-13 — CI on Node 24 actions
 
 **Asked** whether the project used anything deprecated. GitHub Actions warned that `actions/checkout@v4`, `actions/cache@v4` and the upload/deploy Pages actions target the deprecated Node.js 20 runtime. Bumped them to checkout v7, cache v6, upload-pages-artifact v5 and deploy-pages v5, which all run on Node 24. No inputs changed. Godot 4.7.2 is still supported; 4.8 is out but upgrading the engine is a separate decision.

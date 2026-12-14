@@ -224,6 +224,18 @@ func _build() -> void:
 	sky.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(sky)
 	move_child(sky, 0)
+	if ground:
+		# Composite scenery and actors together, below meters (z 10) and UI layers.
+		var pixels: ColorRect = ColorRect.new()
+		pixels.name = "PixelWorld"
+		pixels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pixels.z_index = 9
+		pixels.position = sky.position
+		pixels.size = sky.size
+		var effect: ShaderMaterial = ShaderMaterial.new()
+		effect.shader = preload("res://game/levels/pixel_world.gdshader")
+		pixels.material = effect
+		add_child(pixels)
 	var backdrop: Node2D = JungleBackdrop.create(bounds) if jungle \
 			else Clouds.create(bounds, hash(scene_file_path))
 	add_child(backdrop)
